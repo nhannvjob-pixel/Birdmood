@@ -1,0 +1,143 @@
+{% liquid
+  assign all_products_url = routes.all_products_collection_url
+  assign primary_label = section.settings.primary_label
+  assign primary_link = section.settings.primary_link
+  if primary_link == blank
+    assign primary_link = settings.default_support_link
+  endif
+
+  assign secondary_label = section.settings.secondary_label
+  assign secondary_link = section.settings.secondary_link
+  if secondary_link == blank
+    assign secondary_link = all_products_url
+  endif
+
+  assign highlight_items = section.settings.highlights | split: ','
+%}
+
+<section class="bird-personalized-lane">
+  <div class="fashion-container">
+    <div class="bird-personalized-lane__shell">
+      <div class="bird-personalized-lane__intro">
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag bird-personalized-lane__tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+
+        <h2 class="fashion-heading bird-personalized-lane__title">{{ section.settings.title }}</h2>
+
+        {% if section.settings.description != blank %}
+          <p class="bird-personalized-lane__description">{{ section.settings.description }}</p>
+        {% endif %}
+
+        <div class="bird-personalized-lane__chips">
+          {% for item in highlight_items %}
+            {% assign clean_item = item | strip %}
+            {% if clean_item != blank %}
+              <span>{{ clean_item }}</span>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <div class="bird-personalized-lane__actions">
+          {% if primary_label != blank and primary_link != blank %}
+            <a class="fashion-button fashion-button--primary" href="{{ primary_link }}">{{ primary_label }}</a>
+          {% endif %}
+          {% if secondary_label != blank and secondary_link != blank %}
+            <a class="fashion-button fashion-button--ghost" href="{{ secondary_link }}">{{ secondary_label }}</a>
+          {% endif %}
+        </div>
+
+        <div class="bird-personalized-lane__proof">
+          <div>
+            <strong>24h</strong>
+            <span>Proof target</span>
+          </div>
+          <div>
+            <strong>1+</strong>
+            <span>Gift to group order</span>
+          </div>
+          <div>
+            <strong>US</strong>
+            <span>Support-first flow</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bird-personalized-lane__steps">
+        {% for block in section.blocks %}
+          <article class="bird-personalized-lane__step" {{ block.shopify_attributes }}>
+            <span class="bird-personalized-lane__step-kicker">{{ block.settings.kicker }}</span>
+            <h3>{{ block.settings.title }}</h3>
+            <p>{{ block.settings.text }}</p>
+            {% if block.settings.note != blank %}
+              <strong>{{ block.settings.note }}</strong>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding personalized lane",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Personalized lane" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Custom bird merch should feel like a premium route, not a messy options dump" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Give custom orders one clear lane for names, chapter shirts, event runs, and gift-ready personalized merch. Keep the promise simple now so the future customizer has a strong home base." },
+    { "type": "text", "id": "highlights", "label": "Highlights", "default": "Name + year,Club edition,Event merch,Gift-ready" },
+    { "type": "text", "id": "primary_label", "label": "Primary CTA label", "default": "Start a custom order" },
+    { "type": "url", "id": "primary_link", "label": "Primary CTA link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary CTA label", "default": "Browse giftable merch" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary CTA link" }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "text", "id": "kicker", "label": "Kicker", "default": "Step 01" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Choose the merch base" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Start with the shirt, tote, or event-ready base that matches the order size and the vibe." },
+        { "type": "text", "id": "note", "label": "Note", "default": "Keep the starting point obvious." }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Birding personalized lane",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "kicker": "Step 01",
+            "title": "Choose the right merch base",
+            "text": "Start with the shirt, tote, or small-run merch format that matches the order type instead of making people guess from the whole catalog.",
+            "note": "Best for solo gifts or chapter runs."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "kicker": "Step 02",
+            "title": "Add names, chapter lines, or event details",
+            "text": "Keep personalization focused on the high-value fields: names, years, chapter IDs, trip titles, or event wording.",
+            "note": "Premium, not cluttered."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "kicker": "Step 03",
+            "title": "Approve fast and move to production",
+            "text": "Set the expectation that custom orders get a quick proof flow, clear support, and a cleaner handoff into production.",
+            "note": "Built for confidence and speed."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

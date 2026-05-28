@@ -1,0 +1,434 @@
+/* =============================================================
+   _bundle-card-fix.css
+   Scope: snippets/bird-product-bundle-card.liquid
+
+   Goals:
+   1. Hide every legacy checkbox / select label artifact so the
+      old CSS rules in:
+        - sections/product-page-apparel-pod.liquid
+        - sections/product-page-field-station-selleasy.liquid
+        - assets/birding-sections.css
+        - assets/product-page-reference-clone.css
+      can no longer paint a check mark on a node that is not in
+      the DOM anymore.
+
+   2. Move the card to a 3-column row: media | info | price+CTA.
+      Click "Add" → window.FalconsCartDrawer.addVariant() (wired
+      from _bundle-card-add.js). One click, one /cart/add.js,
+      drawer opens.
+
+   The forest token used here is `var(--falcons-secondary)`
+   declared inside palette A; we fall back to `#1f3329` so the
+   button still renders when no palette is active.
+   ============================================================= */
+
+/* 1. Hide the dead nodes ONLY when the card is rendered by the theme
+      snippet (snippets/bird-product-bundle-card.liquid). The Selleasy
+      app renders its own DOM with the same class names — never hide
+      that one. The theme card always carries `data-bundle-card`, the
+      app card never does. */
+[data-bundle-card] .bird-product-bundle-card__select,
+[data-bundle-card] .bird-product-bundle-card__checkbox,
+[data-bundle-card] .bird-product-bundle-card__check,
+[data-bundle-card] .bird-product-bundle-card__add-label {
+  display: none !important; /* override section-scoped rules in 2x section files */
+}
+
+/* The "is-selected" outline used to be applied via JS toggling
+   the checkbox. With the checkbox gone, treat every available
+   theme card as a normal row again — but only on theme cards, never
+   on Selleasy widget rows. */
+[data-bundle-card].is-selected {
+  border-color: inherit;
+  background: inherit;
+}
+
+/* 2. Layout: media (auto) | info (1fr) | price stack (auto) | Add (auto). */
+.bird-product-bundle-card {
+  display: block;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgba(23, 38, 31, 0.12);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.bird-product-bundle-card__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(0.85rem, 2vw, 1.4rem);
+}
+
+.bird-product-bundle-card__media {
+  width: clamp(64px, 8vw, 88px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f4f1ea;
+}
+
+.bird-product-bundle-card__media img,
+.bird-product-bundle-card__placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bird-product-bundle-card__info {
+  min-width: 0;
+}
+
+.bird-product-bundle-card__head h3 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+  font-weight: 700;
+  color: #17261f;
+  line-height: 1.25;
+}
+
+.bird-product-bundle-card__badge {
+  display: none; /* discount info now lives in the price stack on the right */
+}
+
+.bird-product-bundle-card__options {
+  margin: 0;
+}
+
+.bird-product-bundle-card__option select {
+  width: 100%;
+  max-width: 240px;
+  min-height: 38px;
+  padding: 0.45rem 2rem 0.45rem 0.75rem;
+  border: 1px solid rgba(23, 38, 31, 0.18);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #17261f;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 6l4 4 4-4' fill='none' stroke='%2317261f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 12px;
+}
+
+/* 3. Price stack: final price on top (red, bold), discount % + compare
+      on a smaller line below. Compare row hides itself via [hidden]. */
+.bird-product-bundle-card__price-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.18rem;
+  text-align: right;
+}
+
+.bird-product-bundle-card__price {
+  color: #d92e2e; /* FB3 sale red — kept literal because no token currently maps to this red */
+  font-size: clamp(1rem, 1.4vw, 1.18rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.bird-product-bundle-card__compare-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  line-height: 1.1;
+}
+
+.bird-product-bundle-card__compare-row[hidden] {
+  display: none;
+}
+
+.bird-product-bundle-card__discount {
+  color: #d92e2e; /* match sale red on the discount chip */
+  font-weight: 700;
+}
+
+.bird-product-bundle-card__compare {
+  color: rgba(23, 38, 31, 0.55);
+  text-decoration: line-through;
+}
+
+.bird-product-bundle-card__add {
+  min-width: 84px;
+  padding: 10px 22px; /* FB3 spec */
+  border: 0;
+  border-radius: 8px;
+  background: var(--falcons-secondary, #1f3329); /* token-first, hex fallback */
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.bird-product-bundle-card__add:hover:not(:disabled) {
+  background: #17261f;
+  transform: translateY(-1px);
+}
+
+.bird-product-bundle-card__add:disabled {
+  background: rgba(23, 38, 31, 0.4);
+  cursor: not-allowed;
+}
+
+.bird-product-bundle-card__add[data-state="added"] {
+  background: #2f5b3f;
+}
+
+/* 4. Stack the price column under the info on narrow screens.
+      Media stays at the left; info+price+button stack on the right. */
+@media (max-width: 540px) {
+  .bird-product-bundle-card__body {
+    grid-template-columns: auto 1fr;
+  }
+
+  .bird-product-bundle-card__price-row {
+    grid-column: 2 / 3;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+
+  .bird-product-bundle-card__add {
+    grid-column: 2 / 3;
+    align-self: flex-start;
+    margin-top: 0.55rem;
+  }
+}
+
+
+/* =============================================================
+   FB3 follow-up: hide section-level multi-select bundle UI
+   that became dead after per-row Add button replaced the
+   checkbox flow.
+
+   Affected section: sections/product-page-field-station-selleasy.liquid
+   - [data-bundle-tiers]      "Buy more, save more" strip — tier
+                              counter increments off [data-bundle-checkbox]
+                              which no longer exists, so it would always
+                              read 0 and never highlight a tier.
+   - .bird-product-bundle__footer  "X selected / total" summary —
+                              bundleCountNode + bundleTotalNode are wired
+                              to checkbox state, now permanently empty.
+   - [data-bundle-submit]     "Add bundle to cart" CTA — submits 0
+                              bundle items now that selection state is
+                              gone; redundant with each row's Add button.
+
+   Hidden via CSS only so the section's existing JS keeps running
+   without exceptions (querySelector returns the node, listeners
+   bind, but the user can't see/use them).
+
+   Scoped to [data-bundle-offers] containers so an unrelated DOM
+   accidentally sharing the class names is unaffected.
+   ============================================================= */
+[data-bundle-offers] [data-bundle-tiers],
+[data-bundle-offers] .bird-product-bundle__tiers,
+[data-bundle-offers] .bird-product-bundle__footer,
+[data-bundle-offers] [data-bundle-submit] {
+  display: none !important;
+}
+
+
+/* =============================================================
+   FB3 follow-up #2 — app-rendered bundle cards in
+   sections/birdmood-reference-product.liquid
+
+   The section renders the bundle area as:
+     <div class="bm-product-bundle__slot lb-widget-pal" lb-widget="widget#pal">
+   The LimeBoost / Selleasy widget injects .bird-product-bundle-card
+   nodes at runtime, REUSING the snippet's class names but without
+   the [data-bundle-card] attribute. The earlier fix block above is
+   scoped to [data-bundle-card], so without this scoped overlay the
+   section would keep painting a checkbox column and miss the per-row
+   Add button.
+
+   Companion JS in _bundle-card-add.js shims data-bundle-card onto
+   each app-rendered card and injects the Add button. CSS here is
+   strictly scoped to .bm-product-bundle__slot so no other host
+   reusing the same class names is touched.
+   ============================================================= */
+
+/* Hide every legacy checkbox / select-label artifact the widget may
+   render. We DO NOT hide .bird-product-bundle-card__select or
+   .bird-product-bundle-card__option containers because the variant
+   <select> may live inside one of them and we need to keep it
+   visible. We hide only the visible check chrome and the legacy
+   pseudo-button label. */
+.bm-product-bundle__slot .bird-product-bundle-card__checkbox,
+.bm-product-bundle__slot .bird-product-bundle-card__check,
+.bm-product-bundle__slot .bird-product-bundle-card__add-label,
+.bm-product-bundle__slot .bird-product-bundle-card__toggle,
+.bm-product-bundle__slot .bird-product-bundle-card input[type="checkbox"] {
+  display: none !important; /* override widget inline + legacy section CSS */
+}
+
+/* Re-flow the row to media | info | price stack | Add.
+   Grid is applied directly to the card root because the widget DOM
+   might not wrap children in __body. When __body IS present, we
+   neutralise it with display: contents so its children participate
+   in the same outer grid. */
+.bm-product-bundle__slot .bird-product-bundle-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(0.85rem, 2vw, 1.4rem);
+  padding: 0.95rem 1rem;
+  margin: 0 0 0.6rem;
+  border: 1px solid rgba(23, 38, 31, 0.12);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__body {
+  display: contents;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__media,
+.bm-product-bundle__slot .bird-product-bundle-card__image {
+  width: clamp(64px, 8vw, 88px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f4f1ea;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__media img,
+.bm-product-bundle__slot .bird-product-bundle-card__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__info {
+  min-width: 0;
+}
+
+/* Price stack — final price on top in red bold, discount % + compare
+   strike on a smaller line below. We don't know whether the widget
+   renders compare-then-final or final-then-compare, so we force the
+   final price first via `order:-1` instead of guessing with
+   flex-direction. */
+.bm-product-bundle__slot .bird-product-bundle-card__price-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.18rem;
+  text-align: right;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__price {
+  order: -1;
+  color: #d92e2e; /* FB3 sale red — same literal used in the snippet block above */
+  font-size: clamp(1rem, 1.4vw, 1.18rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__compare-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  line-height: 1.1;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__discount {
+  color: #d92e2e;
+  font-weight: 700;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__compare {
+  color: rgba(23, 38, 31, 0.55);
+  text-decoration: line-through;
+}
+
+/* Add button — covers both selectors: the .__add class (used when
+   the widget injects, or when our JS shim adds the button) and the
+   shim-only [data-bundle-add-app] hook. Visual spec mirrors the
+   snippet button above. */
+.bm-product-bundle__slot .bird-product-bundle-card__add,
+.bm-product-bundle__slot [data-bundle-add-app] {
+  min-width: 84px;
+  padding: 10px 22px; /* FB3 spec */
+  border: 0;
+  border-radius: 8px;
+  background: var(--falcons-secondary, #1f3329); /* token-first, hex fallback */
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__add:hover:not(:disabled),
+.bm-product-bundle__slot [data-bundle-add-app]:hover:not(:disabled) {
+  background: #17261f;
+  transform: translateY(-1px);
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__add:disabled,
+.bm-product-bundle__slot [data-bundle-add-app]:disabled {
+  background: rgba(23, 38, 31, 0.4);
+  cursor: not-allowed;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__add[data-state="added"],
+.bm-product-bundle__slot [data-bundle-add-app][data-state="added"] {
+  background: #2f5b3f;
+}
+
+/* Variant select inside the widget DOM — match the snippet style so
+   both card paths look identical. */
+.bm-product-bundle__slot .bird-product-bundle-card__option select,
+.bm-product-bundle__slot .bird-product-bundle-card select {
+  width: 100%;
+  max-width: 240px;
+  min-height: 38px;
+  padding: 0.45rem 2rem 0.45rem 0.75rem;
+  border: 1px solid rgba(23, 38, 31, 0.18);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #17261f;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 6l4 4 4-4' fill='none' stroke='%2317261f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 12px;
+}
+
+/* Mobile: stack info + price + Add below the media, same pattern as
+   the snippet rules above. */
+@media (max-width: 540px) {
+  .bm-product-bundle__slot .bird-product-bundle-card {
+    grid-template-columns: auto 1fr;
+  }
+
+  .bm-product-bundle__slot .bird-product-bundle-card__price-row {
+    grid-column: 2 / 3;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+
+  .bm-product-bundle__slot .bird-product-bundle-card__add,
+  .bm-product-bundle__slot [data-bundle-add-app] {
+    grid-column: 2 / 3;
+    align-self: flex-start;
+    margin-top: 0.55rem;
+  }
+}

@@ -1,0 +1,47 @@
+<div class="bm-home">
+  <section id="bestsellers" class="bm-section bm-section--gray">
+    <div class="bm-container">
+      <header class="bm-section__header bm-section__header--center">
+        <h2>{{ section.settings.bestsellers_heading }}</h2>
+        <p>{{ section.settings.bestsellers_text }}</p>
+      </header>
+      <div class="bm-product-grid bm-product-grid--four">
+        {% assign collection = section.settings.collection %}
+        {% if collection != blank and collection.products_count > 0 %}
+          {% for product in collection.products limit: 8 %}
+            {% render 'birdmood-reference-product-card', card_product: product %}
+          {% endfor %}
+        {% else %}
+          {% assign bestseller_lines = section.settings.bestseller_cards | newline_to_br | split: '<br />' %}
+          {% for card_line in bestseller_lines limit: 8 %}
+            {% assign card_line = card_line | strip %}
+            {% if card_line != blank %}
+              {% assign card = card_line | split: '|' %}
+              {% render 'birdmood-reference-product-card', name: card[0], price: card[1], compare_at: card[2], discount: card[3], rating: card[4], reviews: card[5], colors: card[6], url: card[7] %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      </div>
+      <div class="bm-section__cta"><a href="{{ collection.url | default: section.settings.bestsellers_cta_link | default: routes.all_products_collection_url }}">{{ section.settings.bestsellers_cta_label }}</a></div>
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "BM - Best Sellers",
+  "settings": [
+    { "type": "text", "id": "bestsellers_heading", "label": "Heading", "default": "Best Sellers" },
+    { "type": "textarea", "id": "bestsellers_text", "label": "Text", "default": "The designs your fellow birders can't stop wearing - from the backyard to the backcountry" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "text", "id": "bestsellers_cta_label", "label": "CTA label", "default": "Shop All Best Sellers" },
+    { "type": "url", "id": "bestsellers_cta_link", "label": "CTA link (Fallback)" },
+    { "type": "textarea", "id": "bestseller_cards", "label": "Fallback placeholder cards", "info": "Used if no collection is selected. One per line: title|price|compare at|discount|rating|reviews|colors CSV|url", "default": "Bald Eagle Freedom Tee|$34.99|$44.99|22|4.9|248|#1A3009,#2D5016,#F5F0E8,#8B5E3C|\nTropical Parrot Hoodie|$54.99|$69.99|21|4.8|186|#2D5016,#E74C3C,#3498DB,#F5C842|\nFlamingo Pastel Graphic Tee|$29.99|||4.9|312|#FFB3D9,#F5F0E8,#E91E8C,#2D5016|\nNight Owl Vintage Tee|$37.99|$47.99|21|4.7|175|#1A3009,#4A3728,#F5F0E8,#6B8F71|\nHummingbird Wildflower Tee|$31.99|$39.99|20|4.8|203|#E91E8C,#2D5016,#FFB3D9,#1A3009|\nToco Toucan Graphic Hoodie|$58.99|$74.99|21|4.6|142|#F5C842,#E74C3C,#2D5016,#1A3009|\nGreat Horned Owl Polo|$42.99|||4.9|98|#1A3009,#4A3728,#F5F0E8|\nPacific Wren Forest Tee|$28.99|$35.99|19|4.7|161|#2D5016,#6B8F71,#F5F0E8,#4A3728|" }
+  ],
+  "presets": [
+    {
+      "name": "BM - Best Sellers"
+    }
+  ]
+}
+{% endschema %}

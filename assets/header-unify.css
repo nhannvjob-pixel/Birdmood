@@ -1,0 +1,247 @@
+/* ============================================================
+   Unify the site header across every template.
+
+   Strategy:
+   - At the top of the homepage the header lives in the normal
+     flow (below the promo marquee) with a dark background that
+     blends with the hero.
+   - As soon as the customer scrolls past 36px (handled by
+     fashion-theme.js -> body.header-is-scrolled) the header is
+     pinned to the viewport using position:fixed and the layout
+     compensates with padding-top on .fashion-main. This works
+     consistently across desktop AND mobile (no reliance on
+     position:sticky containment, which previously failed on
+     mobile).
+   - Non-home pages keep the legacy white sticky header from
+     birding-sections.css.
+
+   Loaded AFTER birding-sections.css and
+   birdmood-reference-home.css from theme.liquid, so simple
+   selectors with !important are enough to win.
+   ============================================================ */
+
+/* Smooth state transitions on every page. */
+.fashion-header,
+.bm-site-header {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease !important;
+}
+
+/* ---------- Homepage at top of page: header in normal flow. ---------- */
+.template-index .fashion-header,
+.template-index .bm-site-header {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  z-index: 920 !important;
+  background: #0b0e12 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Light text/icons over the dark hero. */
+.template-index .bm-site-header .bm-logo,
+.template-index .bm-site-header .bm-logo__text strong,
+.template-index .bm-site-header .bm-nav-link,
+.template-index .bm-site-header .bm-nav-button,
+.template-index .bm-site-header .bm-icon-button,
+.template-index .fashion-header .fashion-logo,
+.template-index .fashion-header .fashion-icon-button,
+.template-index .fashion-header .fashion-cart-count {
+  color: #ffffff !important;
+}
+
+.template-index .bm-site-header .bm-logo__text small {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+.template-index .bm-site-header .bm-logo__mark {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+.template-index .bm-site-header .bm-cart-count {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+.template-index .bm-site-header .bm-wishlist-count {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+.template-index .bm-site-header .bm-nav-link:hover,
+.template-index .bm-site-header .bm-nav-button:hover,
+.template-index .bm-site-header .bm-icon-button:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+@media (min-width: 990px) {
+  .template-index .fashion-nav--falcons .fashion-nav-link,
+  .template-index .fashion-nav--falcons .fashion-nav-button {
+    color: #ffffff !important;
+  }
+
+  .template-index .fashion-nav--falcons .fashion-nav-link:hover,
+  .template-index .fashion-nav--falcons .fashion-nav-button:hover {
+    color: var(--fashion-accent, #d6a85e) !important;
+    text-decoration: none !important;
+  }
+}
+
+.template-index .fashion-header-cta {
+  border-color: #ffffff !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+/* ---------- Homepage scrolled: pin to viewport, fade to white. ---------- */
+.template-index.header-is-scrolled .fashion-header,
+.template-index.header-is-scrolled .bm-site-header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  background: #ffffff !important;
+  border-bottom-color: rgba(23, 38, 31, 0.10) !important;
+  box-shadow: 0 12px 28px rgba(21, 36, 28, 0.08) !important;
+}
+
+/* Push the page content down so the now-fixed header does not
+   overlap. fashion-theme.js keeps --fashion-header-height up
+   to date with the rendered header height. */
+.template-index.header-is-scrolled .fashion-main {
+  padding-top: var(--fashion-header-height, 64px) !important;
+}
+
+.template-index.header-is-scrolled .bm-site-header .bm-logo,
+.template-index.header-is-scrolled .bm-site-header .bm-logo__text strong,
+.template-index.header-is-scrolled .bm-site-header .bm-nav-link,
+.template-index.header-is-scrolled .bm-site-header .bm-nav-button,
+.template-index.header-is-scrolled .bm-site-header .bm-icon-button,
+.template-index.header-is-scrolled .fashion-header .fashion-logo,
+.template-index.header-is-scrolled .fashion-header .fashion-icon-button,
+.template-index.header-is-scrolled .fashion-header .fashion-cart-count {
+  color: var(--fashion-ink, #17261f) !important;
+}
+
+.template-index.header-is-scrolled .bm-site-header .bm-logo__text small {
+  color: #888888 !important;
+}
+
+.template-index.header-is-scrolled .bm-site-header .bm-logo__mark {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+.template-index.header-is-scrolled .bm-site-header .bm-cart-count {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+.template-index.header-is-scrolled .bm-site-header .bm-wishlist-count {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+.template-index.header-is-scrolled .bm-site-header .bm-nav-link:hover,
+.template-index.header-is-scrolled .bm-site-header .bm-nav-button:hover,
+.template-index.header-is-scrolled .bm-site-header .bm-icon-button:hover {
+  background: var(--bm-bg, #f6f2e8) !important;
+  color: #000000 !important;
+}
+
+@media (min-width: 990px) {
+  .template-index.header-is-scrolled .fashion-nav--falcons .fashion-nav-link,
+  .template-index.header-is-scrolled .fashion-nav--falcons .fashion-nav-button {
+    color: var(--fashion-ink, #17261f) !important;
+  }
+
+  .template-index.header-is-scrolled .fashion-nav--falcons .fashion-nav-link:hover,
+  .template-index.header-is-scrolled .fashion-nav--falcons .fashion-nav-button:hover {
+    color: var(--fashion-accent, #5b331c) !important;
+  }
+}
+
+.template-index.header-is-scrolled .fashion-header-cta {
+  border-color: var(--fashion-ink, #17261f) !important;
+  background: var(--fashion-ink, #17261f) !important;
+  color: #ffffff !important;
+}
+
+/* Top of homepage: hero starts immediately under the in-flow header. */
+.template-index .fashion-main {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* ============================================================
+   Cart drawer hardening.
+
+   Two defensive layers to fight the "items render with extra
+   borders/lines stacking behind" symptom:
+
+   1. Nuke any inherited ::before/::after on cart drawer items.
+      Some global selectors in birding-sections.css and
+      fashion-base.css attach decorative pseudo-elements (the
+      dark dashed outlines and the field-card hairlines). When
+      a rule with a broad selector lands on .falcons-cart-drawer__item
+      we end up with phantom borders. Force-clearing them is safe
+      because the snippet does not need its own pseudo-elements.
+
+   2. Pin drawer above every sticky element. The legacy header
+      and footer use position:sticky with z-index up to ~920;
+      the drawer parent already uses z-index:3000, but we make
+      it explicit on the panel and overlay too so a future
+      sticky bar cannot bleed through.
+   ============================================================ */
+
+.falcons-cart-drawer {
+  z-index: 3000 !important;
+}
+
+.falcons-cart-drawer__overlay,
+.falcons-cart-drawer__panel {
+  z-index: 1 !important;
+}
+
+.falcons-cart-drawer__panel {
+  isolation: isolate;
+}
+
+.falcons-cart-drawer__items > *,
+.falcons-cart-drawer__item,
+.falcons-cart-drawer__item *,
+.falcons-cart-drawer__upsell,
+.falcons-cart-drawer__upsell * {
+  outline: none !important;
+}
+
+.falcons-cart-drawer__item::before,
+.falcons-cart-drawer__item::after,
+.falcons-cart-drawer__item-copy::before,
+.falcons-cart-drawer__item-copy::after,
+.falcons-cart-drawer__item-top::before,
+.falcons-cart-drawer__item-top::after,
+.falcons-cart-drawer__item-bottom::before,
+.falcons-cart-drawer__item-bottom::after,
+.falcons-cart-drawer__upsell::before,
+.falcons-cart-drawer__upsell::after {
+  content: none !important;
+}
+
+/* When a customer is mid-add (addForm guard) we visually freeze
+   the submit button to discourage rapid re-clicks even if the
+   browser re-fires the event. */
+.bm-product-form[data-cart-drawer-submitting='true'] .bm-product-submit {
+  pointer-events: none;
+  opacity: 0.7;
+}

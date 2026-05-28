@@ -1,0 +1,24 @@
+{% assign support_crosslinks_menu = settings.support_crosslinks_menu %}
+
+<section class="fashion-support-crosslinks">
+  <div class="fashion-container">
+    <div class="fashion-section-head fashion-hub-head">
+      <div>
+        <p class="fashion-tag">{{ settings.support_crosslinks_eyebrow | default: 'Need the next step?' }}</p>
+        <h2 class="fashion-heading fashion-section-title">{{ settings.support_crosslinks_title | default: 'Keep moving through support' }}</h2>
+      </div>
+      <p class="fashion-directory-helper">{{ settings.support_crosslinks_text | default: 'From shipping questions to club-order follow-up, every support page should link naturally to the next place a customer needs.' }}</p>
+    </div>
+
+    {% if support_crosslinks_menu != blank and support_crosslinks_menu.links.size > 0 %}
+      <div class="fashion-support-crosslinks-grid">
+        {% for link in support_crosslinks_menu.links %}
+          <a class="fashion-support-mini-card" href="{{ link.url }}">
+            <strong>{{ link.title }}</strong>
+            <span>{{ settings.support_crosslinks_card_label | default: 'Open support page' }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,1044 @@
+{%- assign current_variant_jsonld = product.selected_or_first_available_variant -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": {{ product.title | json }},
+  "description": {{ product.description | strip_html | truncatewords: 60 | json }},
+  "image": [{% for media in product.media limit: 5 %}{{ media | image_url: width: 1200 | prepend: 'https:' | json }}{% unless forloop.last %},{% endunless %}{% endfor %}],
+  "sku": {{ current_variant_jsonld.sku | json }},
+  "brand": { "@type": "Brand", "name": {{ shop.name | json }} },
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": {{ cart.currency.iso_code | json }},
+    "price": {{ current_variant_jsonld.price | money_without_currency | replace: ',', '' | json }},
+    "availability": "https://schema.org/{% if current_variant_jsonld.available %}InStock{% else %}OutOfStock{% endif %}",
+    "url": {{ shop.url | append: product.url | append: '?variant=' | append: current_variant_jsonld.id | json }}
+  }
+}
+</script>
+{{ 'birdmood-reference-product.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign featured_media = current_variant.featured_media | default: product.featured_media
+  assign featured_image = featured_media.preview_image | default: product.featured_image
+  assign product_form_id = 'BmProductForm-' | append: section.id
+
+  assign product_summary = product.description | strip_html | strip_newlines | replace: '  ', ' ' | truncatewords: 34
+  if product_summary == blank
+    assign product_summary = 'Premium apparel made for bird lovers, field walks, local clubs, and everyday wear.'
+  endif
+
+  assign product_has_sale = false
+  assign product_savings = 0
+  assign product_discount = 0
+  if current_variant.compare_at_price > current_variant.price
+    assign product_has_sale = true
+    assign product_savings = current_variant.compare_at_price | minus: current_variant.price
+    assign product_discount = product_savings | times: 100.0 | divided_by: current_variant.compare_at_price | round
+  endif
+
+  assign related_collection = collection
+  if related_collection == blank or related_collection.handle == 'all'
+    assign related_collection = product.collections.first
+  endif
+
+  assign trust_items_raw = section.settings.trust_items
+  assign trust_items_raw = trust_items_raw | replace: '▰', 'shipping' | replace: '↻', 'returns' | replace: '✓', 'secure'
+  assign trust_lines = trust_items_raw | newline_to_br | split: '<br />'
+  assign tier_lines = section.settings.tier_cards | newline_to_br | split: '<br />'
+  assign review_lines = section.settings.review_cards | newline_to_br | split: '<br />'
+
+  comment
+    Real review data from the installed reviews app.
+    Judge.me and Shopify Product Reviews both publish into
+    product.metafields.reviews.rating / rating_count, so a
+    single binding works for either app.
+  endcomment
+  assign review_app_widget = product.metafields.judgeme.widget
+  assign review_app_badge = product.metafields.judgeme.badge
+  assign review_rating_value = 0
+  if product.metafields.reviews.rating.value != blank
+    assign review_rating_value = product.metafields.reviews.rating.value | times: 1.0
+  endif
+  assign review_rating_count = 0
+  if product.metafields.reviews.rating_count != blank
+    assign review_rating_count = product.metafields.reviews.rating_count | times: 1
+  endif
+  assign has_real_reviews = false
+  if review_rating_count > 0
+    assign has_real_reviews = true
+  endif
+  assign rating_score_display = review_rating_value | round: 1
+  assign accordion_lines = section.settings.accordion_items | newline_to_br | split: '<br />'
+  assign size_rows = section.settings.size_chart_rows | newline_to_br | split: '<br />'
+
+  assign sp_handle = settings.shipping_protection_handle
+  assign sp_product = settings.shipping_protection_product
+  if sp_product != blank
+    assign sp_handle = sp_product.handle
+  elsif sp_handle != blank
+    assign sp_product = all_products[sp_handle]
+  endif
+  assign sp_variant = sp_product.selected_or_first_available_variant
+  assign sp_in_cart = false
+  assign sp_show = false
+  if sp_product != blank and sp_variant != blank and sp_variant.available and product.handle != sp_handle
+    assign sp_show = true
+    for cart_item in cart.items
+      if cart_item.product_id == sp_product.id or cart_item.variant_id == sp_variant.id
+        assign sp_in_cart = true
+      endif
+    endfor
+  endif
+
+  assign free_ship_threshold = settings.cart_drawer_free_shipping_threshold | default: 75
+  assign free_ship_threshold_cents = free_ship_threshold | times: 100
+%}
+
+<section class="bm-product-page" data-bm-product-page="{{ section.id }}" data-product-section="{{ section.id }}" data-product-id="{{ product.id }}" data-product-handle="{{ product.handle }}" data-product-title="{{ product.title | escape }}" data-product-url="{{ product.url | escape }}" data-product-price="{{ current_variant.price | money | strip_html | escape }}"{% if featured_image != blank %} data-product-image="{{ featured_image | image_url: width: 180 }}"{% endif %}>
+  <div class="bm-product-breadcrumb-bar">
+    <div class="bm-product-container">
+      <nav class="bm-product-breadcrumb" aria-label="{{ section.settings.breadcrumb_aria | escape }}">
+        <a href="{{ routes.root_url }}">{{ section.settings.breadcrumb_home_label }}</a>
+        <span>›</span>
+        <a href="{{ routes.all_products_collection_url }}">{{ section.settings.breadcrumb_shop_label }}</a>
+        <span>›</span>
+        {% if collection %}
+          <a href="{{ collection.url }}">{{ collection.title }}</a>
+          <span>›</span>
+        {% endif %}
+        <strong>{{ product.title }}</strong>
+      </nav>
+    </div>
+  </div>
+
+  <div class="bm-product-container bm-product-main">
+    <div class="bm-product-layout">
+      <div class="bm-product-gallery">
+        <div class="bm-product-mobile-media">
+          <div class="bm-product-media-frame">
+            {% if featured_image != blank %}
+              <img
+                data-bm-main-image
+                src="{{ featured_image | image_url: width: 1000 }}"
+                alt="{{ featured_media.alt | default: product.title | escape }}"
+                width="{{ featured_image.width }}"
+                height="{{ featured_image.height }}"
+                fetchpriority="high"
+              >
+            {% else %}
+              {{ 'product-1' | placeholder_svg_tag: 'bm-product-placeholder' }}
+            {% endif %}
+          </div>
+          {% if product.media.size > 1 %}
+            <button class="bm-product-media-arrow bm-product-media-arrow--prev" type="button" aria-label="Previous image" data-bm-media-prev>‹</button>
+            <button class="bm-product-media-arrow bm-product-media-arrow--next" type="button" aria-label="Next image" data-bm-media-next>›</button>
+            <div class="bm-product-media-dots" aria-label="Product media pages">
+              {% for media in product.media limit: 20 %}
+                <button class="{% if featured_media != blank and media.id == featured_media.id %}is-active{% elsif featured_media == blank and forloop.first %}is-active{% endif %}" type="button" aria-label="Image {{ forloop.index }}" data-bm-media-dot="{{ forloop.index0 }}"></button>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        {% if product.media.size > 1 %}
+          <div class="bm-product-mobile-thumbs">
+            {% for media in product.media limit: 20 %}
+              <button
+                class="bm-product-thumb{% if featured_media != blank and media.id == featured_media.id %} is-active{% elsif featured_media == blank and forloop.first %} is-active{% endif %}"
+                type="button"
+                data-bm-media-thumb
+                data-bm-media-index="{{ forloop.index0 }}"
+                data-bm-media-id="{{ media.id }}"
+                data-bm-media-src="{{ media.preview_image | image_url: width: 1200 }}"
+                data-bm-media-alt="{{ media.alt | default: product.title | escape }}"
+                aria-label="Show image {{ forloop.index }}"
+              >
+                <img src="{{ media.preview_image | image_url: width: 180 }}" alt="{{ media.alt | default: product.title | escape }}" width="90" height="90" loading="lazy">
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="bm-product-desktop-media">
+          {% if product.media.size > 1 %}
+            <div class="bm-product-thumbs" role="list" aria-label="Product media thumbnails">
+              {% for media in product.media limit: 20 %}
+                <button
+                  class="bm-product-thumb{% if featured_media != blank and media.id == featured_media.id %} is-active{% elsif featured_media == blank and forloop.first %} is-active{% endif %}"
+                  type="button"
+                  data-bm-media-thumb
+                  data-bm-media-index="{{ forloop.index0 }}"
+                  data-bm-media-id="{{ media.id }}"
+                  data-bm-media-src="{{ media.preview_image | image_url: width: 1200 }}"
+                  data-bm-media-alt="{{ media.alt | default: product.title | escape }}"
+                  aria-label="Show image {{ forloop.index }}"
+                >
+                  <img src="{{ media.preview_image | image_url: width: 180 }}" alt="{{ media.alt | default: product.title | escape }}" width="90" height="90" loading="lazy">
+                </button>
+              {% endfor %}
+            </div>
+          {% endif %}
+          <div class="bm-product-media-frame">
+            {% if featured_image != blank %}
+              <img
+                data-bm-main-image-desktop
+                src="{{ featured_image | image_url: width: 1200 }}"
+                alt="{{ featured_media.alt | default: product.title | escape }}"
+                width="{{ featured_image.width }}"
+                height="{{ featured_image.height }}"
+                fetchpriority="high"
+              >
+            {% else %}
+              {{ 'product-1' | placeholder_svg_tag: 'bm-product-placeholder' }}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="bm-product-info">
+        <div class="bm-product-badges">
+          <span>{{ section.settings.badge_label }}</span>
+          <span data-bm-discount-badge{% unless product_has_sale %} hidden{% endunless %}>-<b data-bm-discount>{{ product_discount }}</b>{{ section.settings.sale_badge_suffix }}</span>
+        </div>
+
+        <h1>{{ product.title }}</h1>
+
+        <div class="bm-product-rating-row bm-product-rating-row--app">
+          <a href="#bm-product-reviews" class="jdgm-prev-badge" data-id="{{ product.id }}" data-average-rating="{{ product.metafields.reviews.rating.value }}" data-number-of-reviews="{{ product.metafields.reviews.rating_count }}"></a>
+        </div>
+
+        <div class="bm-product-price-row">
+          <span class="bm-product-price" data-bm-price>{{ current_variant.price | money }}</span>
+          <s data-bm-compare{% unless product_has_sale %} hidden{% endunless %}>{{ current_variant.compare_at_price | money }}</s>
+        </div>
+        <div class="bm-product-savings" data-bm-savings{% unless product_has_sale %} hidden{% endunless %}>
+          {{ section.settings.savings_prefix }} <strong data-bm-savings-amount>{{ product_savings | money }}</strong>
+        </div>
+
+        <hr>
+
+        {% form 'product', product, id: product_form_id, class: 'bm-product-form' %}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-bm-variant-id>
+
+          {% unless product.has_only_default_variant %}
+            <div class="bm-product-options">
+              {% for option in product.options_with_values %}
+                {% liquid
+                  assign option_name = option.name | downcase
+                  assign is_color = false
+                  assign is_size = false
+                  if option_name contains 'color' or option_name contains 'colour'
+                    assign is_color = true
+                  endif
+                  if option_name contains 'size'
+                    assign is_size = true
+                  endif
+                %}
+                <div class="bm-product-option-group{% if is_color %} bm-product-option-group--color{% endif %}{% if is_size %} bm-product-option-group--size{% endif %}" data-bm-option-group data-bm-option-position="{{ option.position }}">
+                  <div class="bm-product-option-head">
+                    <span>{{ option.name }}: <b data-bm-option-label>{{ option.selected_value }}</b></span>
+                    {% if is_size %}
+                      <button type="button" data-bm-size-guide-open>{{ section.settings.size_guide_button_label }}</button>
+                    {% endif %}
+                  </div>
+                  <div class="bm-product-option-buttons">
+                    {% for value in option.values %}
+                      {%- liquid
+                        assign swatch_image_url = ''
+                        assign swatch_color_css = ''
+                        assign variant_image_url = ''
+                        if value.swatch != blank
+                          if value.swatch.image != blank
+                            assign swatch_image_url = value.swatch.image | image_url: width: 80
+                          endif
+                          if value.swatch.color != blank
+                            assign swatch_color_css = value.swatch.color
+                          endif
+                        endif
+
+                        comment
+                          FB: Shopify swatch API only returns color when the
+                          merchant configures it via Settings > Custom data.
+                          Most merchants only use the color picker in the
+                          Variants UI, which does NOT populate value.swatch.
+                          Workaround: hardcode a color lookup from common
+                          Comfort Colors / Gildan shade names.
+                        endcomment
+                        if swatch_color_css == '' and is_color
+                          assign _cn = value | downcase | strip
+                          if _cn == 'beige' or _cn == 'ivory' or _cn == 'cream' or _cn == 'natural'
+                            assign swatch_color_css = '#f5f0e1'
+                          elsif _cn == 'white'
+                            assign swatch_color_css = '#ffffff'
+                          elsif _cn == 'black'
+                            assign swatch_color_css = '#1a1a1a'
+                          elsif _cn == 'navy' or _cn == 'navy blue' or _cn == 'blue jean' or _cn == 'true navy'
+                            assign swatch_color_css = '#2c3e5a'
+                          elsif _cn == 'chambray' or _cn == 'light blue' or _cn == 'ice blue'
+                            assign swatch_color_css = '#a8c4d4'
+                          elsif _cn == 'bay' or _cn == 'sage' or _cn == 'bay green'
+                            assign swatch_color_css = '#8b9e82'
+                          elsif _cn == 'moss' or _cn == 'military green' or _cn == 'army' or _cn == 'olive'
+                            assign swatch_color_css = '#3d4f3a'
+                          elsif _cn == 'espresso' or _cn == 'brown' or _cn == 'chocolate' or _cn == 'dark chocolate'
+                            assign swatch_color_css = '#3b2a1e'
+                          elsif _cn == 'berry' or _cn == 'wine' or _cn == 'burgundy' or _cn == 'maroon'
+                            assign swatch_color_css = '#6b2d3e'
+                          elsif _cn == 'grey' or _cn == 'gray' or _cn == 'heather grey' or _cn == 'sport grey'
+                            assign swatch_color_css = '#9a9a9a'
+                          elsif _cn == 'charcoal' or _cn == 'dark grey' or _cn == 'pepper'
+                            assign swatch_color_css = '#4a4a4a'
+                          elsif _cn == 'red' or _cn == 'crimson'
+                            assign swatch_color_css = '#c0392b'
+                          elsif _cn == 'green' or _cn == 'forest' or _cn == 'hunter green'
+                            assign swatch_color_css = '#1e5631'
+                          elsif _cn == 'blue' or _cn == 'royal blue'
+                            assign swatch_color_css = '#2a5db0'
+                          elsif _cn == 'yellow' or _cn == 'butter' or _cn == 'banana'
+                            assign swatch_color_css = '#f4d35e'
+                          elsif _cn == 'orange' or _cn == 'burnt orange' or _cn == 'yam'
+                            assign swatch_color_css = '#d96828'
+                          elsif _cn == 'pink' or _cn == 'blossom' or _cn == 'rose'
+                            assign swatch_color_css = '#e8a0b4'
+                          elsif _cn == 'purple' or _cn == 'violet' or _cn == 'orchid'
+                            assign swatch_color_css = '#7b4f8a'
+                          elsif _cn == 'seafoam' or _cn == 'mint' or _cn == 'chalky mint'
+                            assign swatch_color_css = '#98d4c4'
+                          elsif _cn == 'coral' or _cn == 'salmon' or _cn == 'terracotta'
+                            assign swatch_color_css = '#e07c5a'
+                          elsif _cn == 'khaki' or _cn == 'sandstone' or _cn == 'tan'
+                            assign swatch_color_css = '#c2b280'
+                          elsif _cn == 'denim' or _cn == 'blue denim' or _cn == 'flo blue'
+                            assign swatch_color_css = '#5b7fa6'
+                          endif
+                        endif
+
+                        comment
+                          Only use variant image as swatch fallback when
+                          there is NO swatch color from either the API or
+                          the lookup table above. This ensures products
+                          that DO have named colors get solid circles.
+                        endcomment
+                        if is_color and swatch_color_css == '' and swatch_image_url == ''
+                          for v in product.variants
+                            if v.option1 == value or v.option2 == value or v.option3 == value
+                              if v.featured_image != blank
+                                assign variant_image_url = v.featured_image | image_url: width: 80
+                                break
+                              endif
+                            endif
+                          endfor
+                        endif
+                      -%}
+                      <button
+                        class="bm-product-option{% if is_color %} bm-product-option--swatch{% endif %}{% if option.selected_value == value %} is-active{% endif %}"
+                        type="button"
+                        data-bm-option
+                        data-bm-option-position="{{ option.position }}"
+                        data-bm-option-value="{{ value | escape }}"
+                        aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                        title="{{ value | escape }}"
+                      >
+                        {%- if is_color -%}
+                          {%- if swatch_image_url != '' -%}
+                            <i style="background-image:url('{{ swatch_image_url }}');"></i>
+                          {%- elsif swatch_color_css != '' -%}
+                            <i style="background:{{ swatch_color_css }};"></i>
+                          {%- elsif variant_image_url != '' -%}
+                            <i style="background-image:url('{{ variant_image_url }}');"></i>
+                          {%- else -%}
+                            <i style="background:#d8d8d8;"></i>
+                          {%- endif -%}
+                        {%- else -%}
+                          {{ value }}
+                        {%- endif -%}
+                      </button>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endunless %}
+
+          {% if sp_show %}
+            <div class="bm-product-protection" data-shipping-protection-offer>
+              <span
+                data-shipping-protection-config
+                data-shipping-protection-variant="{{ sp_variant.id }}"
+                data-shipping-protection-product="{{ sp_product.id }}"
+                data-shipping-protection-handle="{{ sp_handle }}"
+                data-shipping-protection-in-cart="{{ sp_in_cart }}"
+                hidden
+              ></span>
+              <label class="bm-product-protection__row">
+                <input type="checkbox" data-shipping-protection-checkbox checked>
+                <span class="bm-product-protection__check" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="14" height="14"><polyline points="4,12 10,18 20,6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="bm-product-protection__icon" aria-hidden="true">
+                  {%- if sp_product.featured_image != blank -%}
+                    <img src="{{ sp_product.featured_image | image_url: width: 80 }}" alt="" width="40" height="40" loading="lazy">
+                  {%- else -%}
+                    <svg viewBox="0 0 32 32" width="22" height="22"><path d="M16 3 L27 7 V15 C27 22 21 27 16 29 C11 27 5 22 5 15 V7 Z" fill="none" stroke="#2979ff" stroke-width="2" stroke-linejoin="round"/><polyline points="11,16 15,20 22,12" fill="none" stroke="#2979ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  {%- endif -%}
+                </span>
+                <span class="bm-product-protection__copy">
+                  <strong>{{ sp_product.title | default: section.settings.protection_label }}</strong>
+                  {% if settings.shipping_protection_note != blank %}
+                    <small class="bm-product-protection__note">{{ settings.shipping_protection_note }}</small>
+                  {% endif %}
+                </span>
+                <b>{{ sp_variant.price | money }}</b>
+              </label>
+            </div>
+          {% endif %}
+
+          <div class="bm-product-cart-row">
+            <div class="bm-product-qty" data-bm-qty>
+              <button type="button" data-bm-qty-minus aria-label="Decrease quantity">−</button>
+              <input type="number" name="quantity" min="1" value="1" inputmode="numeric" aria-label="Quantity" data-bm-qty-input>
+              <button type="button" data-bm-qty-plus aria-label="Increase quantity">+</button>
+            </div>
+            <button class="bm-product-submit" type="submit" data-bm-submit{% unless current_variant.available %} disabled{% endunless %}>
+              <span data-bm-submit-label>{% if current_variant.available %}{{ section.settings.add_to_cart_label }}{% else %}{{ section.settings.sold_out_label }}{% endif %}</span>
+            </button>
+          </div>
+        {% endform %}
+
+        <div class="bm-product-trust">
+          {% for trust_line in trust_lines %}
+            {% assign trust_line = trust_line | strip %}
+            {% if trust_line != blank %}
+              {% assign trust = trust_line | split: '|' %}
+              {% assign trust_icon = trust[0] | strip | downcase %}
+              <span>
+                <i aria-hidden="true">
+                  {% case trust_icon %}
+                    {% when 'shipping' %}
+                      <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 H19 V22 H3 Z"/><path d="M19 12 H25 L29 16 V22 H19 Z"/><circle cx="9" cy="24" r="2.5" fill="currentColor"/><circle cx="23" cy="24" r="2.5" fill="currentColor"/></svg>
+                    {% when 'returns' %}
+                      <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16 A10 10 0 1 0 9 9"/><polyline points="9,4 9,9 14,9"/></svg>
+                    {% when 'secure' %}
+                      <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3 L27 7 V15 C27 22 21 27 16 29 C11 27 5 22 5 15 V7 Z"/><polyline points="11,16 15,20 22,12"/></svg>
+                    {% else %}
+                      <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="11"/><polyline points="11,16 15,20 22,12"/></svg>
+                  {% endcase %}
+                </i>
+                <strong>{{ trust[1] | strip }}</strong>
+                <small>{{ trust[2] | strip }}</small>
+              </span>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <div class="bm-product-tiers" data-bm-tiers>
+          <div class="bm-product-tiers__head">{{ section.settings.tier_heading }}</div>
+          <div class="bm-product-tiers__grid">
+            {% for tier_line in tier_lines %}
+              {% assign tier_line = tier_line | strip %}
+              {% if tier_line != blank %}
+                {% assign tier = tier_line | split: '|' %}
+                {%- assign tier_pct = tier[2] | strip | split: '%' | first | replace: 'OFF', '' | strip | plus: 0 -%}
+                <button type="button" data-bm-tier="{{ tier[0] | strip }}" data-bm-tier-pct="{{ tier_pct }}"><span>{{ tier[1] | strip }}</span><strong>{{ tier[2] | strip }}</strong><small>{{ tier[3] | strip }}</small></button>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <p data-bm-tier-note hidden>{{ section.settings.tier_note }}</p>
+          <div class="bm-product-shipmeter" data-bm-shipmeter data-bm-shipmeter-threshold="{{ free_ship_threshold_cents }}" hidden>
+            <div class="bm-product-shipmeter__copy" data-bm-shipmeter-copy></div>
+            <div class="bm-product-shipmeter__track"><span data-bm-shipmeter-bar></span></div>
+          </div>
+        </div>
+
+        <div class="bm-product-bundle">
+          <div class="bm-product-bundle__head">
+            <span>{{ section.settings.bundle_label }}</span>
+            <b>{{ section.settings.bundle_badge }}</b>
+          </div>
+          {% for block in section.blocks %}
+            {% if block.type == '@app' %}
+              {% render block %}
+            {% endif %}
+          {% endfor %}
+          <div class="bm-product-bundle__slot lb-widget-pal" lb-custom-position lb-product-handle="{{ product.handle | escape }}" lb-widget="widget#pal"></div>
+        </div>
+
+        <div class="bm-product-actions">
+          <button type="button" data-wishlist-action data-wishlist-label-add="{{ section.settings.wishlist_label | escape }}" data-wishlist-label-remove="Remove from Wishlist">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg>
+            <span>{{ section.settings.wishlist_label }}</span>
+          </button>
+          <span class="bm-product-actions__divider" aria-hidden="true"></span>
+          <button type="button" data-bm-share>{{ section.settings.share_label }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bm-product-accordions">
+    <div class="bm-product-container bm-product-container--narrow">
+      <details open>
+        <summary>Product details</summary>
+        <div>
+          <ul>
+            <li><strong>Style:</strong> Unisex Classic T-Shirt</li>
+            <li><strong>Print method:</strong> DTG (Direct-to-Garment)</li>
+            <li><strong>Premium Fabric:</strong> 6.1 oz/yd&sup2; 100% Ring-Spun US cotton for a heavyweight, ultra-soft, and superior quality feel.</li>
+            <li><strong>The Perfect Fit:</strong> Relaxed, unisex silhouette designed for everyday style and effortless comfort across all sizes.</li>
+            <li><strong>Classic Collar:</strong> Topstitched, classic-width rib collar that retains its shape over time.</li>
+            <li><strong>Built to Last:</strong> Twill-taped neck and shoulders for added comfort and trail-ready durability.</li>
+            <li><strong>Finishing Touch:</strong> Signature woven twill label.</li>
+          </ul>
+          <p><em>Tip: To ensure the perfect fit and avoid extra fees, we highly recommend checking our size chart or contacting us for a size consultation before placing your order!</em></p>
+        </div>
+      </details>
+      <details>
+        <summary>Shipping and return</summary>
+        <div>
+          <p><strong>Shipping &amp; Delivery</strong></p>
+          <ul>
+            <li><strong>Processing Time:</strong> 1&ndash;3 business days (Monday&ndash;Friday, excluding weekends and holidays).</li>
+            <li><strong>Delivery Time:</strong> 3&ndash;7 business days.</li>
+            <li><strong>Order Tracking:</strong> Once shipped, you will receive a confirmation email with a tracking link. You can also check your real-time status on our <a href="{{ routes.root_url }}pages/track-order"><strong>Track Your Order</strong></a> page using your order number.</li>
+          </ul>
+          <p><strong>Returns &amp; Exchanges</strong></p>
+          <ul>
+            <li><strong>Return Window:</strong> Accepted within <strong>7 days</strong> of delivery.</li>
+            <li><strong>Condition:</strong> Items must be unworn, unwashed, and in their original condition.</li>
+            <li><strong>How to Start:</strong> Email us at the support address listed on your order confirmation.</li>
+            <li><strong>Damaged or Incorrect Items?</strong> If your order arrives damaged, defective, or incorrect, please contact us immediately. We will replace or fix it at <strong>zero cost</strong> to you.</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary>Care instructions</summary>
+        <div>
+          <ul>
+            <li><strong>Wash Inside Out:</strong> Machine wash cold with like colors to protect the print and preserve the vintage dye.</li>
+            <li><strong>Use Mild Detergent:</strong> Avoid bleach to prevent ink degradation.</li>
+            <li><strong>Tumble Dry Low:</strong> Or hang dry to avoid shrinkage and maximize garment longevity.</li>
+            <li><strong>Cool Iron Inside Out:</strong> If needed, iron inside out. Never iron directly on the design.</li>
+            <li><strong>Do Not Dry Clean.</strong></li>
+          </ul>
+          <p><em>Note: You may notice a slight scent or faint residue upon arrival&mdash;this is a normal part of the eco-friendly DTG printing process and will vanish completely after the first wash.</em></p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div id="bm-product-reviews" class="bm-product-reviews">
+    <div class="bm-product-container">
+      <div class="bm-product-reviews__head">
+        <h2>{{ section.settings.reviews_heading }}</h2>
+      </div>
+      <div class="bm-product-reviews__app jdgm-widget jdgm-review-widget" data-id="{{ product.id }}"></div>
+    </div>
+  </div>
+
+  {% if related_collection != blank %}
+    <div class="bm-product-related">
+      <div class="bm-product-container">
+        <div class="bm-product-related__head">
+          <div>
+            <h2>{{ section.settings.related_heading }}</h2>
+            <p>{{ section.settings.related_text }}</p>
+          </div>
+          <a href="{{ related_collection.url }}">{{ section.settings.related_link_label }} ›</a>
+        </div>
+        <div class="bm-product-grid">
+          {% assign related_rendered = 0 %}
+          {% for related_product in related_collection.products limit: 12 %}
+            {% if related_product.id != product.id and related_rendered < 4 %}
+              {% assign related_rendered = related_rendered | plus: 1 %}
+              {% render 'birdmood-reference-product-card', product: related_product %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="bm-product-sticky" data-bm-sticky hidden>
+    {% if featured_image %}
+      <img src="{{ featured_image | image_url: width: 120 }}" alt="" width="56" height="56" loading="lazy">
+    {% else %}
+      <span></span>
+    {% endif %}
+    <div>
+      <strong>{{ product.title }}</strong>
+      <p><span data-bm-sticky-price>{{ current_variant.price | money }}</span><s data-bm-sticky-compare{% unless product_has_sale %} hidden{% endunless %}>{{ current_variant.compare_at_price | money }}</s></p>
+    </div>
+    <button type="button" data-bm-sticky-submit>{{ section.settings.add_to_cart_label }}</button>
+  </div>
+
+  <div class="bm-product-modal" data-bm-size-modal hidden>
+    <button class="bm-product-modal__backdrop" type="button" aria-label="{{ section.settings.size_guide_close_label | escape }}" data-bm-size-guide-close></button>
+    <div class="bm-product-modal__panel" role="dialog" aria-modal="true" aria-label="{{ section.settings.size_guide_title | escape }}">
+      <button class="bm-product-modal__close" type="button" aria-label="{{ section.settings.size_guide_close_label | escape }}" data-bm-size-guide-close>×</button>
+      <h2>{{ section.settings.size_guide_title }}</h2>
+      <p>{{ section.settings.size_guide_text }}</p>
+
+      <div class="bm-size-toggle" data-bm-size-unit-toggle>
+        <button type="button" class="is-active" data-bm-unit="in">Inches</button>
+        <button type="button" data-bm-unit="cm">Centimeters</button>
+      </div>
+
+      <div class="bm-product-modal__chart">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ section.settings.size_guide_col_1 }}</th>
+              <th data-bm-size-header="chest">Chest</th>
+              <th data-bm-size-header="length">Length</th>
+              <th data-bm-size-header="sleeve">Sleeve</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for size_line in size_rows %}
+              {% assign size_line = size_line | strip %}
+              {% if size_line != blank %}
+                {% assign size = size_line | split: '|' %}
+                <tr
+                  data-bm-size-in="{{ size[1] | strip }}|{{ size[2] | strip }}|{{ size[3] | strip }}"
+                  data-bm-size-cm="{{ size[4] | strip }}|{{ size[5] | strip }}|{{ size[6] | strip }}"
+                >
+                  <td>{{ size[0] | strip }}</td>
+                  <td data-bm-col="chest">{{ size[1] | strip }}</td>
+                  <td data-bm-col="length">{{ size[2] | strip }}</td>
+                  <td data-bm-col="sleeve">{{ size[3] | strip }}</td>
+                </tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <small>{{ section.settings.size_guide_note }}</small>
+    </div>
+  </div>
+
+  <script type="application/json" data-bm-variants-json>{{ product.variants | json }}</script>
+  <script>
+    (() => {
+      const root = document.querySelector('[data-bm-product-page="{{ section.id }}"]');
+      if (!root) return;
+
+      const variants = JSON.parse(root.querySelector('[data-bm-variants-json]').textContent || '[]');
+      const moneyFormat = {{ shop.money_format | json }};
+      const addToCartLabel = {{ section.settings.add_to_cart_label | json }};
+      const soldOutLabel = {{ section.settings.sold_out_label | json }};
+      const formatMoney = (cents) => {
+        if (window.Shopify && typeof window.Shopify.formatMoney === 'function') {
+          return window.Shopify.formatMoney(cents, moneyFormat);
+        }
+        return '$' + (Number(cents || 0) / 100).toFixed(2);
+      };
+
+      const mainImages = root.querySelectorAll('[data-bm-main-image], [data-bm-main-image-desktop]');
+      const thumbs = Array.from(root.querySelectorAll('[data-bm-media-thumb]'));
+      const dots = Array.from(root.querySelectorAll('[data-bm-media-dot]'));
+      const variantIdInput = root.querySelector('[data-bm-variant-id]');
+      const priceEls = root.querySelectorAll('[data-bm-price], [data-bm-sticky-price]');
+      const compareEls = root.querySelectorAll('[data-bm-compare], [data-bm-sticky-compare]');
+      const savings = root.querySelector('[data-bm-savings]');
+      const savingsAmount = root.querySelector('[data-bm-savings-amount]');
+      const discountBadge = root.querySelector('[data-bm-discount-badge]');
+      const discountText = root.querySelector('[data-bm-discount]');
+      const submit = root.querySelector('[data-bm-submit]');
+      const submitLabel = root.querySelector('[data-bm-submit-label]');
+      const qty = root.querySelector('[data-bm-qty-input]');
+      const tierButtons = Array.from(root.querySelectorAll('[data-bm-tier]'));
+      const tierNote = root.querySelector('[data-bm-tier-note]');
+      const shipMeter = root.querySelector('[data-bm-shipmeter]');
+      const shipMeterCopy = root.querySelector('[data-bm-shipmeter-copy]');
+      const shipMeterBar = root.querySelector('[data-bm-shipmeter-bar]');
+      const shipMeterThreshold = shipMeter ? Number(shipMeter.dataset.bmShipmeterThreshold || 0) : 0;
+      const protectionInput = root.querySelector('[data-shipping-protection-checkbox]');
+      const protectionConfig = root.querySelector('[data-shipping-protection-config]');
+      const protectionPriceCents = (() => {
+        const node = root.querySelector('.bm-product-protection b');
+        if (!node) return 0;
+        const digits = node.textContent.replace(/[^0-9.]/g, '');
+        const n = Number(digits);
+        return Number.isFinite(n) ? Math.round(n * 100) : 0;
+      })();
+      let activeMediaIndex = Math.max(0, thumbs.findIndex((thumb) => thumb.classList.contains('is-active')));
+
+      const animateMainImages = (direction) => {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          return;
+        }
+        const cls = direction >= 0 ? 'is-slide-next' : 'is-slide-prev';
+        mainImages.forEach((img) => {
+          if (img.tagName !== 'IMG') return;
+          img.classList.remove('is-slide-next', 'is-slide-prev');
+          void img.offsetWidth;
+          img.classList.add(cls);
+        });
+      };
+
+      const resolveMediaDirection = (nextIndex, hint) => {
+        if (hint === 1 || hint === -1) return hint;
+        if (nextIndex === activeMediaIndex) return 1;
+        const forwardDistance = (nextIndex - activeMediaIndex + thumbs.length) % thumbs.length;
+        const backwardDistance = (activeMediaIndex - nextIndex + thumbs.length) % thumbs.length;
+        return forwardDistance <= backwardDistance ? 1 : -1;
+      };
+
+      const setMedia = (index, directionHint = 0) => {
+        if (!thumbs.length) return;
+        const nextIndex = (index + thumbs.length) % thumbs.length;
+        const direction = resolveMediaDirection(nextIndex, directionHint);
+        activeMediaIndex = nextIndex;
+        const thumb = thumbs[activeMediaIndex];
+        const src = thumb.dataset.bmMediaSrc;
+        const alt = thumb.dataset.bmMediaAlt || '';
+        mainImages.forEach((img) => {
+          if (img.tagName === 'IMG') {
+            img.src = src;
+            img.alt = alt;
+          }
+        });
+        animateMainImages(direction);
+        thumbs.forEach((item) => item.classList.toggle('is-active', item === thumb));
+        dots.forEach((dot, dotIndex) => dot.classList.toggle('is-active', dotIndex === activeMediaIndex));
+      };
+
+      thumbs.forEach((thumb, index) => thumb.addEventListener('click', () => setMedia(index)));
+      root.querySelector('[data-bm-media-prev]')?.addEventListener('click', () => setMedia(activeMediaIndex - 1, -1));
+      root.querySelector('[data-bm-media-next]')?.addEventListener('click', () => setMedia(activeMediaIndex + 1, 1));
+      dots.forEach((dot, index) => dot.addEventListener('click', () => setMedia(index)));
+
+      // FB — vertical thumb strip up/down nav.
+      // up button sits ABOVE the first thumb (centered), down button
+      // sits BELOW the last thumb (centered). We wrap all three in a
+      // flex-column container so the buttons + strip form their own
+      // vertical stack inside the desktop-media flex-row parent.
+      (() => {
+        const strip = root.querySelector('.bm-product-desktop-media .bm-product-thumbs');
+        if (!strip) return;
+        const hasOverflow = () => strip.scrollHeight > strip.clientHeight + 4;
+        if (!hasOverflow()) return;
+
+        const ARROW = (dir) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="${dir === 'up' ? '6,14 12,8 18,14' : '6,10 12,16 18,10'}"/></svg>`;
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'bm-product-thumbs-nav bm-product-thumbs-nav--up';
+        upBtn.setAttribute('aria-label', 'Scroll thumbnails up');
+        upBtn.innerHTML = ARROW('up');
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'bm-product-thumbs-nav bm-product-thumbs-nav--down';
+        downBtn.setAttribute('aria-label', 'Scroll thumbnails down');
+        downBtn.innerHTML = ARROW('down');
+
+        // Wrap: up + strip + down inside a flex-column container
+        // so they stack vertically even though the outer parent
+        // (.bm-product-desktop-media) is flex-row.
+        const wrapper = document.createElement('div');
+        wrapper.className = 'bm-product-thumbs-col';
+        strip.parentNode.insertBefore(wrapper, strip);
+        wrapper.appendChild(upBtn);
+        wrapper.appendChild(strip);
+        wrapper.appendChild(downBtn);
+
+        const STEP = () => Math.max(80, strip.clientHeight * 0.5);
+        const updateState = () => {
+          const max = strip.scrollHeight - strip.clientHeight;
+          upBtn.disabled = strip.scrollTop <= 4;
+          downBtn.disabled = strip.scrollTop >= max - 4;
+        };
+        upBtn.addEventListener('click', () => {
+          strip.scrollBy({ top: -STEP(), behavior: 'smooth' });
+        });
+        downBtn.addEventListener('click', () => {
+          strip.scrollBy({ top: STEP(), behavior: 'smooth' });
+        });
+        strip.addEventListener('scroll', updateState, { passive: true });
+        window.addEventListener('resize', updateState);
+        updateState();
+      })();
+
+      const selectedOptions = () => Array.from(root.querySelectorAll('[data-bm-option-group]')).map((group) => {
+        return group.querySelector('[data-bm-option].is-active')?.dataset.bmOptionValue || '';
+      });
+
+      const findVariant = () => {
+        const selected = selectedOptions();
+        return variants.find((variant) => variant.options.every((value, index) => value === selected[index]));
+      };
+
+      const getActiveTierPct = () => {
+        const wanted = Number(qty?.value || 1);
+        let pct = 0;
+        tierButtons.forEach((btn) => {
+          const tierQty = Number(btn.dataset.bmTier || 0);
+          const tierPct = Number(btn.dataset.bmTierPct || 0);
+          if (tierQty && wanted >= tierQty && tierPct > pct) pct = tierPct;
+        });
+        return pct;
+      };
+
+      const syncTierActive = () => {
+        const wanted = Number(qty?.value || 1);
+        let bestQty = 0;
+        tierButtons.forEach((btn) => {
+          const tierQty = Number(btn.dataset.bmTier || 0);
+          if (tierQty && wanted >= tierQty && tierQty > bestQty) bestQty = tierQty;
+        });
+        tierButtons.forEach((btn) => {
+          const tierQty = Number(btn.dataset.bmTier || 0);
+          btn.classList.toggle('is-active', tierQty === bestQty);
+        });
+        if (tierNote) tierNote.hidden = bestQty === 0;
+      };
+
+      const updateShipMeter = () => {
+        if (!shipMeter || shipMeterThreshold <= 0) return;
+        const variant = findVariant() || variants[0];
+        if (!variant) return;
+        const wanted = Math.max(1, Number(qty?.value || 1));
+        const tierPct = getActiveTierPct();
+        const unit = variant.price;
+        let total = unit * wanted;
+        if (protectionInput && protectionInput.checked && protectionConfig) {
+          total += protectionPriceCents;
+        }
+        if (total >= shipMeterThreshold) {
+          shipMeterCopy.textContent = 'You unlocked free shipping';
+          shipMeterBar.style.width = '100%';
+        } else {
+          const remaining = shipMeterThreshold - total;
+          shipMeterCopy.textContent = 'Add ' + formatMoney(remaining) + ' for free shipping';
+          shipMeterBar.style.width = Math.min(100, Math.round(total * 100 / shipMeterThreshold)) + '%';
+        }
+        shipMeter.hidden = false;
+      };
+
+      const updateVariant = () => {
+        const variant = findVariant();
+        if (!variant) return;
+        variantIdInput.value = variant.id;
+        try {
+          const params = new URLSearchParams(location.search);
+          params.set('variant', variant.id);
+          history.replaceState({}, '', location.pathname + '?' + params.toString());
+        } catch (e) {}
+
+        const wanted = Math.max(1, Number(qty?.value || 1));
+        const tierPct = getActiveTierPct();
+        const effective = variant.price;
+        priceEls.forEach((el) => { el.textContent = formatMoney(effective); });
+
+        const hasSale = variant.compare_at_price && variant.compare_at_price > variant.price;
+        const compareValue = variant.compare_at_price && variant.compare_at_price > variant.price ? variant.compare_at_price : variant.price;
+        compareEls.forEach((el) => {
+          el.hidden = !hasSale;
+          if (hasSale) el.textContent = formatMoney(compareValue);
+        });
+        if (savings) savings.hidden = !hasSale;
+        if (discountBadge) discountBadge.hidden = !hasSale;
+        if (hasSale) {
+          const saved = compareValue - effective;
+          const pct = Math.round(saved * 100 / compareValue);
+          if (savingsAmount) savingsAmount.textContent = formatMoney(saved * wanted);
+          if (discountText) discountText.textContent = pct;
+        }
+
+        submit.disabled = !variant.available;
+        submitLabel.textContent = variant.available ? addToCartLabel : soldOutLabel;
+
+        const mediaId = variant.featured_media && variant.featured_media.id ? String(variant.featured_media.id) : '';
+        if (mediaId) {
+          const mediaIndex = thumbs.findIndex((thumb) => thumb.dataset.bmMediaId === mediaId);
+          if (mediaIndex >= 0) setMedia(mediaIndex);
+        }
+
+        syncTierActive();
+        updateShipMeter();
+      };
+
+      root.querySelectorAll('[data-bm-option]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const group = button.closest('[data-bm-option-group]');
+          group.querySelectorAll('[data-bm-option]').forEach((item) => {
+            const active = item === button;
+            item.classList.toggle('is-active', active);
+            item.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          const label = group.querySelector('[data-bm-option-label]');
+          if (label) label.textContent = button.dataset.bmOptionValue;
+          updateVariant();
+        });
+      });
+
+      const setQty = (value) => {
+        if (!qty) return;
+        qty.value = Math.max(1, Number(value) || 1);
+        updateVariant();
+      };
+      root.querySelector('[data-bm-qty-minus]')?.addEventListener('click', () => setQty(Number(qty.value) - 1));
+      root.querySelector('[data-bm-qty-plus]')?.addEventListener('click', () => setQty(Number(qty.value) + 1));
+      qty?.addEventListener('input', () => setQty(qty.value));
+      tierButtons.forEach((button) => {
+        button.addEventListener('click', () => setQty(button.dataset.bmTier));
+      });
+      protectionInput?.addEventListener('change', () => updateShipMeter());
+      // initial sync
+      updateVariant();
+
+      const modal = root.querySelector('[data-bm-size-modal]');
+      root.querySelectorAll('[data-bm-size-guide-open]').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (modal) modal.hidden = false;
+        });
+      });
+      root.querySelectorAll('[data-bm-size-guide-close]').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (modal) modal.hidden = true;
+        });
+      });
+
+      // Size guide: IN / CM toggle — swaps cell values from the data-attrs
+      const unitToggle = root.querySelector('[data-bm-size-unit-toggle]');
+      if (unitToggle) {
+        const toggleButtons = unitToggle.querySelectorAll('button[data-bm-unit]');
+        const sizeRows = root.querySelectorAll('[data-bm-size-in]');
+        const setUnit = (unit) => {
+          toggleButtons.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.bmUnit === unit));
+          sizeRows.forEach((row) => {
+            const values = (row.dataset[unit === 'in' ? 'bmSizeIn' : 'bmSizeCm'] || '').split('|');
+            row.querySelector('[data-bm-col="chest"]').textContent = values[0] || '';
+            row.querySelector('[data-bm-col="length"]').textContent = values[1] || '';
+            row.querySelector('[data-bm-col="sleeve"]').textContent = values[2] || '';
+          });
+        };
+        toggleButtons.forEach((btn) => {
+          btn.addEventListener('click', () => setUnit(btn.dataset.bmUnit));
+        });
+      }
+
+      root.querySelector('[data-bm-share]')?.addEventListener('click', () => {
+        if (navigator.share) navigator.share({ title: document.title, url: location.href });
+      });
+
+      const sticky = root.querySelector('[data-bm-sticky]');
+      if (sticky && submit) {
+        let submitVisible = false;
+        const syncBodyState = (stickyVisible) => {
+          document.body.classList.toggle('bm-product-sticky-visible', stickyVisible);
+        };
+        const isFooterClose = () => {
+          const footer = document.querySelector('.fashion-footer');
+          if (!footer) return false;
+          const rect = footer.getBoundingClientRect();
+          const stickyHeight = sticky.offsetHeight || 0;
+          return rect.top <= (window.innerHeight - Math.min(stickyHeight, 24));
+        };
+        const syncSticky = () => {
+          const stickyVisible = submitVisible && !isFooterClose();
+          sticky.hidden = !stickyVisible;
+          syncBodyState(stickyVisible);
+        };
+        const submitObserver = new IntersectionObserver(([entry]) => {
+          submitVisible = !entry.isIntersecting;
+          syncSticky();
+        }, { threshold: 0, rootMargin: '0px 0px -90px 0px' });
+        submitObserver.observe(submit);
+        window.addEventListener('scroll', syncSticky, { passive: true });
+        window.addEventListener('resize', syncSticky);
+        requestAnimationFrame(syncSticky);
+        sticky.querySelector('[data-bm-sticky-submit]').addEventListener('click', () => submit.click());
+      }
+    })();
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "Bird product clone",
+  "settings": [
+    { "type": "header", "content": "Product header" },
+    { "type": "text", "id": "breadcrumb_aria", "label": "Breadcrumb aria label", "default": "Breadcrumb" },
+    { "type": "text", "id": "breadcrumb_home_label", "label": "Breadcrumb home label", "default": "Home" },
+    { "type": "text", "id": "breadcrumb_shop_label", "label": "Breadcrumb shop label", "default": "Shop" },
+    { "type": "text", "id": "badge_label", "label": "Badge label", "default": "Best Seller" },
+    { "type": "text", "id": "sale_badge_suffix", "label": "Sale badge suffix", "default": "% OFF" },
+    { "type": "text", "id": "rating_stars", "label": "Rating stars", "default": "★★★★★" },
+    { "type": "text", "id": "rating_score", "label": "Rating score (legacy, unused)", "default": "-" },
+    { "type": "text", "id": "rating_reviews_link", "label": "Reviews link label (legacy, unused)", "default": "-" },
+    { "type": "text", "id": "sold_text", "label": "Sold text (legacy, unused)", "default": "-" },
+    { "type": "text", "id": "savings_prefix", "label": "Savings prefix", "default": "✓ You save" },
+    { "type": "text", "id": "size_guide_button_label", "label": "Size guide button label", "default": "Size Guide" },
+    { "type": "text", "id": "add_to_cart_label", "label": "Add to cart label", "default": "Add to Cart" },
+    { "type": "text", "id": "sold_out_label", "label": "Sold out label", "default": "Sold Out" },
+
+    { "type": "header", "content": "Protection and trust" },
+    { "type": "text", "id": "protection_label", "label": "Shipping protection label", "default": "Package Shipping Protection" },
+    { "type": "text", "id": "protection_price", "label": "Shipping protection price", "default": "$1.99" },
+    { "type": "textarea", "id": "trust_items", "label": "Trust items", "info": "One per line: icon|title|subtitle", "default": "shipping|Free shipping|orders over $50\nreturns|30-day returns|hassle-free\nsecure|Secure checkout|SSL encrypted" },
+
+    { "type": "header", "content": "Quantity tiers" },
+    { "type": "text", "id": "tier_heading", "label": "Tier heading", "default": "Buy More, Save More" },
+    { "type": "textarea", "id": "tier_cards", "label": "Tier cards", "info": "One per line: quantity|label|discount|caption", "default": "2|Buy 2|10% OFF|Save more\n3|Buy 3|15% OFF|Save more\n4|Buy 4|20% OFF|Save more" },
+    { "type": "text", "id": "tier_note", "label": "Tier note", "default": "Discount applied automatically at checkout." },
+
+    { "type": "header", "content": "Bundle and actions" },
+    { "type": "text", "id": "bundle_label", "label": "Bundle title", "default": "◇ Bundle & Save" },
+    { "type": "text", "id": "bundle_badge", "label": "Bundle badge", "default": "Extra 10% off" },
+    { "type": "text", "id": "wishlist_label", "label": "Wishlist label", "default": "♡ Add to Wishlist" },
+    { "type": "text", "id": "share_label", "label": "Share label", "default": "Share" },
+
+    { "type": "header", "content": "Accordions" },
+    { "type": "text", "id": "description_title", "label": "Description title", "default": "Product Description" },
+    { "type": "textarea", "id": "accordion_items", "label": "Accordion items", "info": "One per line: title|HTML content", "default": "Size & Fit|<p>This tee has a relaxed, true-to-size unisex fit. If you prefer a closer fit, size down one size.</p><p>Chest measurement matters most. Measure around the fullest part of your chest under your arms.</p>\nMaterial & Care|<ul><li>100% cotton feel</li><li>Medium-weight daily fabric</li><li>Machine wash cold</li><li>Tumble dry low</li><li>Do not iron directly on print</li></ul>\nShipping & Returns|<p>Free standard shipping on orders over $50. Standard delivery usually takes 5-7 business days.</p><p>30-day returns on unworn and unwashed items.</p>" },
+
+    { "type": "header", "content": "Reviews" },
+    { "type": "text", "id": "reviews_heading", "label": "Reviews heading", "default": "Customer Reviews" },
+    { "type": "text", "id": "reviews_score", "label": "Reviews score (legacy, unused)", "default": "-" },
+    { "type": "text", "id": "reviews_stars", "label": "Review stars", "default": "★★★★★" },
+    { "type": "text", "id": "reviews_summary", "label": "Reviews summary (legacy, unused)", "default": "-" },
+    { "type": "text", "id": "write_review_label", "label": "Write review label", "default": "Write a Review" },
+    { "type": "text", "id": "review_verified_label", "label": "Review verified label", "default": "✓ Verified" },
+    { "type": "text", "id": "review_purchased_prefix", "label": "Purchased prefix", "default": "Purchased:" },
+    { "type": "textarea", "id": "review_cards", "label": "Review cards (legacy, unused)", "info": "One per line: initials|review text|stars|name|purchased variant", "default": "M|Wore this on a morning hike and got stopped three times by other birders asking where I got it.|★★★★★|Marcus T.|Forest Green / L\nS|This is my second Bird Mood tee and I'm hooked. The quality is amazing and the color has not faded.|★★★★★|Sarah L.|Dark Forest / M\nJ|Excellent tee. The natural colorway is beautifully done and my birding group loved it.|★★★★★|James R.|Natural / XL\nD|Great quality tee, the design is stunning. Fits perfectly and feels comfortable.|★★★★★|David C.|Chestnut / L" },
+
+    { "type": "header", "content": "Related products" },
+    { "type": "text", "id": "related_heading", "label": "Related heading", "default": "You May Also Like" },
+    { "type": "textarea", "id": "related_text", "label": "Related text", "default": "More from the Bird Mood collection" },
+    { "type": "text", "id": "related_link_label", "label": "Related link label", "default": "View all" },
+    { "type": "text", "id": "related_card_meta", "label": "Related card meta", "default": "★★★★★" },
+
+    { "type": "header", "content": "Size guide" },
+    { "type": "text", "id": "size_guide_title", "label": "Size guide title", "default": "Size Guide" },
+    { "type": "text", "id": "size_guide_close_label", "label": "Close button label", "default": "Close size guide" },
+    { "type": "textarea", "id": "size_guide_text", "label": "Size guide text", "default": "All measurements are in inches and centimeters." },
+    { "type": "text", "id": "size_guide_col_1", "label": "Column 1", "default": "Size" },
+    { "type": "text", "id": "size_guide_inches_caption", "label": "Inches caption", "default": "Measurements in inches. Sizes may vary slightly (±0.5\") due to the manufacturing process." },
+    { "type": "text", "id": "size_guide_inches_chest_label", "label": "Inches: Chest header", "default": "Chest (in)" },
+    { "type": "text", "id": "size_guide_inches_length_label", "label": "Inches: Length header", "default": "Length (in)" },
+    { "type": "text", "id": "size_guide_inches_sleeve_label", "label": "Inches: Sleeve header", "default": "Sleeve (in)" },
+    { "type": "text", "id": "size_guide_cm_caption", "label": "Centimeters caption", "default": "Measurements in centimeters (cm)." },
+    { "type": "text", "id": "size_guide_cm_chest_label", "label": "Cm: Chest header", "default": "Chest (cm)" },
+    { "type": "text", "id": "size_guide_cm_length_label", "label": "Cm: Length header", "default": "Length (cm)" },
+    { "type": "text", "id": "size_guide_cm_sleeve_label", "label": "Cm: Sleeve header", "default": "Sleeve (cm)" },
+    { "type": "textarea", "id": "size_chart_rows", "label": "Size chart rows", "info": "One per line: size|chest_in|length_in|sleeve_in|chest_cm|length_cm|sleeve_cm", "default": "S|18|28|15.125|45.7|71.1|38.4\nM|20|29|16.5|50.8|73.7|41.9\nL|22|30|18|55.9|76.2|45.7\nXL|24|31|19.5|61.0|78.7|49.5\n2XL|26|32|21|66.0|81.3|53.3\n3XL|28|33|22.375|71.1|83.8|56.8\n4XL|30|34|23.675|76.2|86.4|60.1\n5XL|32|35|25|81.3|88.9|63.5" },
+    { "type": "text", "id": "size_guide_note", "label": "Size guide note", "default": "Model is 6'1, 175 lbs and wears size M." }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Bird product clone"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,40 @@
+/* =============================================================
+   _scroll-reveal.css
+   Scroll-triggered fade-in + slide-up animation for product cards
+   and section elements. Uses IntersectionObserver (JS) to add
+   .is-revealed class when element enters viewport.
+
+   Design: same feel as camosignal.com — elements start invisible
+   and slightly below their final position, then ease up smoothly.
+   Stagger delay applied via CSS custom property --reveal-delay
+   set by the JS observer based on DOM index within the grid.
+
+   Respects prefers-reduced-motion: no animation for users who
+   prefer reduced motion.
+   ============================================================= */
+
+/* Base state: hidden + shifted down */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+/* Revealed state */
+.reveal-on-scroll.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

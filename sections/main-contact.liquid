@@ -1,0 +1,202 @@
+{% liquid
+  assign support_email = section.settings.support_email | default: settings.contact_email | default: shop.email
+  assign press_email = section.settings.press_email
+  if press_email == blank
+    assign press_email = settings.wholesale_email | default: support_email
+  endif
+  assign support_phone = section.settings.phone | default: settings.contact_phone
+  assign support_phone_href = support_phone | replace: ' ', '' | replace: '(', '' | replace: ')', '' | replace: '-', ''
+  assign address = section.settings.address | default: settings.contact_address
+%}
+
+<section>
+  <div class="fashion-container">
+    <header class="fashion-contact-head">
+      <h1 class="fashion-heading">{{ section.settings.heading }}</h1>
+      <p>{{ section.settings.subheading }}</p>
+    </header>
+
+    <div class="fashion-contact-layout">
+      <div class="fashion-contact-card">
+        <h2 class="fashion-heading">{{ section.settings.form_title }}</h2>
+
+        <form method="post" action="/contact#ContactForm-{{ section.id }}" accept-charset="UTF-8" id="ContactForm-{{ section.id }}">
+          <input type="hidden" name="form_type" value="contact">
+          <input type="hidden" name="utf8" value="&#10003;">
+          <div class="fashion-field">
+            <label for="ContactName-{{ section.id }}">{{ section.settings.name_label }}</label>
+            <input id="ContactName-{{ section.id }}" type="text" name="contact[name]" required>
+          </div>
+
+          <div class="fashion-field">
+            <label for="ContactEmail-{{ section.id }}">{{ section.settings.email_label }}</label>
+            <input id="ContactEmail-{{ section.id }}" type="email" name="contact[email]" required>
+          </div>
+
+          <div class="fashion-field">
+            <label for="ContactPhone-{{ section.id }}">{{ section.settings.phone_label }}</label>
+            <input id="ContactPhone-{{ section.id }}" type="tel" name="contact[phone]">
+          </div>
+
+          <div class="fashion-field">
+            <label for="ContactBody-{{ section.id }}">{{ section.settings.message_label }}</label>
+            <textarea id="ContactBody-{{ section.id }}" name="contact[body]" required></textarea>
+          </div>
+
+          <button class="fashion-button fashion-button--dark" type="submit" style="width: 100%;">
+            {{ section.settings.button_label }}
+          </button>
+        </form>
+      </div>
+
+      <aside class="fashion-contact-card">
+        <h2 class="fashion-heading">{{ section.settings.info_title }}</h2>
+        <ul class="fashion-contact-meta">
+          <li>
+            <div class="fashion-contact-meta-title">{{ section.settings.email_us_label }}</div>
+            <div><a href="mailto:{{ support_email }}">{{ support_email }}</a></div>
+            {% if press_email != blank %}
+              <div><a href="mailto:{{ press_email }}">{{ press_email }}</a></div>
+            {% endif %}
+          </li>
+          <li>
+            <div class="fashion-contact-meta-title">{{ section.settings.call_us_label }}</div>
+            {% if support_phone != blank %}
+              <div><a href="tel:{{ support_phone_href }}">{{ support_phone }}</a></div>
+            {% endif %}
+            <div>{{ section.settings.phone_hours }}</div>
+          </li>
+          <li>
+            <div class="fashion-contact-meta-title">{{ section.settings.visit_us_label }}</div>
+            <div>{{ address | newline_to_br }}</div>
+          </li>
+          <li>
+            <div class="fashion-contact-meta-title">{{ section.settings.business_hours_label }}</div>
+            <div>{{ section.settings.business_hours | newline_to_br }}</div>
+          </li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Main Contact",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Talk to Falcons"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Questions about sizing, shipping, club orders, event merch, or a specific birding design? Send us a note."
+    },
+    {
+      "type": "text",
+      "id": "form_title",
+      "label": "Form title",
+      "default": "Send a message"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Send message"
+    },
+    {
+      "type": "text",
+      "id": "name_label",
+      "label": "Name field label",
+      "default": "Full Name *"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email field label",
+      "default": "Email Address *"
+    },
+    {
+      "type": "text",
+      "id": "phone_label",
+      "label": "Phone field label",
+      "default": "Phone Number"
+    },
+    {
+      "type": "text",
+      "id": "message_label",
+      "label": "Message field label",
+      "default": "Message *"
+    },
+    {
+      "type": "text",
+      "id": "info_title",
+      "label": "Info title",
+      "default": "Customer care"
+    },
+    {
+      "type": "text",
+      "id": "support_email",
+      "label": "Support email"
+    },
+    {
+      "type": "text",
+      "id": "press_email",
+      "label": "Press email"
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone",
+      "default": "+1 (774) 372-7279"
+    },
+    {
+      "type": "text",
+      "id": "phone_hours",
+      "label": "Phone hours",
+      "default": "Mon-Fri, 9AM-5PM CT"
+    },
+    {
+      "type": "textarea",
+      "id": "address",
+      "label": "Address",
+      "default": "30 N Gould St Ste N\nSheridan, WY, 82801, US"
+    },
+    {
+      "type": "textarea",
+      "id": "business_hours",
+      "label": "Business hours",
+      "default": "Monday - Friday: 9:00 AM - 5:00 PM CT\nSaturday: Event or festival support by appointment\nSunday: Closed"
+    },
+    {
+      "type": "text",
+      "id": "email_us_label",
+      "label": "Email block label",
+      "default": "Email Us"
+    },
+    {
+      "type": "text",
+      "id": "call_us_label",
+      "label": "Phone block label",
+      "default": "Call Us"
+    },
+    {
+      "type": "text",
+      "id": "visit_us_label",
+      "label": "Address block label",
+      "default": "Visit Us"
+    },
+    {
+      "type": "text",
+      "id": "business_hours_label",
+      "label": "Business hours block label",
+      "default": "Business Hours"
+    }
+  ]
+}
+{% endschema %}
+

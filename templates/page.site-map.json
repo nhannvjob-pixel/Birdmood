@@ -1,0 +1,23 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "site_map_overview": {
+      "type": "site-map-overview",
+      "settings": {
+        "eyebrow": "Store map",
+        "title": "How the Falcons store is organized",
+        "description": "Browse the same route map shoppers should feel in navigation: catalog, tracking, support, story, and field notes with clear top-level paths.",
+        "root_label": "Falcons"
+      }
+    }
+  },
+  "order": ["site_map_overview"]
+}

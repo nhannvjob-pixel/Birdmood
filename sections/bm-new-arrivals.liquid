@@ -1,0 +1,49 @@
+<div class="bm-home">
+  <section class="bm-section bm-section--white">
+    <div class="bm-container">
+      <header class="bm-section__header bm-section__header--split">
+        <div>
+          <h2>{{ section.settings.new_arrivals_heading }}</h2>
+          <p>{{ section.settings.new_arrivals_text }}</p>
+        </div>
+        <a href="{{ section.settings.collection.url | default: section.settings.new_arrivals_link | default: routes.all_products_collection_url }}">{{ section.settings.new_arrivals_label }} <span>→</span></a>
+      </header>
+      <div class="bm-product-grid bm-product-grid--four">
+        {% assign collection = section.settings.collection %}
+        {% if collection != blank and collection.products_count > 0 %}
+          {% for product in collection.products limit: 4 %}
+            {% render 'birdmood-reference-product-card', card_product: product %}
+          {% endfor %}
+        {% else %}
+          {% assign new_arrival_lines = section.settings.new_arrival_cards | newline_to_br | split: '<br />' %}
+          {% for card_line in new_arrival_lines limit: 4 %}
+            {% assign card_line = card_line | strip %}
+            {% if card_line != blank %}
+              {% assign card = card_line | split: '|' %}
+              {% render 'birdmood-reference-product-card', name: card[0], price: card[1], compare_at: card[2], discount: card[3], rating: card[4], reviews: card[5], colors: card[6], url: card[7] %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "BM - New Arrivals",
+  "settings": [
+    { "type": "text", "id": "new_arrivals_heading", "label": "Heading", "default": "New Arrivals" },
+    { "type": "textarea", "id": "new_arrivals_text", "label": "Text", "default": "First to the feeder gets the best look - shop our latest species designs before they sell out" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "text", "id": "new_arrivals_label", "label": "Link label", "default": "See All New Arrivals" },
+    { "type": "url", "id": "new_arrivals_link", "label": "Link (Fallback)" },
+    { "type": "textarea", "id": "new_arrival_cards", "label": "Fallback placeholder cards", "info": "Used if no collection is selected.", "default": "Cedar Waxwing Watercolor Tee|$32.99|||4.8|64|#8B5E3C,#2D5016,#F5F0E8|\nSnowy Owl Winter Hoodie|$62.99|$78.99|20|4.9|41|#F5F0E8,#4A3728,#2D5016|\nRuby-Throated Hummingbird Polo|$44.99|$54.99|18|4.7|29|#2D5016,#E91E8C,#F5C842|\nPileated Woodpecker Field Tee|$30.99|||4.8|53|#1A3009,#4A3728,#6B8F71,#F5F0E8|" }
+  ],
+  "presets": [
+    {
+      "name": "BM - New Arrivals"
+    }
+  ]
+}
+{% endschema %}

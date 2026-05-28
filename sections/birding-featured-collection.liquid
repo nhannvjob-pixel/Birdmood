@@ -1,0 +1,101 @@
+{% liquid
+  assign featured_collection = blank
+  if section.settings.collection != blank
+    assign featured_collection = collections[section.settings.collection]
+  endif
+  if featured_collection == blank
+    assign featured_collection = settings.fallback_product_collection
+  endif
+  if featured_collection == blank and settings.fallback_product_collection_handle != blank
+    assign featured_collection = collections[settings.fallback_product_collection_handle]
+  endif
+
+  assign view_all_link = section.settings.view_all_link
+  if view_all_link == blank and featured_collection != blank
+    assign view_all_link = featured_collection.url
+  endif
+
+  assign products_limit = section.settings.products_limit | default: 4
+  assign featured_columns = section.settings.columns_desktop | default: 4
+%}
+
+<section class="bird-featured-products" style="--bird-featured-columns: {{ featured_columns }};">
+  <div class="fashion-container">
+    <div class="bird-featured-products__header">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 class="fashion-heading fashion-section-title">{{ section.settings.title }}</h2>
+        {% if section.settings.description != blank %}
+          <p class="bird-featured-products__description">{{ section.settings.description }}</p>
+        {% endif %}
+      </div>
+
+      <div class="bird-featured-products__note">
+        <strong>{{ section.settings.note_title }}</strong>
+        <p>{{ section.settings.note_text }}</p>
+        {% if section.settings.view_all_label != blank and view_all_link != blank %}
+          <a class="fashion-button fashion-button--ghost" href="{{ view_all_link }}">{{ section.settings.view_all_label }}</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if featured_collection != blank and featured_collection.products_count > 0 %}
+      <div class="bird-featured-products__grid">
+        {% assign rendered_products_count = 0 %}
+        {% for product in featured_collection.products limit: 40 %}
+          {% liquid
+            assign tag_text = product.tags | join: ' '
+            assign product_search_text = product.title | append: ' ' | append: product.handle | append: ' ' | append: tag_text | downcase
+            assign is_bird_product = false
+            if product_search_text contains 'bird' or product_search_text contains 'falcon' or product_search_text contains 'owl' or product_search_text contains 'hawk' or product_search_text contains 'raptor' or product_search_text contains 'cardinal' or product_search_text contains 'chickadee' or product_search_text contains 'hummingbird' or product_search_text contains 'feeder' or product_search_text contains 'migration'
+              assign is_bird_product = true
+            endif
+          %}
+          {% if featured_collection.handle != 'all' or is_bird_product %}
+            {% render 'product-card-birding', product: product %}
+            {% assign rendered_products_count = rendered_products_count | plus: 1 %}
+            {% if rendered_products_count >= products_limit %}
+              {% break %}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% if rendered_products_count == 0 %}
+        <div class="bird-featured-products__empty">
+          <h3>No birding products yet</h3>
+          <p>Add products with birding titles or tags so this rail stays on-brand.</p>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="bird-featured-products__empty">
+        <h3>No featured products yet</h3>
+        <p>Add products to the chosen collection, or leave the setting empty to pull from All products.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding featured products",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Most-wanted field shirts" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Best sellers for birders" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Lead with the strongest merch first: soft tees, recognizable birding references, and giftable designs that already feel proven." },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "products_limit", "label": "Products to show", "min": 2, "max": 8, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns_desktop", "label": "Desktop columns", "min": 2, "max": 4, "step": 1, "default": 4 },
+    { "type": "text", "id": "view_all_label", "label": "View all label", "default": "Browse all shirts" },
+    { "type": "url", "id": "view_all_link", "label": "View all link" },
+    { "type": "text", "id": "note_title", "label": "Note title", "default": "Built for actual bird people" },
+    { "type": "textarea", "id": "note_text", "label": "Note text", "default": "Everything here is meant to feel at home at a local patch, a migration lookout, or a bird festival tent in the U.S." }
+  ],
+  "presets": [
+    {
+      "name": "Birding featured products"
+    }
+  ]
+}
+{% endschema %}

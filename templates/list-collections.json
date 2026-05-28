@@ -1,0 +1,27 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "catalog_directory": {
+      "type": "collections-directory",
+      "settings": {
+        "root_title": "Collections",
+        "eyebrow": "Catalog paths",
+        "title": "Browse by bird, format, or drop",
+        "description": "Start with best sellers, merch formats, and species-led lanes, then dive deeper into seasonal drops and club-order-friendly routes.",
+        "root_button_label": "Shop all birding gear",
+        "footer_note": "Best sellers and fresh drops should feel one click away from this page, not buried inside the full nav."
+      }
+    }
+  },
+  "order": [
+    "catalog_directory"
+  ]
+}

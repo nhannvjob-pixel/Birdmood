@@ -1,0 +1,522 @@
+{%- comment -%}
+  Main Collection — redesigned
+  - Compact header (breadcrumbs, title, lede, count, sort)
+  - Sidebar with native Shopify storefront filters when present
+    (collection.filters, populated by Search & Discovery)
+  - Falls back to derived facets built from real product data:
+    * Type (product.type)
+    * Vendor (product.vendor)
+    * Size  (option named size / dimension)
+    * Color (option named color / colour) with swatch chips
+    * Price range (auto from collection)
+  - All filter links use Shopify's native filter URL params
+    (filter.v.option.size, filter.v.price.gte/lte, filter.p.product_type ...).
+    No fake quick-tags, no hard-coded keyword lists.
+{%- endcomment -%}
+
+{{ 'collection-redesign.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign collection_description = collection.description | strip_html
+  if collection_description == blank
+    assign collection_description = section.settings.fallback_description
+  endif
+
+  assign per_page = section.settings.products_per_page | default: 24
+  assign use_native_filters = false
+  if collection.filters != blank and collection.filters.size > 0
+    assign use_native_filters = true
+  endif
+
+  assign collection_header_title = collection.title
+  assign collection_title_normalized = collection.title | strip | downcase
+  if collection.handle == 'all' or collection_title_normalized == 'products'
+    assign collection_header_title = 'All Products'
+  endif
+-%}
+
+{%- paginate collection.products by per_page -%}
+
+{%- liquid
+  assign sizes_acc = ''
+  assign colors_acc = ''
+  assign types_acc = ''
+  assign vendors_acc = ''
+  assign price_min = 999999
+  assign price_max = 0
+
+  for product in collection.products
+    if product.price_min < price_min
+      assign price_min = product.price_min
+    endif
+    if product.price_max > price_max
+      assign price_max = product.price_max
+    endif
+
+    if product.type != blank
+      assign tok = '||' | append: product.type
+      unless types_acc contains tok
+        assign types_acc = types_acc | append: tok
+      endunless
+    endif
+
+    if product.vendor != blank
+      assign tok = '||' | append: product.vendor
+      unless vendors_acc contains tok
+        assign vendors_acc = vendors_acc | append: tok
+      endunless
+    endif
+
+    for opt in product.options_with_values
+      assign opt_name = opt.name | downcase
+      if opt_name contains 'size'
+        for v in opt.values
+          assign tok = '||' | append: v
+          unless sizes_acc contains tok
+            assign sizes_acc = sizes_acc | append: tok
+          endunless
+        endfor
+      elsif opt_name contains 'color' or opt_name contains 'colour'
+        for v in opt.values
+          assign tok = '||' | append: v
+          unless colors_acc contains tok
+            assign colors_acc = colors_acc | append: tok
+          endunless
+        endfor
+      endif
+    endfor
+  endfor
+
+  assign sizes_list   = sizes_acc   | remove_first: '||' | split: '||'
+  assign colors_list  = colors_acc  | remove_first: '||' | split: '||'
+  assign types_list   = types_acc   | remove_first: '||' | split: '||'
+  assign vendors_list = vendors_acc | remove_first: '||' | split: '||'
+-%}
+
+<section class="bird-collection-page" data-collection-page>
+  <div class="fashion-container">
+
+    {%- comment -%} ============ HEADER ============ {%- endcomment -%}
+    <header class="bird-collection-header">
+      <div class="bird-collection-header__copy">
+        <nav class="bird-collection-header__crumbs" aria-label="{{ section.settings.breadcrumb_aria_label | escape }}">
+          <a href="{{ routes.root_url }}">{{ section.settings.breadcrumb_home_label }}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{{ collection_header_title }}</span>
+        </nav>
+
+        <h1 class="bird-collection-header__title">{{ collection_header_title }}</h1>
+
+        {%- if collection_description != blank -%}
+          <p class="bird-collection-header__lede">{{ collection_description }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="bird-collection-header__meta">
+        <p class="bird-collection-header__count">
+          <strong>{{ collection.products_count | default: collection.all_products_count }}</strong>
+          {{ section.settings.toolbar_products_label }}
+        </p>
+
+        <form method="get" action="{{ collection.url }}" class="bird-collection-sort">
+          <label for="SortBy-{{ section.id }}">{{ section.settings.sort_label }}</label>
+          {%- for filter in collection.filters -%}
+            {%- for value in filter.active_values -%}
+              <input type="hidden" name="{{ value.param_name }}" value="{{ value.value }}">
+            {%- endfor -%}
+            {%- if filter.type == 'price_range' -%}
+              {%- if filter.min_value.value != null -%}
+                <input type="hidden" name="{{ filter.min_value.param_name }}" value="{{ filter.min_value.value }}">
+              {%- endif -%}
+              {%- if filter.max_value.value != null -%}
+                <input type="hidden" name="{{ filter.max_value.param_name }}" value="{{ filter.max_value.value }}">
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+          <select id="SortBy-{{ section.id }}" name="sort_by" onchange="this.form.submit()">
+            {%- for option in collection.sort_options -%}
+              <option value="{{ option.value }}" {% if option.value == collection.sort_by %}selected{% endif %}>{{ option.name }}</option>
+            {%- endfor -%}
+          </select>
+        </form>
+      </div>
+    </header>
+
+    {%- comment -%} ============ MOBILE BAR ============ {%- endcomment -%}
+    <div class="bird-collection-mobile-bar" role="region" aria-label="{{ section.settings.mobile_toolbar_aria_label | default: 'Collection toolbar' | escape }}">
+      <button type="button" data-collection-filter-toggle aria-controls="bird-collection-sidebar-{{ section.id }}" aria-expanded="false">
+        {{ section.settings.mobile_filter_label | default: 'Filters' }}
+      </button>
+    </div>
+
+    <div class="bird-collection-overlay" data-collection-overlay aria-hidden="true"></div>
+
+    {%- comment -%} ============ LAYOUT ============ {%- endcomment -%}
+    <div class="bird-collection-layout">
+
+      <aside class="bird-collection-sidebar" id="bird-collection-sidebar-{{ section.id }}" data-collection-sidebar>
+        <button type="button" class="bird-collection-sidebar__close" data-collection-filter-close aria-label="{{ section.settings.mobile_filter_close_label | default: 'Close filters' | escape }}">×</button>
+
+        <div class="bird-collection-sidebar__head">
+          <strong>{{ section.settings.filters_heading }}</strong>
+          {%- if current_tags or collection.current_vendor or collection.current_type or collection.url contains '?filter' or collection.filters.size > 0 -%}
+            {%- assign has_active = false -%}
+            {%- for filter in collection.filters -%}
+              {%- if filter.active_values.size > 0 or filter.min_value.value != null or filter.max_value.value != null -%}
+                {%- assign has_active = true -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if has_active -%}
+              <a class="bird-collection-sidebar__clear" href="{{ collection.url }}">{{ section.settings.clear_filters_label }}</a>
+            {%- endif -%}
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} Active filter chips (links remove themselves) {%- endcomment -%}
+        <div class="bird-collection-sidebar__active">
+          {%- for filter in collection.filters -%}
+            {%- for value in filter.active_values -%}
+              <a class="bird-collection-active-chip" href="{{ value.url_to_remove }}">
+                {{ filter.label }}: {{ value.label }}
+              </a>
+            {%- endfor -%}
+            {%- if filter.type == 'price_range' -%}
+              {%- if filter.min_value.value != null or filter.max_value.value != null -%}
+                <a class="bird-collection-active-chip" href="{{ filter.url_to_remove }}">
+                  {{ filter.label }}:
+                  {%- if filter.min_value.value != null %} {{ filter.min_value.value | money }}{% endif -%}
+                  {%- if filter.max_value.value != null %} – {{ filter.max_value.value | money }}{% endif -%}
+                </a>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        <form id="CollectionFilterForm-{{ section.id }}" method="get" action="{{ collection.url }}" data-collection-filter-form>
+          {%- if collection.sort_by != blank -%}
+            <input type="hidden" name="sort_by" value="{{ collection.sort_by }}">
+          {%- endif -%}
+
+          {%- comment -%} ====== Native Storefront Filters API ====== {%- endcomment -%}
+          {%- assign native_labels = '' -%}
+          {%- for filter in collection.filters -%}
+            {%- assign native_labels = native_labels | append: '|' | append: filter.label | downcase | append: '|' -%}
+            <details class="bird-filter-group" {% if filter.active_values.size > 0 or filter.min_value.value != null or filter.max_value.value != null %}open{% else %}{% if forloop.index <= 3 %}open{% endif %}{% endif %}>
+              <summary>{{ filter.label }}</summary>
+              <div class="bird-filter-group__body">
+                {%- case filter.type -%}
+                  {%- when 'list', 'boolean' -%}
+                    {%- assign filter_label_lower = filter.label | downcase -%}
+                    {%- if filter_label_lower contains 'color' or filter_label_lower contains 'colour' -%}
+                      <div class="bird-filter-swatches" role="group" aria-label="{{ filter.label | escape }}">
+                        {%- for value in filter.values -%}
+                          {%- liquid
+                            assign swatch_color = value.label | downcase | handle | replace: '-', ' '
+                            assign is_light = false
+                            if swatch_color contains 'white' or swatch_color contains 'cream' or swatch_color contains 'ivory' or swatch_color contains 'natural' or swatch_color contains 'beige'
+                              assign is_light = true
+                            endif
+                          -%}
+                          <a class="bird-filter-swatch{% if value.active %} is-active{% endif %}{% if value.count == 0 and value.active == false %} is-disabled{% endif %}"
+                             href="{% if value.active %}{{ value.url_to_remove }}{% else %}{{ value.url_to_add }}{% endif %}"
+                             style="--swatch: {{ swatch_color }};"
+                             data-light="{{ is_light }}"
+                             aria-label="{{ value.label | escape }} ({{ value.count }})"
+                             title="{{ value.label }} · {{ value.count }}">
+                            {{ value.label }}
+                          </a>
+                        {%- endfor -%}
+                      </div>
+                    {%- elsif filter_label_lower contains 'size' -%}
+                      <div class="bird-filter-pills">
+                        {%- for value in filter.values -%}
+                          <a class="bird-filter-pill{% if value.active %} is-active{% endif %}{% if value.count == 0 and value.active == false %} is-disabled{% endif %}"
+                             href="{% if value.active %}{{ value.url_to_remove }}{% else %}{{ value.url_to_add }}{% endif %}"
+                             aria-label="{{ value.label | escape }} ({{ value.count }})">
+                            {{ value.label }}
+                          </a>
+                        {%- endfor -%}
+                      </div>
+                    {%- else -%}
+                      {%- for value in filter.values -%}
+                        <label class="bird-filter-row{% if value.active %} is-active{% endif %}{% if value.count == 0 and value.active == false %} is-disabled{% endif %}">
+                          <input type="checkbox"
+                                 name="{{ value.param_name }}"
+                                 value="{{ value.value }}"
+                                 {% if value.active %}checked{% endif %}
+                                 {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                                 data-collection-filter-input>
+                          <span>{{ value.label }}</span>
+                          <em>{{ value.count }}</em>
+                        </label>
+                      {%- endfor -%}
+                    {%- endif -%}
+
+                  {%- when 'price_range' -%}
+                    <div class="bird-filter-price">
+                      <input type="number"
+                             inputmode="numeric"
+                             min="0"
+                             name="{{ filter.min_value.param_name }}"
+                             placeholder="{{ filter.range_min | money_without_currency | replace: ',', '' | round }}"
+                             aria-label="{{ section.settings.min_price_label | escape }}"
+                             {% if filter.min_value.value %}value="{{ filter.min_value.value | money_without_currency | replace: ',', '' | round }}"{% endif %}>
+                      <span class="bird-filter-price__sep" aria-hidden="true"></span>
+                      <input type="number"
+                             inputmode="numeric"
+                             min="0"
+                             name="{{ filter.max_value.param_name }}"
+                             placeholder="{{ filter.range_max | money_without_currency | replace: ',', '' | round }}"
+                             aria-label="{{ section.settings.max_price_label | escape }}"
+                             {% if filter.max_value.value %}value="{{ filter.max_value.value | money_without_currency | replace: ',', '' | round }}"{% endif %}>
+                    </div>
+                {%- endcase -%}
+              </div>
+            </details>
+          {%- endfor -%}
+
+          {%- comment -%} ====== Derived facets (only for groups not already in native filters) ====== {%- endcomment -%}
+          {%- assign show_type   = true -%}
+          {%- assign show_vendor = true -%}
+          {%- assign show_size   = true -%}
+          {%- assign show_color  = true -%}
+          {%- assign show_price  = true -%}
+          {%- if native_labels contains 'type' -%}{% assign show_type = false %}{%- endif -%}
+          {%- if native_labels contains 'brand' or native_labels contains 'vendor' -%}{% assign show_vendor = false %}{%- endif -%}
+          {%- if native_labels contains 'size' -%}{% assign show_size = false %}{%- endif -%}
+          {%- if native_labels contains 'color' or native_labels contains 'colour' -%}{% assign show_color = false %}{%- endif -%}
+          {%- if native_labels contains 'price' -%}{% assign show_price = false %}{%- endif -%}
+
+          {%- if show_type and types_list.size > 0 -%}
+            <details class="bird-filter-group">
+              <summary>{{ section.settings.type_label | default: 'Type' }}</summary>
+              <div class="bird-filter-group__body">
+                {%- for t in types_list -%}
+                  {%- assign t_clean = t | strip -%}
+                  {%- if t_clean != blank -%}
+                    <label class="bird-filter-row{% if collection.current_type == t_clean %} is-active{% endif %}">
+                      <input type="checkbox"
+                             name="filter.p.product_type"
+                             value="{{ t_clean }}"
+                             {% if collection.current_type == t_clean %}checked{% endif %}
+                             data-collection-filter-input>
+                      <span>{{ t_clean }}</span>
+                    </label>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            </details>
+          {%- endif -%}
+
+          {%- if show_vendor and vendors_list.size > 0 -%}
+            <details class="bird-filter-group">
+              <summary>{{ section.settings.vendor_label | default: 'Brand' }}</summary>
+              <div class="bird-filter-group__body">
+                {%- for v in vendors_list -%}
+                  {%- assign v_clean = v | strip -%}
+                  {%- if v_clean != blank -%}
+                    <label class="bird-filter-row{% if collection.current_vendor == v_clean %} is-active{% endif %}">
+                      <input type="checkbox"
+                             name="filter.p.vendor"
+                             value="{{ v_clean }}"
+                             {% if collection.current_vendor == v_clean %}checked{% endif %}
+                             data-collection-filter-input>
+                      <span>{{ v_clean }}</span>
+                    </label>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            </details>
+          {%- endif -%}
+
+          {%- if show_size and sizes_list.size > 0 -%}
+            <details class="bird-filter-group">
+              <summary>{{ section.settings.size_label | default: 'Size' }}</summary>
+              <div class="bird-filter-group__body">
+                <div class="bird-filter-pills">
+                  {%- assign size_order = 'XS,S,M,L,XL,2XL,3XL,4XL,5XL,XXL,XXXL,One Size,OS' | split: ',' -%}
+                  {%- assign rendered_sizes = '' -%}
+                  {%- for s in size_order -%}
+                    {%- assign s_trim = s | strip -%}
+                    {%- for actual in sizes_list -%}
+                      {%- assign actual_trim = actual | strip -%}
+                      {%- if actual_trim == s_trim -%}
+                        <a class="bird-filter-pill" href="{{ collection.url }}?filter.v.option.size={{ actual_trim | url_encode }}">{{ actual_trim }}</a>
+                        {%- assign rendered_sizes = rendered_sizes | append: '|' | append: actual_trim -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endfor -%}
+                  {%- for actual in sizes_list -%}
+                    {%- assign actual_trim = actual | strip -%}
+                    {%- assign tok = '|' | append: actual_trim -%}
+                    {%- unless rendered_sizes contains tok -%}
+                      {%- if actual_trim != blank -%}
+                        <a class="bird-filter-pill" href="{{ collection.url }}?filter.v.option.size={{ actual_trim | url_encode }}">{{ actual_trim }}</a>
+                      {%- endif -%}
+                    {%- endunless -%}
+                  {%- endfor -%}
+                </div>
+              </div>
+            </details>
+          {%- endif -%}
+
+          {%- if show_color and colors_list.size > 0 -%}
+            <details class="bird-filter-group">
+              <summary>{{ section.settings.color_label | default: 'Color' }}</summary>
+              <div class="bird-filter-group__body">
+                <div class="bird-filter-swatches">
+                  {%- for c in colors_list -%}
+                    {%- assign c_clean = c | strip -%}
+                    {%- if c_clean != blank -%}
+                      {%- assign swatch_color = c_clean | downcase | replace: '-', ' ' -%}
+                      {%- assign is_light = false -%}
+                      {%- if swatch_color contains 'white' or swatch_color contains 'cream' or swatch_color contains 'ivory' or swatch_color contains 'natural' or swatch_color contains 'beige' -%}
+                        {%- assign is_light = true -%}
+                      {%- endif -%}
+                      <a class="bird-filter-swatch"
+                         href="{{ collection.url }}?filter.v.option.color={{ c_clean | url_encode }}"
+                         style="--swatch: {{ swatch_color }};"
+                         data-light="{{ is_light }}"
+                         title="{{ c_clean }}">{{ c_clean }}</a>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              </div>
+            </details>
+          {%- endif -%}
+
+          <noscript>
+            <button class="bird-filter-group__apply" type="submit" style="margin-top:1rem">{{ section.settings.apply_filters_label }}</button>
+          </noscript>
+        </form>
+      </aside>
+
+      {%- comment -%} ============ MAIN ============ {%- endcomment -%}
+      <main class="bird-collection-main">
+        {%- if collection.products.size > 0 -%}
+          <div class="bm-product-grid">
+            {%- for product in collection.products -%}
+              {%- render 'birdmood-reference-product-card', product: product -%}
+            {%- endfor -%}
+          </div>
+
+          {%- if paginate.pages > 1 -%}
+            <nav class="bird-collection-pagination" aria-label="{{ section.settings.pagination_aria_label | escape }}">
+              {%- if paginate.previous -%}
+                <a href="{{ paginate.previous.url }}" rel="prev" aria-label="{{ section.settings.previous_page_label | escape }}">‹</a>
+              {%- else -%}
+                <span class="is-disabled" aria-hidden="true">‹</span>
+              {%- endif -%}
+
+              {%- for part in paginate.parts -%}
+                {%- if part.is_link -%}
+                  <a href="{{ part.url }}">{{ part.title }}</a>
+                {%- elsif part.title == '…' or part.title == '...' -%}
+                  <span class="is-gap" aria-hidden="true">…</span>
+                {%- else -%}
+                  <span class="is-current" aria-current="page">{{ part.title }}</span>
+                {%- endif -%}
+              {%- endfor -%}
+
+              {%- if paginate.next -%}
+                <a href="{{ paginate.next.url }}" rel="next" aria-label="{{ section.settings.next_page_label | escape }}">›</a>
+              {%- else -%}
+                <span class="is-disabled" aria-hidden="true">›</span>
+              {%- endif -%}
+            </nav>
+          {%- endif -%}
+
+        {%- else -%}
+          <div class="bird-collection-empty">
+            <h2>{{ section.settings.empty_title }}</h2>
+            <p>{{ section.settings.empty_text }}</p>
+            {%- if section.settings.empty_button_label != blank -%}
+              {%- assign empty_link = section.settings.empty_button_link | default: routes.all_products_collection_url -%}
+              <a class="fashion-button fashion-button--primary" href="{{ empty_link }}">{{ section.settings.empty_button_label }}</a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </main>
+
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var section = document.querySelector('[data-collection-page]');
+  if (!section) return;
+
+  var sidebar = section.querySelector('[data-collection-sidebar]');
+  var overlay = section.querySelector('[data-collection-overlay]');
+  var openBtn = section.querySelector('[data-collection-filter-toggle]');
+  var closeBtn = section.querySelector('[data-collection-filter-close]');
+  var form = section.querySelector('[data-collection-filter-form]');
+
+  function setOpen(state) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('is-open', state);
+    if (overlay) overlay.classList.toggle('is-open', state);
+    if (openBtn) openBtn.setAttribute('aria-expanded', String(state));
+    document.documentElement.style.overflow = state && window.innerWidth <= 900 ? 'hidden' : '';
+  }
+
+  if (openBtn) openBtn.addEventListener('click', function () { setOpen(true); });
+  if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); });
+  if (overlay) overlay.addEventListener('click', function () { setOpen(false); });
+
+  // Auto-submit on checkbox toggle (native filters)
+  if (form) {
+    form.addEventListener('change', function (e) {
+      if (e.target && e.target.matches('[data-collection-filter-input]')) {
+        form.submit();
+      }
+    });
+  }
+})();
+</script>
+
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Main Collection",
+  "settings": [
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "breadcrumb_home_label", "label": "Breadcrumb home label", "default": "Home" },
+    { "type": "text", "id": "breadcrumb_aria_label", "label": "Breadcrumb accessibility label", "default": "Breadcrumb" },
+    { "type": "textarea", "id": "fallback_description", "label": "Fallback description", "default": "Field-guide-inspired shirts, soft everyday blanks, and birding-first graphics." },
+    { "type": "text", "id": "toolbar_products_label", "label": "Product-count suffix", "default": "products" },
+    { "type": "text", "id": "sort_label", "label": "Sort label", "default": "Sort by" },
+
+    { "type": "header", "content": "Filters" },
+    { "type": "range", "id": "products_per_page", "label": "Products per page", "min": 12, "max": 60, "step": 4, "default": 24 },
+    { "type": "text", "id": "filters_heading", "label": "Filters heading", "default": "Filter" },
+    { "type": "text", "id": "clear_filters_label", "label": "Clear filters label", "default": "Clear all" },
+    { "type": "text", "id": "apply_filters_label", "label": "Apply filters label", "default": "Apply" },
+    { "type": "text", "id": "type_label", "label": "Type group label", "default": "Type" },
+    { "type": "text", "id": "vendor_label", "label": "Brand group label", "default": "Brand" },
+    { "type": "text", "id": "size_label", "label": "Size group label", "default": "Size" },
+    { "type": "text", "id": "color_label", "label": "Color group label", "default": "Color" },
+    { "type": "text", "id": "price_label", "label": "Price group label", "default": "Price" },
+    { "type": "text", "id": "min_price_label", "label": "Min price label", "default": "Min" },
+    { "type": "text", "id": "max_price_label", "label": "Max price label", "default": "Max" },
+
+    { "type": "header", "content": "Mobile" },
+    { "type": "text", "id": "mobile_filter_label", "label": "Filters trigger label", "default": "Filters" },
+    { "type": "text", "id": "mobile_filter_close_label", "label": "Filters close label", "default": "Close filters" },
+    { "type": "text", "id": "mobile_toolbar_aria_label", "label": "Toolbar a11y label", "default": "Collection toolbar" },
+
+    { "type": "header", "content": "Pagination" },
+    { "type": "text", "id": "pagination_aria_label", "label": "Pagination accessibility label", "default": "Pagination" },
+    { "type": "text", "id": "previous_page_label", "label": "Previous page label", "default": "Previous" },
+    { "type": "text", "id": "next_page_label", "label": "Next page label", "default": "Next" },
+
+    { "type": "header", "content": "Empty state" },
+    { "type": "text", "id": "empty_title", "label": "Empty state title", "default": "No products yet" },
+    { "type": "textarea", "id": "empty_text", "label": "Empty state text", "default": "Try clearing filters or browse the full catalog." },
+    { "type": "text", "id": "empty_button_label", "label": "Empty state button label", "default": "Browse all products" },
+    { "type": "url", "id": "empty_button_link", "label": "Empty state button link" }
+  ]
+}
+{% endschema %}

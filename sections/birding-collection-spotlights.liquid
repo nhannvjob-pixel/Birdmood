@@ -1,0 +1,169 @@
+<section class="bird-spotlights">
+  <div class="fashion-container">
+    <div class="fashion-section-head bird-spotlights__head">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 class="fashion-heading fashion-section-title">{{ section.settings.title }}</h2>
+      </div>
+
+      {% if section.settings.description != blank %}
+        <p class="bird-spotlights__description">{{ section.settings.description }}</p>
+      {% endif %}
+    </div>
+
+    <div class="bird-spotlights__grid">
+      {% for block in section.blocks %}
+        {% liquid
+          assign all_products_url = routes.all_products_collection_url
+          assign linked_collection = blank
+          if block.settings.collection != blank
+            assign linked_collection = collections[block.settings.collection]
+          endif
+
+          assign card_title = block.settings.title
+          if card_title == blank and linked_collection != blank
+            assign card_title = linked_collection.title
+          endif
+
+          assign card_text = block.settings.text
+          assign card_image = block.settings.image
+          if card_image == blank and linked_collection != blank
+            assign card_image = linked_collection.featured_image
+          endif
+
+          assign card_link = block.settings.link
+          if card_link == blank and linked_collection != blank
+            assign card_link = linked_collection.url
+          endif
+          if card_link == blank
+            assign card_link = all_products_url
+          endif
+
+          assign card_link_label = block.settings.link_label
+          if card_link_label == blank
+            assign card_link_label = 'Shop collection'
+          endif
+
+          assign card_image_width = 900
+          assign card_image_height = 900
+          if card_image != blank
+            if card_image.width < card_image_width
+              assign card_image_width = card_image.width
+            endif
+            assign card_image_height = card_image_width | divided_by: card_image.aspect_ratio | round
+          endif
+        %}
+
+        <article class="bird-spotlights__card" {{ block.shopify_attributes }}>
+          <a class="bird-spotlights__media" href="{{ card_link }}">
+            {% if card_image != blank %}
+              <img
+                src="{{ card_image | image_url: width: 900 }}"
+                alt="{{ card_title | escape }}"
+                loading="lazy"
+                width="{{ card_image_width }}"
+                height="{{ card_image_height }}"
+                class="bird-spotlights__image"
+              >
+            {% else %}
+              <div class="bird-spotlights__fallback" aria-hidden="true">
+                <span>{{ block.settings.kicker | default: 'Field lane' }}</span>
+                <strong>{{ card_title }}</strong>
+              </div>
+            {% endif %}
+          </a>
+
+          <div class="bird-spotlights__body">
+            {% if block.settings.kicker != blank %}
+              <span class="bird-spotlights__kicker">{{ block.settings.kicker }}</span>
+            {% endif %}
+
+            <h3>{{ card_title }}</h3>
+
+            {% if card_text != blank %}
+              <p>{{ card_text }}</p>
+            {% endif %}
+
+            <a class="bird-spotlights__link" href="{{ card_link }}">{{ card_link_label }}</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="bird-spotlights__footer">
+      {% if section.settings.footer_text != blank %}
+        <p>{{ section.settings.footer_text }}</p>
+      {% endif %}
+
+      {% if section.settings.footer_button_label != blank and section.settings.footer_button_link != blank %}
+        <a class="fashion-button fashion-button--primary" href="{{ section.settings.footer_button_link }}">{{ section.settings.footer_button_label }}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding spotlights",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop by species and mood" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Browse the catalog like a birder, not like a generic gift store" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Animal-led apparel stores usually win when they make category shopping obvious. Use these cards for bird families, design styles, or the kinds of trips people are buying for." },
+    { "type": "textarea", "id": "footer_text", "label": "Footer text", "default": "This is where the homepage starts to feel like a real category-led merch brand instead of one endless product feed." },
+    { "type": "text", "id": "footer_button_label", "label": "Footer button label", "default": "See all collections" },
+    { "type": "url", "id": "footer_button_link", "label": "Footer button link" }
+  ],
+  "blocks": [
+    {
+      "type": "spotlight",
+      "name": "Spotlight card",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Image override" },
+        { "type": "text", "id": "kicker", "label": "Kicker", "default": "Birding lane" },
+        { "type": "text", "id": "title", "label": "Title override", "default": "Backyard birding shirts" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Easy everyday designs for feeder checks, patch walks, and birders who know their local regulars by heart." },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Shop this lane" },
+        { "type": "url", "id": "link", "label": "Link override" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Birding collection spotlights",
+      "blocks": [
+        {
+          "type": "spotlight",
+          "settings": {
+            "kicker": "Everyday wear",
+            "title": "Backyard birding shirts",
+            "text": "Easy bird shirts for feeder coffee, local-patch walks, and the people who know every yard bird on sight.",
+            "link_label": "Shop backyard picks"
+          }
+        },
+        {
+          "type": "spotlight",
+          "settings": {
+            "kicker": "Species-led",
+            "title": "Raptors, owls, and birds with attitude",
+            "text": "Use one lane for bolder designs, recognizable silhouettes, and the species people instantly gravitate toward.",
+            "link_label": "Browse species favorites"
+          }
+        },
+        {
+          "type": "spotlight",
+          "settings": {
+            "kicker": "Giftable",
+            "title": "Festival-ready and field-guide-inspired tees",
+            "text": "Keep a clean lane for gift buys, bird-festival traffic, and shirts that feel specific without being too niche to wear.",
+            "link_label": "See giftable merch"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

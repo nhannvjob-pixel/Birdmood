@@ -1,0 +1,148 @@
+{% liquid
+  assign education_link = section.settings.button_link
+  if education_link == blank
+    assign education_link = settings.default_blog_link
+  endif
+%}
+
+<section class="bird-education-section bird-education-section--{{ section.id }}">
+  <div class="fashion-container">
+    <div class="bird-section-title-bar" data-file-label="{{ section.settings.section_file_label | escape }}">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="bird-section-eyebrow">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2>{{ section.settings.title }}</h2>
+      </div>
+      <span class="bird-title-binocular" aria-hidden="true"><span></span></span>
+    </div>
+
+    <div class="bird-education-section__grid">
+      {% for block in section.blocks %}
+        {% liquid
+          assign card_link = block.settings.link
+          if card_link == blank
+            assign card_link = education_link
+          endif
+          assign card_title = block.settings.title
+          assign card_image = block.settings.image
+          assign image_width = 760
+          assign image_height = 540
+          if card_image != blank
+            if card_image.width < image_width
+              assign image_width = card_image.width
+            endif
+            assign image_height = image_width | divided_by: card_image.aspect_ratio | round
+          endif
+        %}
+
+        {% case forloop.index %}
+          {% when 1 %}
+            {% capture default_excerpt %}A small field story about the odd things birds do and the survival logic behind each move.{% endcapture %}
+            {% capture default_story %}Every birder has a moment when a bird seems to be doing something wildly dramatic: a cardinal boxing its own reflection, a robin cocking its head at the lawn, sparrows throwing dust over their feathers like bath water, or tiny chickadees shouting at an owl until the whole hedge joins in. None of it is random. A bird tilts its head to sharpen sound and depth. Dust baths help loosen oil and parasites. Mobbing calls turn one danger into a neighborhood warning system. Even a mirror fight is usually a territory dispute with an opponent the bird cannot understand. Once you know the pattern, strange behavior becomes a field note in plain sight: the bird is protecting space, finding food, staying clean, or keeping the flock alive.{% endcapture %}
+            {% capture default_takeaway %}Watch the behavior first, then ask what problem the bird might be solving.{% endcapture %}
+          {% when 2 %}
+            {% capture default_excerpt %}A practical home guide for making glass easier for birds to see before a strike happens.{% endcapture %}
+            {% capture default_story %}To a flying bird, a clean window can look like open sky, leafy cover, or a safe tunnel through the house. The fix is to break the reflection on the outside surface, where birds see it before impact. Use close-spaced decals, tape, tempera dots, screens, cords, or window film; a few stickers in the corner are not enough. Move feeders either very close to the glass or farther away, turn off extra night lighting during migration, and check windows after storms or heavy morning activity. If a bird does hit, keep pets away, place the bird in a ventilated box in a quiet spot, and contact a local wildlife rehabilitator if it does not recover quickly. The goal is simple: make glass read like a boundary, not a piece of sky.{% endcapture %}
+            {% capture default_takeaway %}Patterns outside the glass work best because birds meet that surface first.{% endcapture %}
+          {% when 3 %}
+            {% capture default_excerpt %}A bigger-picture note on bird abundance, species diversity, and why counts keep changing.{% endcapture %}
+            {% capture default_story %}There is no single clipboard big enough to count every bird on Earth. Scientists work from surveys, migration counts, radar, citizen observations, and habitat models to estimate a living total in the tens of billions, spread across more than 11,000 recognized species. The number sounds enormous, but it is uneven: a few species are widespread and abundant, while many exist in small ranges, thin populations, or habitats under pressure. That is why the better question is not only how many birds exist today, but which birds are rising, which are disappearing, and what the landscape is telling us. Every backyard list, wetland survey, and migration watch adds one more useful line to that global field note.{% endcapture %}
+            {% capture default_takeaway %}Big numbers matter, but population trends tell the real conservation story.{% endcapture %}
+        {% endcase %}
+
+        {% liquid
+          assign card_excerpt = block.settings.excerpt | default: default_excerpt | strip
+          assign card_story = block.settings.story | default: default_story | strip
+          assign card_takeaway = block.settings.takeaway | default: default_takeaway | strip
+          assign story_summary_label = section.settings.story_summary_label | default: 'Open field note'
+          assign field_takeaway_label = section.settings.field_takeaway_label | default: 'Field takeaway'
+        %}
+
+        <article class="bird-education-card bird-education-card--{{ forloop.index }}" {{ block.shopify_attributes }}>
+          <a class="bird-education-card__media" href="{{ card_link }}" aria-label="{{ section.settings.card_aria_prefix | escape }} {{ card_title | escape }}">
+            {% if card_image != blank %}
+              <img src="{{ card_image | image_url: width: 760 }}" alt="{{ card_title | escape }}" loading="lazy" width="{{ image_width }}" height="{{ image_height }}">
+            {% else %}
+              <div class="bird-education-poster bird-education-poster--{{ forloop.index }}" aria-hidden="true">
+                <span class="bird-education-poster__sun"></span>
+                <span class="bird-education-poster__bird bird-education-poster__bird--one"></span>
+                <span class="bird-education-poster__bird bird-education-poster__bird--two"></span>
+                <span class="bird-education-poster__branch"></span>
+                <strong>{{ block.settings.poster_title | default: card_title }}</strong>
+                {% if block.settings.poster_subtitle != blank %}
+                  <em>{{ block.settings.poster_subtitle }}</em>
+                {% endif %}
+              </div>
+            {% endif %}
+          </a>
+          <a class="bird-education-card__title" href="{{ card_link }}">{{ card_title }}</a>
+          {% if card_excerpt != blank %}
+            <p class="bird-education-card__excerpt">{{ card_excerpt }}</p>
+          {% endif %}
+          {% if card_story != blank %}
+            <details class="bird-education-card__note">
+              <summary>{{ story_summary_label }}</summary>
+              <div class="bird-education-card__story">
+                <div>{{ card_story | newline_to_br }}</div>
+                {% if card_takeaway != blank %}
+                  <strong>{{ field_takeaway_label }}</strong>
+                  <p>{{ card_takeaway }}</p>
+                {% endif %}
+              </div>
+            </details>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if section.settings.button_label != blank and education_link != blank %}
+      <div class="bird-education-section__actions">
+        <a class="bird-home-pill-button" href="{{ education_link }}">{{ section.settings.button_label }}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bird education cards",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Education" },
+    { "type": "text", "id": "section_file_label", "label": "Section file label", "default": "Field file" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Learn more" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "text", "id": "card_aria_prefix", "label": "Card accessibility prefix", "default": "Read" },
+    { "type": "text", "id": "story_summary_label", "label": "Story toggle label", "default": "Open field note" },
+    { "type": "text", "id": "field_takeaway_label", "label": "Takeaway label", "default": "Field takeaway" }
+  ],
+  "blocks": [
+    {
+      "type": "article_card",
+      "name": "Education card",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image override" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Why Birds Do That: Strange Bird Behaviors Explained" },
+        { "type": "text", "id": "poster_title", "label": "Poster title", "default": "Why Birds Do That" },
+        { "type": "text", "id": "poster_subtitle", "label": "Poster subtitle", "default": "Strange bird behaviors explained" },
+        { "type": "textarea", "id": "excerpt", "label": "Story excerpt" },
+        { "type": "textarea", "id": "story", "label": "Story body" },
+        { "type": "textarea", "id": "takeaway", "label": "Story takeaway" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "Bird education cards",
+      "blocks": [
+        { "type": "article_card", "settings": { "title": "Why Birds Do That: Strange Bird Behaviors Explained", "poster_title": "Why Birds Do That", "poster_subtitle": "Strange bird behaviors explained" } },
+        { "type": "article_card", "settings": { "title": "How to Prevent Birds from Flying into Windows", "poster_title": "Prevent Window Strikes", "poster_subtitle": "Simple safety tips for homes" } },
+        { "type": "article_card", "settings": { "title": "How Many Birds Are in the World? Species, Numbers, and Facts", "poster_title": "Birds of the World", "poster_subtitle": "Species, numbers, and facts" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,102 @@
+<div class="bm-home">
+  <section class="bm-section bm-section--white bm-reviews" data-bm-reviews>
+    <div class="bm-container bm-container--narrow">
+      <header class="bm-section__header bm-section__header--center">
+        <h2>{{ section.settings.reviews_heading }}</h2>
+        <div class="bm-reviews__summary">
+          <span class="bm-stars">{{ section.settings.reviews_stars }}</span>
+          <strong>{{ section.settings.reviews_score }}</strong>
+          <span>{{ section.settings.reviews_count_text }}</span>
+          <em>{{ section.settings.reviews_verified_label }}</em>
+        </div>
+      </header>
+
+      <div class="bm-reviews__carousel">
+        <button class="bm-review-arrow" type="button" aria-label="Previous" data-bm-review-prev>‹</button>
+        <div class="bm-review-grid">
+          {% assign review_lines = section.settings.review_cards | newline_to_br | split: '<br />' %}
+          {% for review_line in review_lines %}
+            {% assign review_line = review_line | strip %}
+            {% if review_line != blank %}
+              {% assign review = review_line | split: '|' %}
+              <article class="bm-review-card{% if forloop.index <= 3 %} is-visible{% endif %}" data-bm-review-card>
+                <span class="bm-review-card__placeholder" aria-hidden="true">{{ review[0] | strip }}</span>
+                <p>{{ review[1] | strip }}</p>
+                <span class="bm-stars">{{ review[2] | strip }}</span>
+                <strong>{{ review[3] | strip }}</strong>
+                <small>{{ review[4] | strip }}</small>
+              </article>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <button class="bm-review-arrow" type="button" aria-label="Next" data-bm-review-next>›</button>
+      </div>
+      <div class="bm-review-dots" aria-label="Review slides">
+        {% for review_line in review_lines %}
+          {% assign review_line = review_line | strip %}
+          {% if review_line != blank %}
+            <button class="{% if forloop.first %}is-active{% endif %}" type="button" aria-label="Review {{ forloop.index }}" data-bm-review-dot="{{ forloop.index0 }}"></button>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  (() => {
+    const reviewsRoot = document.querySelector('[data-bm-reviews]');
+    if (!reviewsRoot) return;
+    const cards = Array.from(reviewsRoot.querySelectorAll('[data-bm-review-card]'));
+    const dots = Array.from(reviewsRoot.querySelectorAll('[data-bm-review-dot]'));
+    if (!cards.length) return;
+    let current = 0;
+
+    const render = () => {
+      const visibleCount = window.matchMedia('(min-width: 768px)').matches ? 3 : 1;
+      cards.forEach((card, index) => {
+        const visible = Array.from({ length: visibleCount }, (_, offset) => (current + offset) % cards.length).includes(index);
+        card.classList.toggle('is-visible', visible);
+      });
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('is-active', index === current);
+      });
+    };
+
+    reviewsRoot.querySelector('[data-bm-review-prev]')?.addEventListener('click', () => {
+      current = (current - 1 + cards.length) % cards.length;
+      render();
+    });
+    reviewsRoot.querySelector('[data-bm-review-next]')?.addEventListener('click', () => {
+      current = (current + 1) % cards.length;
+      render();
+    });
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        current = Number(dot.getAttribute('data-bm-review-dot')) || 0;
+        render();
+      });
+    });
+    window.addEventListener('resize', render);
+    render();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "BM - Reviews",
+  "settings": [
+    { "type": "text", "id": "reviews_heading", "label": "Heading", "default": "Customers are saying" },
+    { "type": "text", "id": "reviews_stars", "label": "Stars", "default": "★★★★★" },
+    { "type": "text", "id": "reviews_score", "label": "Score", "default": "4.9" },
+    { "type": "text", "id": "reviews_count_text", "label": "Count text", "default": "(500+ reviews)" },
+    { "type": "text", "id": "reviews_verified_label", "label": "Verified label", "default": "✓ Verified" },
+    { "type": "textarea", "id": "review_cards", "label": "Review cards", "info": "One per line: initials|text|stars|name|product", "default": "MT|Wore this on a morning hike and got stopped three times by other birders asking where I got it. Incredibly soft cotton, true-to-size fit!|★★★★★|Marcus Thompson ✓|Bald Eagle Freedom Tee\nSL|This hoodie is perfect - comfortable on early morning outings, looks great enough to wear to the local Audubon meeting. The print hasn't faded.|★★★★★|Sarah Lopez ✓|Tropical Parrot Hoodie\nJR|The vintage wash gives it that worn-in feel from day one. I'm an owl surveyor and this has become my go-to tee for everything.|★★★★★|James Rodriguez ✓|Night Owl Vintage Tee\nDM|Love the detail on the hummingbird - they clearly worked with a real naturalist on the design. Colors are vibrant and accurate.|★★★★☆|Diana Martinez ✓|Ruby-Throated Hummingbird Tee\nTK|Bought this for my wife who's a birder and watercolor artist. She absolutely loves it - said the print looks like a real painting.|★★★★★|Tom Kim ✓|Flamingo Pastel Tee" }
+  ],
+  "presets": [
+    {
+      "name": "BM - Reviews"
+    }
+  ]
+}
+{% endschema %}

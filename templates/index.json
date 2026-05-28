@@ -1,0 +1,61 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "birdmood_reference_home": {
+      "type": "birdmood-reference-home",
+      "blocks": {
+        "species_warblers": {
+          "type": "species_tab",
+          "settings": {
+            "label": "Warblers",
+            "tag_match": "warbler"
+          }
+        },
+        "species_hummingbirds": {
+          "type": "species_tab",
+          "settings": {
+            "label": "Hummingbirds",
+            "tag_match": "hummingbird"
+          }
+        },
+        "species_sparrows": {
+          "type": "species_tab",
+          "settings": {
+            "label": "Sparrows",
+            "tag_match": "sparrow"
+          }
+        },
+        "species_woodpeckers": {
+          "type": "species_tab",
+          "settings": {
+            "label": "Woodpeckers",
+            "tag_match": "woodpecker"
+          }
+        }
+      },
+      "block_order": [
+        "species_warblers",
+        "species_hummingbirds",
+        "species_sparrows",
+        "species_woodpeckers"
+      ],
+      "settings": {
+        "journal_blog": "",
+        "review_entries": [],
+        "species_text": "",
+        "species_heading": "Find Your Favorite Bird"
+      }
+    }
+  },
+  "order": [
+    "birdmood_reference_home"
+  ]
+}

@@ -1,0 +1,76 @@
+{% liquid
+  assign architecture_menu = section.settings.architecture_menu
+  if architecture_menu == blank
+    assign architecture_menu = linklists['main-menu']
+  endif
+%}
+
+<section class="fashion-directory-section bird-route-section">
+  <div class="fashion-container">
+    <div class="fashion-section-head fashion-directory-head">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 class="fashion-heading fashion-section-title">{{ section.settings.title }}</h2>
+      </div>
+      {% if section.settings.helper_text != blank %}
+        <p class="fashion-directory-helper">{{ section.settings.helper_text }}</p>
+      {% endif %}
+    </div>
+
+    {% if architecture_menu != blank and architecture_menu.links.size > 0 %}
+      <div class="fashion-directory-grid bird-route-grid">
+        {% for link in architecture_menu.links %}
+          {% assign link_handle = link.title | handleize %}
+          {% assign route_copy = 'Browse a curated part of the birding catalog.' %}
+          {% if link_handle contains 'home' %}
+            {% assign route_copy = 'Start from the main landing page and route visitors into arrivals, collections, and support.' %}
+          {% elsif link_handle contains 'new' or link_handle contains 'arrival' %}
+            {% assign route_copy = 'Use this route for the latest drop, fresh launches, and recently added products.' %}
+          {% elsif link_handle contains 'catalog' or link_handle contains 'collection' or link_handle contains 'shop' %}
+            {% assign route_copy = 'Use this route as the collections hub with type products, line products, and grouped collection branches.' %}
+          {% elsif link_handle contains 'track' %}
+            {% assign route_copy = 'Keep order tracking as its own top-level destination so customers can self-serve quickly.' %}
+          {% elsif link_handle contains 'contact' or link_handle contains 'support' %}
+            {% assign route_copy = 'Group contact information, policies, and FAQs under one predictable support branch.' %}
+          {% elsif link_handle contains 'blog' or link_handle contains 'journal' %}
+            {% assign route_copy = 'Editorial content, updates, and longer-form brand or product stories live here.' %}
+          {% elsif link_handle contains 'story' or link_handle contains 'about' %}
+            {% assign route_copy = 'Use this route for the company narrative, positioning, and brand context.' %}
+          {% endif %}
+          <article class="fashion-directory-card bird-route-card">
+            <div class="fashion-directory-card-top">
+              <span class="fashion-directory-kicker">Field path</span>
+              <a href="{{ link.url }}" class="fashion-directory-title">{{ link.title }}</a>
+            </div>
+            <p class="fashion-directory-meta bird-route-copy">{{ route_copy }}</p>
+            {% if link.links != blank %}
+              <div class="fashion-directory-preview">
+                {% for child in link.links limit: 4 %}
+                  <span>{{ child.title }}</span>
+                {% endfor %}
+                {% if link.links.size > 4 %}
+                  <span>+{{ link.links.size | minus: 4 }} more</span>
+                {% endif %}
+              </div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding route grid",
+  "settings": [
+    { "type": "link_list", "id": "architecture_menu", "label": "Architecture menu", "default": "main-menu" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Information architecture" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Main routes" },
+    { "type": "textarea", "id": "helper_text", "label": "Helper text", "default": "This grid should mirror the core sitemap: Home Page, New Arrivals, Collections, Tracking Orders, Support, Our Story, and Blog." }
+  ],
+  "presets": [ { "name": "Birding route grid" } ]
+}
+{% endschema %}

@@ -1,0 +1,86 @@
+/* =============================================================
+   _typography-quicksand.css
+   FB7: dùng Quicksand cho body (sans-serif, friendly), bump size
+   chung lên ~16-17px base. Heading vẫn giữ Bitter (đã set trước).
+   ============================================================= */
+
+:root {
+  --falcons-font-body: "Quicksand", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --falcons-font-base-size: 1.0625rem;     /* ~17px so với 16px mặc định */
+  --falcons-font-base-weight: 500;          /* Quicksand 500 đẹp hơn 400 */
+}
+
+html {
+  font-size: 17px; /* nâng base lên cho toàn bộ rem-based size phình theo */
+}
+
+/* FB12: trên mobile bóp lại 1 tẹo (~6%) cho đỡ tràn. Mọi rem-based
+   size sẽ scale theo, không phải override từng selector. */
+@media (max-width: 640px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body,
+.fashion-body,
+input,
+textarea,
+select,
+button {
+  font-family: var(--falcons-font-body) !important;
+  font-weight: var(--falcons-font-base-weight);
+}
+
+/* Cụ thể vùng product page: body text + accordion + reviews. */
+.bm-product-page p,
+.bm-product-page li,
+.bm-product-page small,
+.bm-product-accordions p,
+.bm-product-accordions li,
+.bm-product-accordions ul,
+.bm-product-info p {
+  font-family: var(--falcons-font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.bm-product-info h1,
+.bm-product-page h1 {
+  font-size: clamp(1.6rem, 2.4vw, 2rem);
+  line-height: 1.18;
+}
+
+.bm-product-accordions summary {
+  font-family: var(--falcons-font-body);
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+/* Card title trên homepage / collection — bump nhẹ. */
+.bm-product-card__title,
+.bird-product-card__title {
+  font-size: 0.95rem !important;
+  line-height: 1.3 !important;
+  font-weight: 600 !important;
+}
+
+/* Cart drawer items đọc rõ hơn. */
+.falcons-cart-drawer__item-top a,
+.falcons-cart-drawer__item-bottom strong {
+  font-family: var(--falcons-font-body);
+  font-size: 0.98rem;
+}
+
+/* Bundle add button + bundle card title. */
+.bird-product-bundle-card__head h3 {
+  font-size: 1rem !important;
+}
+
+.bird-product-bundle-card__add {
+  font-family: var(--falcons-font-body) !important;
+  font-size: 0.92rem !important;
+  font-weight: 700 !important;
+}
+
+/* Heading vẫn Bitter (đã set ở fashion-base.css), không override. */

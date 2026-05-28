@@ -1,0 +1,70 @@
+{% comment %}
+  Homepage Hero Section - Falcons Theme
+  Slider with 2 slides, warm colors
+{% endcomment %}
+
+{% assign button_link = section.settings.button_link | default: routes.all_products_collection_url %}
+
+<section style="max-width: 1280px; margin: 0 auto; padding: 1.5rem 1rem 0;">
+  <div style="position: relative; overflow: hidden; border-radius: 1.75rem;">
+    
+    {%- comment -%} Slide 1 {%- endcomment -%}
+    <div class="hero-slide active" style="position: relative; height: 430px;">
+      {% if section.settings.hero_image != blank %}
+        <img 
+          src="{{ section.settings.hero_image | image_url: width: 1920 }}"
+          alt="{{ section.settings.title | escape }}"
+          style="width: 100%; height: 100%; object-fit: cover;"
+          loading="eager"
+          width="1920"
+          height="1280"
+        >
+      {% else %}
+        {{ 'lifestyle-1' | placeholder_svg_tag }}
+      {% endif %}
+      <div style="position: absolute; inset: 0; background: linear-gradient(to right, rgba(var(--fashion-ink-rgb), 0.78), rgba(var(--fashion-ink-rgb), 0.45), transparent);"></div>
+      
+      <div style="position: absolute; inset: 0; padding: 1.75rem; display: flex; flex-direction: column; justify-content: flex-end;">
+        <div style="max-width: 620px;">
+          <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(var(--fashion-surface-rgb), 0.8); margin-bottom: 0.75rem;">{{ section.settings.eyebrow }}</p>
+          <h1 style="font-family: 'DM Serif Text', serif; color: var(--fashion-surface); font-size: 2.5rem; line-height: 1.06; margin: 0;">
+            {{ section.settings.title }}
+          </h1>
+          <p style="margin-top: 1rem; color: rgba(var(--fashion-surface-rgb), 0.9); font-size: 1rem; line-height: 1.6;">
+            {{ section.settings.text }}
+          </p>
+          <a href="{{ button_link }}" style="display: inline-flex; margin-top: 1.75rem; align-items: center; gap: 0.5rem; border-radius: 0.5rem; background: var(--fashion-accent); padding: 0.75rem 1.5rem; color: var(--fashion-surface); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; text-decoration: none; transition: background 0.3s;"
+             onmouseover="this.style.background='var(--fashion-accent-dark)'" onmouseout="this.style.background='var(--fashion-accent)'">
+            {{ section.settings.button_label }}
+            <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+@media (min-width: 768px) {
+  .hero-slide {
+    height: 560px !important;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Homepage Hero - Falcons",
+  "settings": [
+    { "type": "image_picker", "id": "hero_image", "label": "Hero image" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Field-ready graphics" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Birding Gear With a Field Guide Feel" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Apparel and gifts for backyard birders, migration chasers, festival regulars, and local clubs." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop Birding Gear" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ]
+}
+{% endschema %}

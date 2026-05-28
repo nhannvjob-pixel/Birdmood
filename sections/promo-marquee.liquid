@@ -1,0 +1,207 @@
+{%- comment -%}
+  Promo Marquee — animated horizontal strip above the campaign bar.
+
+  • 100% editable from the theme editor: each promo is a Block.
+  • Two modes:
+      - "Volume discounts" auto-mode: builds a bundle ladder
+        ("Buy 2 save 10%, Buy 3 save 15%, Buy 4 save 20%") plus
+        a free-shipping line. Quantities and discount amounts
+        are merchant inputs.
+      - "Manual" mode: merchant adds individual Promo blocks.
+  • Animation can be disabled per merchant request (`prefers-reduced-motion`
+    is also respected automatically).
+{%- endcomment -%}
+
+{%- liquid
+  assign bg = section.settings.background_color | default: '#ffffff'
+  assign fg = section.settings.text_color | default: '#17261f'
+  assign accent = section.settings.accent_color | default: '#5b331c'
+  assign separator_char = section.settings.separator | default: '—'
+  assign speed = section.settings.speed | default: 20
+  assign mode = section.settings.mode | default: 'volume'
+
+  assign volume_lines = ''
+  if mode == 'volume'
+    assign tier1_q = section.settings.tier1_qty | default: 2
+    assign tier1_p = section.settings.tier1_pct | default: 10
+    assign tier2_q = section.settings.tier2_qty | default: 3
+    assign tier2_p = section.settings.tier2_pct | default: 15
+    assign tier3_q = section.settings.tier3_qty | default: 4
+    assign tier3_p = section.settings.tier3_pct | default: 20
+    assign volume_lines = volume_lines | append: 'Buy ' | append: tier1_q | append: ' save ' | append: tier1_p | append: '%'
+    assign volume_lines = volume_lines | append: '||' | append: 'Buy ' | append: tier2_q | append: ' save ' | append: tier2_p | append: '%'
+    assign volume_lines = volume_lines | append: '||' | append: 'Buy ' | append: tier3_q | append: ' save ' | append: tier3_p | append: '%'
+    if section.settings.show_free_shipping
+      assign ship_q = section.settings.free_shipping_qty | default: 2
+      assign volume_lines = volume_lines | append: '||' | append: section.settings.free_shipping_label | default: 'Free shipping' | append: ' from ' | append: ship_q | append: ' items'
+    endif
+  endif
+  assign volume_items = volume_lines | split: '||'
+
+  assign manual_count = 0
+  for block in section.blocks
+    if block.type == 'promo'
+      assign manual_count = manual_count | plus: 1
+    endif
+  endfor
+-%}
+
+{% if section.settings.enabled %}
+  <div class="promo-marquee" style="--promo-bg: {{ bg }}; --promo-fg: {{ fg }}; --promo-accent: {{ accent }}; --promo-speed: {{ speed }}s;" data-promo-marquee>
+    <div class="promo-marquee__viewport">
+      <div class="promo-marquee__track" data-promo-track>
+        {%- comment -%} Duplicate the item list 4× — viewport may be wider than 1 group, so 2 wasn't enough to keep the loop seamless. {%- endcomment -%}
+        {%- for i in (1..4) -%}
+          <div class="promo-marquee__group" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+            {%- if mode == 'volume' -%}
+              {%- for item in volume_items -%}
+                {%- assign item_text = item | strip -%}
+                {%- if item_text != blank -%}
+                  <span class="promo-marquee__item">{{ item_text }}</span>
+                  <span class="promo-marquee__sep" aria-hidden="true">{{ separator_char }}</span>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- else -%}
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'promo' and block.settings.text != blank -%}
+                  {%- assign block_url = block.settings.link -%}
+                  {%- if block_url != blank -%}
+                    <a class="promo-marquee__item promo-marquee__item--link" href="{{ block_url }}" {{ block.shopify_attributes }}>{{ block.settings.text }}</a>
+                  {%- else -%}
+                    <span class="promo-marquee__item" {{ block.shopify_attributes }}>{{ block.settings.text }}</span>
+                  {%- endif -%}
+                  <span class="promo-marquee__sep" aria-hidden="true">{{ separator_char }}</span>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .promo-marquee {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: var(--promo-bg);
+      color: var(--promo-fg);
+      border-bottom: 1px solid rgba(23, 38, 31, 0.06);
+      font-family: 'Barlow Semi Condensed', system-ui, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+    }
+
+    .promo-marquee__viewport {
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+    }
+
+    .promo-marquee__track {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      width: max-content;
+      white-space: nowrap;
+      animation: promo-marquee-scroll var(--promo-speed) linear infinite;
+      will-change: transform;
+    }
+
+    .promo-marquee__group {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 0.6rem 0;
+      flex: 0 0 auto;
+    }
+
+    .promo-marquee__item {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 1.1rem;
+      font-weight: 500;
+      color: var(--promo-fg);
+      text-decoration: none;
+    }
+
+    .promo-marquee__item--link:hover {
+      color: var(--promo-accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .promo-marquee__sep {
+      display: inline-flex;
+      align-items: center;
+      color: var(--promo-fg);
+      opacity: 0.35;
+      font-weight: 400;
+    }
+
+    /* Track has 4 identical groups; -25% advances exactly one group, so any
+       viewport up to ~3 group widths stays seamlessly filled. */
+    @keyframes promo-marquee-scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-25%); }
+    }
+
+    .promo-marquee:hover .promo-marquee__track {
+      animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .promo-marquee__track {
+        animation: none;
+      }
+    }
+  </style>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Promo marquee",
+  "settings": [
+    { "type": "checkbox", "id": "enabled", "label": "Enabled", "default": true },
+    { "type": "select", "id": "mode", "label": "Content mode", "default": "volume", "options": [
+      { "value": "volume", "label": "Volume discounts (auto)" },
+      { "value": "manual", "label": "Manual promo blocks" }
+    ]},
+
+    { "type": "header", "content": "Volume discounts (auto mode)" },
+    { "type": "range", "id": "tier1_qty", "label": "Tier 1 quantity", "min": 2, "max": 10, "step": 1, "default": 2 },
+    { "type": "range", "id": "tier1_pct", "label": "Tier 1 % off", "min": 1, "max": 50, "step": 1, "default": 10 },
+    { "type": "range", "id": "tier2_qty", "label": "Tier 2 quantity", "min": 2, "max": 10, "step": 1, "default": 3 },
+    { "type": "range", "id": "tier2_pct", "label": "Tier 2 % off", "min": 1, "max": 50, "step": 1, "default": 15 },
+    { "type": "range", "id": "tier3_qty", "label": "Tier 3 quantity", "min": 2, "max": 10, "step": 1, "default": 4 },
+    { "type": "range", "id": "tier3_pct", "label": "Tier 3 % off", "min": 1, "max": 50, "step": 1, "default": 20 },
+    { "type": "checkbox", "id": "show_free_shipping", "label": "Append free-shipping line", "default": true },
+    { "type": "range", "id": "free_shipping_qty", "label": "Free shipping from N items", "min": 1, "max": 10, "step": 1, "default": 2 },
+    { "type": "text", "id": "free_shipping_label", "label": "Free shipping label", "default": "Free shipping" },
+
+    { "type": "header", "content": "Style" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#17261f" },
+    { "type": "color", "id": "accent_color", "label": "Hover accent", "default": "#5b331c" },
+    { "type": "text", "id": "separator", "label": "Separator character", "default": "—" },
+    { "type": "range", "id": "speed", "label": "Animation duration (s)", "min": 10, "max": 90, "step": 5, "default": 20, "info": "Lower = faster scroll." }
+  ],
+  "blocks": [
+    {
+      "type": "promo",
+      "name": "Promo (manual mode)",
+      "limit": 16,
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Buy 2 save 10%" },
+        { "type": "url", "id": "link", "label": "Optional link" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Promo marquee" }
+  ]
+}
+{% endschema %}

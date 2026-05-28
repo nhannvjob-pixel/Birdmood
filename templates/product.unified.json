@@ -1,0 +1,48 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main_unified_selleasy_fix": {
+      "type": "product-page-field-station-selleasy",
+      "settings": {
+        "enable_bundle_app_slot": true,
+        "hide_theme_bundle_when_app_block_exists": true,
+        "enable_bundle_offers": true,
+        "bundle_display_limit": 2,
+        "bundle_discount_percent": 10,
+        "bundle_app_title": "Bundle & Save",
+        "bundle_app_text": "",
+        "bundle_text": "",
+        "bundle_discount_note": "",
+        "bundle_toggle_label": "Add",
+        "bundle_tier_heading": "Buy more, save more",
+        "bundle_tier_two_label": "Buy 2|10% OFF|Save",
+        "bundle_tier_three_label": "Buy 3|15% OFF|Save",
+        "bundle_tier_four_label": "Buy 4|20% OFF|Save",
+        "show_purchase_info_near_button": true,
+        "purchase_info_aria_label": "Shipping, returns, and checkout",
+        "meta_one_title": "Free shipping",
+        "purchase_info_production": "orders over $50",
+        "meta_two_title": "30-day returns",
+        "purchase_info_shipping": "hassle-free",
+        "returns_card_title": "Secure checkout",
+        "purchase_info_returns": "SSL encrypted",
+        "show_product_utility_row": true,
+        "product_utility_aria_label": "Product actions and material",
+        "wishlist_label": "Add to Wishlist",
+        "share_label": "Share",
+        "product_material_label": "100% Cotton"
+      }
+    }
+  },
+  "order": [
+    "main_unified_selleasy_fix"
+  ]
+}

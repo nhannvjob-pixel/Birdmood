@@ -1,0 +1,113 @@
+/* =============================================================
+   _footer-fb11.css
+   FB11 — Footer adjustments per user feedback:
+     1. White hairline divider between the "Join the Flock"
+        newsletter band and the main footer columns.
+     2. Drop the 4-column grid down to 2 (Shop / Collections).
+
+   Loaded from layout/theme.liquid AFTER birding-sections.css so
+   we override the legacy 4-column grid declaration without using
+   !important. Palette overrides in _palette-experiments.css
+   target other properties (background/color), not grid columns,
+   so cascade order alone resolves cleanly.
+   ============================================================= */
+
+/* 1. White separator line between newsletter band and main.
+      Uses border-top on the main block so the line stays at the
+      exact seam regardless of band padding overrides from the
+      palette experiment files. The newsletter band is dark across
+      every palette, so a soft white-with-alpha line reads on top. */
+.bird-footer__main {
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Light palettes (palette B/C, default light footer): the main
+   block becomes light-on-light so the white-with-alpha separator
+   would disappear. Override with a dark-with-alpha separator when
+   the main block is on a non-dark surface. */
+body[data-palette="b"] .bird-footer__main,
+body[data-palette="c"] .bird-footer__main {
+  border-top-color: rgba(17, 17, 17, 0.12);
+}
+
+  /* 2. 2-column link grid (Shop / Collections).
+      Was: repeat(4, minmax(130px, 1fr)) in birding-sections.css.
+      Tablet (max-width: 1180px) keeps repeat(2, ...) which still
+      reads correctly. Mobile (max-width: 720px) keeps single column. */
+.bird-footer__link-grid {
+  grid-template-columns: repeat(2, minmax(150px, 1fr));
+}
+
+@media (max-width: 1180px) {
+  .bird-footer__link-grid {
+    grid-template-columns: repeat(2, minmax(160px, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .bird-footer__link-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =============================================================
+   FB11 follow-up — mobile (≤720px) accordion contrast on the
+   dark forest footer (palette A is the live palette).
+
+   Issues fixed here:
+     1. Shop column was rendered with `open` attribute → user wants
+        all 3 accordions closed by default. Liquid-side fix in
+        sections/fashion-footer.liquid removes the attribute; nothing
+        to do in CSS.
+     2. The chevron caret on each accordion summary uses the default
+        border color from birding-sections.css which lands too dark
+        on the forest background. Force it to white-alpha.
+     3. The hairline between accordion sections inherits the same dark
+        border, also invisible.
+        Lift it to white-alpha as well.
+     4. Contact icons (phone / email / pin) are styled with
+        color: var(--bm-black) by birdmood-reference-home.css:1314 →
+        appear black on the dark footer. Repaint white-alpha both for
+        the icon stroke/fill and the circular badge background.
+   ============================================================= */
+
+@media (max-width: 720px) {
+  /* Chevron — repaint as white-alpha so it reads on dark forest. */
+  .bird-footer .bird-footer__col-chevron {
+    border-color: rgba(255, 255, 255, 0.85) !important;
+  }
+
+  /* Hairline divider between accordion items. The legacy rule lives
+     in birding-sections.css around the .bird-footer__col--accordion
+     selector with a dark border-bottom. Override scoped to mobile. */
+  .bird-footer .bird-footer__col--accordion {
+    border-bottom-color: rgba(255, 255, 255, 0.18) !important;
+  }
+  .bird-footer .bird-footer__col--accordion > summary.bird-footer__col-summary {
+    border-bottom-color: rgba(255, 255, 255, 0.18) !important;
+  }
+}
+
+/* Contact icons (phone / email / pin) on the brand panel.
+   Show on every breakpoint because they're visible on desktop dark
+   palette too. We repaint the SVG stroke/fill via `color: #fff` and
+   tone down the badge background so the icon stays visible against
+   the forest tone. */
+.bird-footer__contact-item > span {
+  background: rgba(255, 255, 255, 0.1) !important;  /* override #111-alpha tile */
+  color: #ffffff !important;                         /* drives currentColor on the SVG */
+}
+
+.bird-footer__contact-item svg {
+  stroke: currentColor !important;
+  fill: currentColor !important;
+}
+
+/* If a future palette flips the footer to a light surface, restore
+   the previous dark-icon treatment so the icons stay visible. */
+body[data-palette="b"] .bird-footer__contact-item > span,
+body[data-palette="c"] .bird-footer__contact-item > span {
+  background: rgba(17, 17, 17, 0.08) !important;
+  color: #111111 !important;
+}

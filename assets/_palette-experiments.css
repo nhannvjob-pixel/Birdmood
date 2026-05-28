@@ -1,0 +1,319 @@
+/* =============================================================
+   PALETTE EXPERIMENTS — temporary file, can be removed once a
+   direction is locked in.
+
+   Switch direction by editing <body data-palette="a|b|c"> in
+   layout/theme.liquid.
+   ============================================================= */
+
+
+/* =====================================================
+   HƯỚNG A — "Field Station Clean"
+   white surfaces + forest hero + rust accent (Camo Signal vibe)
+   ===================================================== */
+body[data-palette="a"] {
+  --bm-bg: #f5f5f5;
+  --bm-line: #e6e6e6;
+  --bm-muted: #5a5a5a;
+  --bm-soft: #8a8a8a;
+
+  --falcons-page-bg: #ffffff;
+  --falcons-surface: #ffffff;
+  --falcons-surface-alt: #f6f6f6;
+  --falcons-ink: #111111;
+  --falcons-ink-soft: #2a2a2a;
+  --falcons-text-on-dark: #f5f5f5;
+  --falcons-accent: #c2552e;
+  --falcons-accent-soft: #e3a07a;
+  --falcons-secondary: #1c2620;
+}
+body[data-palette="a"].fashion-body {
+  background: #ffffff !important;
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="a"] .bm-section--white { background: #ffffff !important; }
+body[data-palette="a"] .bm-section--gray  { background: #f7f7f7 !important; }
+body[data-palette="a"] .bm-hero__bg       { background: linear-gradient(135deg, #1c2620 0%, #2a3630 60%, #6f3c1d 100%) !important; }
+body[data-palette="a"] .bm-button--gold {
+  background: var(--falcons-accent) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+body[data-palette="a"] .bm-button--gold:hover {
+  background: #ffffff !important;
+  color: var(--falcons-accent) !important;
+}
+body[data-palette="a"] .bm-button--outline {
+  border-color: rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+}
+body[data-palette="a"] .bm-section__header h2 { color: var(--falcons-ink) !important; }
+body[data-palette="a"] .bm-section__header p  { color: var(--bm-muted) !important; }
+body[data-palette="a"] .bm-section__cta a    { color: var(--falcons-accent) !important; }
+body[data-palette="a"] .bm-product-card,
+body[data-palette="a"] .bm-blog-card,
+body[data-palette="a"] .bm-review-card {
+  background: var(--falcons-surface) !important;
+  border-color: var(--bm-line) !important;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04), 0 12px 28px rgba(17, 17, 17, 0.04) !important;
+}
+body[data-palette="a"] .bm-product-card__title,
+body[data-palette="a"] .bm-blog-card h3,
+body[data-palette="a"] .bm-review-card strong {
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="a"] .bird-footer--reference,
+body[data-palette="a"] .bird-footer__main { background: var(--falcons-secondary) !important; }
+body[data-palette="a"] .bird-footer__brand-lockup strong,
+body[data-palette="a"] .bird-footer--reference .bird-footer__col h2 {
+  color: var(--falcons-text-on-dark) !important;
+}
+body[data-palette="a"] .bird-footer--reference .bird-footer__col a,
+body[data-palette="a"] .bird-footer__mission-text,
+body[data-palette="a"] .bird-footer__contact-item {
+  color: rgba(245, 245, 245, 0.7) !important;
+}
+body[data-palette="a"] .bird-footer--reference .bird-footer__col a:hover {
+  color: var(--falcons-accent-soft) !important;
+}
+body[data-palette="a"] .bird-footer__newsletter-band {
+  background: var(--falcons-secondary) !important; /* match footer main so band + main read as one block */
+}
+body[data-palette="a"] .bird-footer__signup-form button {
+  background: var(--falcons-accent) !important;
+  color: #ffffff !important;
+}
+body[data-palette="a"] .bm-campaign-bar { background: var(--falcons-secondary) !important; /* keep top announcement bar in same forest tone */ }
+
+/* Header sync: at top of homepage the bar shares the hero color so the
+   strip blends seamlessly. Once the customer scrolls the header fades to
+   pure white and the text/icon set inverts to dark ink. */
+body[data-palette="a"] .template-index .bm-site-header,
+body[data-palette="a"] .template-index .fashion-header {
+  background: var(--falcons-secondary) !important; /* token instead of hex; matches hero gradient top */
+  border-bottom: 0 !important; /* override header-unify.css 1px rgba(255,255,255,0.06) line so header blends into hero */
+  box-shadow: none !important;
+}
+body[data-palette="a"].template-index.header-is-scrolled .bm-site-header,
+body[data-palette="a"].template-index.header-is-scrolled .fashion-header {
+  background: #ffffff !important;
+  border-bottom-color: rgba(17, 17, 17, 0.08) !important;
+  box-shadow: 0 6px 18px rgba(17, 17, 17, 0.06) !important;
+}
+body[data-palette="a"].template-index.header-is-scrolled .bm-site-header .bm-logo,
+body[data-palette="a"].template-index.header-is-scrolled .bm-site-header .bm-logo__text strong,
+body[data-palette="a"].template-index.header-is-scrolled .bm-site-header .bm-nav-link,
+body[data-palette="a"].template-index.header-is-scrolled .bm-site-header .bm-nav-button,
+body[data-palette="a"].template-index.header-is-scrolled .bm-site-header .bm-icon-button {
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="a"].template-index.header-is-scrolled .bm-site-header .bm-logo__mark {
+  background: var(--falcons-ink) !important;
+  color: #ffffff !important;
+}
+
+/* Non-index pages get a clean white header. */
+body[data-palette="a"]:not(.template-index) .bm-site-header,
+body[data-palette="a"]:not(.template-index) .fashion-header {
+  background: #ffffff !important;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.08) !important;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.03) !important;
+}
+body[data-palette="a"]:not(.template-index) .bm-site-header .bm-logo,
+body[data-palette="a"]:not(.template-index) .bm-site-header .bm-logo__text strong,
+body[data-palette="a"]:not(.template-index) .bm-site-header .bm-nav-link,
+body[data-palette="a"]:not(.template-index) .bm-site-header .bm-nav-button,
+body[data-palette="a"]:not(.template-index) .bm-site-header .bm-icon-button {
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="a"]:not(.template-index) .bm-site-header .bm-logo__mark {
+  background: var(--falcons-ink) !important;
+  color: #ffffff !important;
+}
+
+/* Tighten the dark gap between the last home section and the footer
+   newsletter band, and ease the breathing room inside the footer. */
+body[data-palette="a"] .bird-footer__newsletter-band {
+  padding: clamp(1.6rem, 2.6vw, 2.2rem) 0 clamp(1.8rem, 2.8vw, 2.4rem) !important;
+}
+body[data-palette="a"] .bird-footer__main {
+  padding: clamp(2.4rem, 3.4vw, 3rem) 0 clamp(2rem, 3vw, 2.6rem) !important;
+}
+body[data-palette="a"] .bird-footer {
+  padding: 0 !important;
+  margin-top: 0 !important;
+}
+body[data-palette="a"] .bm-home > section:last-of-type {
+  padding-bottom: clamp(2.2rem, 3vw, 3rem) !important;
+}
+
+
+/* =====================================================
+   HƯỚNG B — "Audubon Plate"
+   cream paper + hawk-rust + field-green + warbler-gold
+   ===================================================== */
+body[data-palette="b"] {
+  --bm-bg: #ede4cf;
+  --bm-line: #ddd0b3;
+  --bm-muted: #5a5346;
+  --bm-soft: #8c8472;
+
+  --falcons-page-bg: #f6f0e0;
+  --falcons-surface: #fbf6e8;
+  --falcons-surface-alt: #ede4cf;
+  --falcons-ink: #0d1f1a;
+  --falcons-accent: #7c2d1b;
+  --falcons-accent-soft: #b06a52;
+  --falcons-secondary: #2d4a36;
+  --falcons-highlight: #d8b14a;
+}
+body[data-palette="b"].fashion-body {
+  background: var(--falcons-page-bg) !important;
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="b"] .bm-section--white { background: var(--falcons-surface) !important; }
+body[data-palette="b"] .bm-section--gray  { background: var(--falcons-surface-alt) !important; }
+body[data-palette="b"] .bm-section__header h2,
+body[data-palette="b"] .bm-product-card__title,
+body[data-palette="b"] .bm-blog-card h3,
+body[data-palette="b"] .bm-review-card strong,
+body[data-palette="b"] h1, body[data-palette="b"] h2, body[data-palette="b"] h3 {
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="b"] .bm-hero__bg {
+  background: radial-gradient(circle at 30% 20%, #2d4a36 0%, #0d1f1a 65%) !important;
+}
+body[data-palette="b"] .bm-button--gold {
+  background: var(--falcons-accent) !important;
+  color: var(--falcons-surface) !important;
+  border-color: transparent !important;
+}
+body[data-palette="b"] .bm-button--gold:hover {
+  background: var(--falcons-highlight) !important;
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="b"] .bm-section__cta a   { color: var(--falcons-accent) !important; }
+body[data-palette="b"] .bm-product-card,
+body[data-palette="b"] .bm-blog-card,
+body[data-palette="b"] .bm-review-card {
+  background: var(--falcons-surface) !important;
+  border-color: var(--bm-line) !important;
+  box-shadow: 0 2px 0 rgba(13, 31, 26, 0.04), 0 14px 36px rgba(13, 31, 26, 0.06) !important;
+}
+body[data-palette="b"] .bm-product-card__badge--sale,
+body[data-palette="b"] .bm-product-card__badge--bestseller {
+  background: var(--falcons-highlight) !important;
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="b"] .bird-footer--reference,
+body[data-palette="b"] .bird-footer__main {
+  background: var(--falcons-surface-alt) !important;
+}
+body[data-palette="b"] .bird-footer__newsletter-band {
+  background: var(--falcons-secondary) !important;
+}
+body[data-palette="b"] .bird-footer--reference .bird-footer__col a {
+  color: #4a4338 !important;
+}
+body[data-palette="b"] .bird-footer--reference .bird-footer__col a:hover {
+  color: var(--falcons-accent) !important;
+}
+body[data-palette="b"] .bm-campaign-bar { background: var(--falcons-secondary) !important; }
+
+
+/* =====================================================
+   HƯỚNG C — "Twilight Migration"
+   near-black blue + amber + cool ink
+   ===================================================== */
+body[data-palette="c"] {
+  --bm-bg: #16202a;
+  --bm-line: rgba(232, 224, 207, 0.12);
+  --bm-muted: #8a8676;
+  --bm-soft: #a7a294;
+
+  --falcons-page-bg: #0e1218;
+  --falcons-surface: #1c2632;
+  --falcons-surface-alt: #16202a;
+  --falcons-ink: #e8e0cf;
+  --falcons-accent: #e8703a;
+  --falcons-accent-soft: #f4a273;
+  --falcons-secondary: #6a8aa6;
+}
+body[data-palette="c"].fashion-body {
+  background: var(--falcons-page-bg) !important;
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="c"] .bm-section--white {
+  background: var(--falcons-surface) !important;
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="c"] .bm-section--gray  {
+  background: var(--falcons-surface-alt) !important;
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="c"] .bm-section__header h2,
+body[data-palette="c"] .bm-product-card__title,
+body[data-palette="c"] .bm-blog-card h3,
+body[data-palette="c"] .bm-review-card strong,
+body[data-palette="c"] h1, body[data-palette="c"] h2, body[data-palette="c"] h3 {
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="c"] .bm-hero__bg {
+  background:
+    radial-gradient(circle at 80% 20%, rgba(232, 112, 58, 0.45) 0%, transparent 55%),
+    linear-gradient(160deg, #0e1218 0%, #1c2632 100%) !important;
+}
+body[data-palette="c"] .bm-button--gold {
+  background: var(--falcons-accent) !important;
+  color: #0e1218 !important;
+  border-color: transparent !important;
+  font-weight: 800 !important;
+}
+body[data-palette="c"] .bm-button--gold:hover {
+  background: var(--falcons-accent-soft) !important;
+}
+body[data-palette="c"] .bm-button--outline {
+  border-color: rgba(232, 224, 207, 0.35) !important;
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="c"] .bm-section__cta a,
+body[data-palette="c"] .bm-section__header--split > a {
+  color: var(--falcons-accent) !important;
+}
+body[data-palette="c"] .bm-product-card,
+body[data-palette="c"] .bm-blog-card,
+body[data-palette="c"] .bm-review-card {
+  background: var(--falcons-surface) !important;
+  border: 1px solid var(--bm-line) !important;
+  color: var(--falcons-ink) !important;
+  box-shadow: 0 0 0 1px rgba(232, 224, 207, 0.04) !important;
+}
+body[data-palette="c"] .bm-product-card p,
+body[data-palette="c"] .bm-blog-card p,
+body[data-palette="c"] .bm-review-card p {
+  color: var(--bm-muted) !important;
+}
+body[data-palette="c"] .bm-section__header p {
+  color: var(--bm-muted) !important;
+}
+body[data-palette="c"] .bird-footer--reference,
+body[data-palette="c"] .bird-footer__main {
+  background: var(--falcons-page-bg) !important;
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="c"] .bird-footer__newsletter-band {
+  background: linear-gradient(135deg, #0e1218 0%, #1c2632 100%) !important;
+}
+body[data-palette="c"] .bird-footer__brand-lockup strong,
+body[data-palette="c"] .bird-footer--reference .bird-footer__col h2 {
+  color: var(--falcons-ink) !important;
+}
+body[data-palette="c"] .bird-footer--reference .bird-footer__col a {
+  color: rgba(232, 224, 207, 0.65) !important;
+}
+body[data-palette="c"] .bird-footer--reference .bird-footer__col a:hover {
+  color: var(--falcons-accent) !important;
+}
+body[data-palette="c"] .bm-campaign-bar {
+  background: linear-gradient(135deg, var(--falcons-accent) 0%, #c2552e 100%) !important;
+}

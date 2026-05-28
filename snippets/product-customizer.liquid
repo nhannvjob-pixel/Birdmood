@@ -1,0 +1,250 @@
+{% comment %}
+  Product Customizer Component
+  Usage: {% render 'product-customizer', product_image: product.featured_image %}
+{% endcomment %}
+
+<div class="product-customizer" style="margin-bottom: 1.5rem;">
+  <!-- Live Preview -->
+  <div style="position: relative; aspect-ratio: 3/4; background-color: rgb(243 244 246); border-radius: 0.5rem; overflow: hidden; margin-bottom: 1.5rem;">
+    <img
+      id="customizer-preview-image"
+      src="{{ product_image | image_url: width: 800 }}"
+      alt="Product preview"
+      width="{{ product_image.width | default: 800 }}"
+      height="{{ product_image.height | default: 1067 }}"
+      style="width: 100%; height: 100%; object-fit: cover;"
+    />
+    
+    <!-- Customization Overlay -->
+    <div id="customization-overlay" style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; text-align: center;">
+      <img id="custom-upload-preview" alt="" width="120" height="120" style="max-width: 120px; max-height: 120px; object-fit: contain; margin-bottom: 1rem; display: none;" />
+      <div id="custom-text-line1" style="font-weight: 700; font-size: 1.5rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); display: none;"></div>
+      <div id="custom-text-line2" style="font-size: 1.125rem; margin-top: 0.25rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); display: none;"></div>
+    </div>
+  </div>
+
+  <!-- Customization Controls -->
+  <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <!-- Text Input -->
+    <div>
+      <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(55 65 81); margin-bottom: 0.5rem;">
+        <svg style="width: 1rem; height: 1rem; display: inline; margin-right: 0.25rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path>
+        </svg>
+        Personalization Text
+      </label>
+      <input
+        type="text"
+        id="custom-text-input"
+        name="properties[Personalization]"
+        placeholder="Enter your text (e.g., Sarah)"
+        maxlength="20"
+        style="width: 100%; padding: 0.75rem 1rem; border: 1px solid rgb(209 213 219); border-radius: 0.5rem; font-size: 1rem;"
+      />
+      <p style="font-size: 0.75rem; color: rgb(107 114 128); margin-top: 0.25rem;">
+        <span id="char-count">0</span>/20 characters
+      </p>
+    </div>
+
+    <!-- Line 2 Input -->
+    <div>
+      <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(55 65 81); margin-bottom: 0.5rem;">
+        Second Line (Optional)
+      </label>
+      <input
+        type="text"
+        id="custom-text-input-2"
+        name="properties[Personalization Line 2]"
+        placeholder="Additional text"
+        maxlength="20"
+        style="width: 100%; padding: 0.75rem 1rem; border: 1px solid rgb(209 213 219); border-radius: 0.5rem; font-size: 1rem;"
+      />
+    </div>
+
+    <!-- Font Selector -->
+    <div>
+      <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(55 65 81); margin-bottom: 0.5rem;">
+        Font Style
+      </label>
+      <select
+        id="font-selector"
+        name="properties[Font]"
+        style="width: 100%; padding: 0.75rem 1rem; border: 1px solid rgb(209 213 219); border-radius: 0.5rem; font-size: 1rem;"
+      >
+        <option value="Arial">Arial</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Times New Roman">Times New Roman</option>
+        <option value="Courier New">Courier</option>
+        <option value="Verdana">Verdana</option>
+        <option value="Brush Script MT">Script MT</option>
+      </select>
+    </div>
+
+    <!-- Color Picker -->
+    <div>
+      <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(55 65 81); margin-bottom: 0.5rem;">
+        <svg style="width: 1rem; height: 1rem; display: inline; margin-right: 0.25rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+        </svg>
+        Text Color
+      </label>
+      <input type="hidden" id="color-value" name="properties[Color]" value="#000000" />
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="button" class="color-btn" data-color="#000000" style="width: 2.5rem; height: 2.5rem; border-radius: 9999px; background-color: #000000; border: 2px solid rgb(37 99 235); cursor: pointer;"></button>
+        <button type="button" class="color-btn" data-color="#FFFFFF" style="width: 2.5rem; height: 2.5rem; border-radius: 9999px; background-color: #FFFFFF; border: 2px solid rgb(209 213 219); cursor: pointer;"></button>
+        <button type="button" class="color-btn" data-color="#BE123C" style="width: 2.5rem; height: 2.5rem; border-radius: 9999px; background-color: #BE123C; border: 2px solid rgb(209 213 219); cursor: pointer;"></button>
+        <button type="button" class="color-btn" data-color="#1E40AF" style="width: 2.5rem; height: 2.5rem; border-radius: 9999px; background-color: #1E40AF; border: 2px solid rgb(209 213 219); cursor: pointer;"></button>
+        <button type="button" class="color-btn" data-color="#059669" style="width: 2.5rem; height: 2.5rem; border-radius: 9999px; background-color: #059669; border: 2px solid rgb(209 213 219); cursor: pointer;"></button>
+        <button type="button" class="color-btn" data-color="#D97706" style="width: 2.5rem; height: 2.5rem; border-radius: 9999px; background-color: #D97706; border: 2px solid rgb(209 213 219); cursor: pointer;"></button>
+      </div>
+    </div>
+
+    <!-- Placement -->
+    <div>
+      <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(55 65 81); margin-bottom: 0.5rem;">
+        Text Placement
+      </label>
+      <input type="hidden" id="placement-value" name="properties[Placement]" value="center" />
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="button" class="placement-btn" data-placement="left" style="flex: 1; padding: 0.75rem; border: 1px solid rgb(209 213 219); border-radius: 0.5rem; cursor: pointer; background: white;">
+          <svg style="width: 1rem; height: 1rem; margin: 0 auto;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16"></path>
+          </svg>
+        </button>
+        <button type="button" class="placement-btn active" data-placement="center" style="flex: 1; padding: 0.75rem; border: 2px solid rgb(37 99 235); border-radius: 0.5rem; cursor: pointer; background: rgb(239 246 255);">
+          <svg style="width: 1rem; height: 1rem; margin: 0 auto;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+        <button type="button" class="placement-btn" data-placement="right" style="flex: 1; padding: 0.75rem; border: 1px solid rgb(209 213 219); border-radius: 0.5rem; cursor: pointer; background: white;">
+          <svg style="width: 1rem; height: 1rem; margin: 0 auto;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M12 12h8M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Image Upload -->
+    <div>
+      <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(55 65 81); margin-bottom: 0.5rem;">
+        <svg style="width: 1rem; height: 1rem; display: inline; margin-right: 0.25rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+        </svg>
+        Upload Your Design (Optional)
+      </label>
+      <input type="file" id="image-upload" accept="image/*" style="display: none;" />
+      <button type="button" id="upload-btn" style="width: 100%; padding: 0.75rem; border: 2px dashed rgb(209 213 219); border-radius: 0.5rem; font-size: 0.875rem; color: rgb(75 85 99); cursor: pointer; background: white; transition: all 0.2s;">
+        Click to Upload Image
+      </button>
+      <p style="font-size: 0.75rem; color: rgb(107 114 128); margin-top: 0.25rem;">
+        PNG, JPG up to 10MB. Best results with 1000x1000px
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const textInput = document.getElementById('custom-text-input');
+    const textInput2 = document.getElementById('custom-text-input-2');
+    const fontSelector = document.getElementById('font-selector');
+    const colorBtns = document.querySelectorAll('.color-btn');
+    const placementBtns = document.querySelectorAll('.placement-btn');
+    const uploadBtn = document.getElementById('upload-btn');
+    const imageUpload = document.getElementById('image-upload');
+    const charCount = document.getElementById('char-count');
+    
+    const textLine1 = document.getElementById('custom-text-line1');
+    const textLine2 = document.getElementById('custom-text-line2');
+    const overlay = document.getElementById('customization-overlay');
+    const uploadPreview = document.getElementById('custom-upload-preview');
+    
+    let currentColor = '#000000';
+    let currentPlacement = 'center';
+    
+    function updatePreview() {
+      const text1 = textInput.value;
+      const text2 = textInput2.value;
+      const font = fontSelector.value;
+      
+      if (text1) {
+        textLine1.textContent = text1;
+        textLine1.style.display = 'block';
+        textLine1.style.fontFamily = font;
+        textLine1.style.color = currentColor;
+      } else {
+        textLine1.style.display = 'none';
+      }
+      
+      if (text2) {
+        textLine2.textContent = text2;
+        textLine2.style.display = 'block';
+        textLine2.style.fontFamily = font;
+        textLine2.style.color = currentColor;
+      } else {
+        textLine2.style.display = 'none';
+      }
+      
+      // Update alignment
+      if (currentPlacement === 'left') {
+        overlay.style.alignItems = 'flex-start';
+        overlay.style.textAlign = 'left';
+      } else if (currentPlacement === 'right') {
+        overlay.style.alignItems = 'flex-end';
+        overlay.style.textAlign = 'right';
+      } else {
+        overlay.style.alignItems = 'center';
+        overlay.style.textAlign = 'center';
+      }
+    }
+    
+    textInput.addEventListener('input', function() {
+      charCount.textContent = this.value.length;
+      updatePreview();
+    });
+    
+    textInput2.addEventListener('input', updatePreview);
+    fontSelector.addEventListener('change', updatePreview);
+    
+    colorBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        colorBtns.forEach(b => b.style.border = '2px solid rgb(209 213 219)');
+        this.style.border = '2px solid rgb(37 99 235)';
+        currentColor = this.dataset.color;
+        document.getElementById('color-value').value = currentColor;
+        updatePreview();
+      });
+    });
+    
+    placementBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        placementBtns.forEach(b => {
+          b.style.border = '1px solid rgb(209 213 219)';
+          b.style.background = 'white';
+          b.classList.remove('active');
+        });
+        this.style.border = '2px solid rgb(37 99 235)';
+        this.style.background = 'rgb(239 246 255)';
+        this.classList.add('active');
+        currentPlacement = this.dataset.placement;
+        document.getElementById('placement-value').value = currentPlacement;
+        updatePreview();
+      });
+    });
+    
+    uploadBtn.addEventListener('click', () => imageUpload.click());
+    
+    imageUpload.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          uploadPreview.src = event.target.result;
+          uploadPreview.style.display = 'block';
+          uploadBtn.textContent = 'Change Image';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  })();
+</script>

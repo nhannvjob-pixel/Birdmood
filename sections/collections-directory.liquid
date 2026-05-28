@@ -1,0 +1,134 @@
+{% liquid
+  assign architecture_menu = section.settings.architecture_menu
+  if architecture_menu == blank
+    assign architecture_menu = linklists['main-menu']
+  endif
+
+  assign all_products_url = routes.all_products_collection_url
+  assign collections_handle = section.settings.root_title | handleize
+  assign catalog_root = blank
+
+  if architecture_menu != blank and architecture_menu.links.size > 0
+    for link in architecture_menu.links
+      assign link_handle = link.title | handleize
+      if link_handle == collections_handle
+        assign catalog_root = link
+        break
+      endif
+    endfor
+  endif
+%}
+
+<section class="bird-catalog-directory">
+  <div class="fashion-container">
+    <div class="fashion-section-head bird-catalog-directory__head">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h1 class="fashion-heading fashion-section-title">{{ section.settings.title }}</h1>
+      </div>
+      {% if section.settings.description != blank %}
+        <p class="bird-catalog-directory__description">{{ section.settings.description }}</p>
+      {% endif %}
+    </div>
+
+    <div class="bird-catalog-directory__matrix">
+      {% for index in (0..2) %}
+        {% liquid
+          assign column_link = blank
+          assign column_label = section.settings.column_one_label
+          assign column_intro = section.settings.column_one_intro
+
+          if index == 1
+            assign column_label = section.settings.column_two_label
+            assign column_intro = section.settings.column_two_intro
+          elsif index == 2
+            assign column_label = section.settings.column_three_label
+            assign column_intro = section.settings.column_three_intro
+          endif
+
+          if catalog_root != blank and catalog_root.links.size > index
+            assign column_link = catalog_root.links[index]
+          endif
+        %}
+
+        <article class="bird-catalog-directory__column">
+          <div class="bird-catalog-directory__column-head">
+            <span class="bird-catalog-directory__kicker">{{ column_label }}</span>
+            {% if column_link != blank %}
+              <h3>{{ column_link.title }}</h3>
+            {% else %}
+              <h3>{{ column_label }}</h3>
+            {% endif %}
+            <p>{{ column_intro }}</p>
+          </div>
+
+          <div class="bird-catalog-directory__links">
+            {% if column_link != blank and column_link.links != blank %}
+              {% for grandchild in column_link.links %}
+                <a href="{{ grandchild.url }}">{{ grandchild.title }}</a>
+              {% endfor %}
+            {% elsif column_link != blank %}
+              <a href="{{ column_link.url }}">{{ column_link.title }}</a>
+            {% else %}
+              {% case index %}
+                {% when 0 %}
+                  <a href="{{ all_products_url }}?sort_by=best-selling">Best sellers</a>
+                  <a href="{{ all_products_url }}">Backyard birds</a>
+                  <a href="{{ all_products_url }}">Raptors</a>
+                  <a href="{{ all_products_url }}">Shorebirds</a>
+                {% when 1 %}
+                  <a href="{{ all_products_url }}">T-shirts</a>
+                  <a href="{{ all_products_url }}">Sweatshirts</a>
+                  <a href="{{ all_products_url }}">Hats</a>
+                  <a href="{{ all_products_url }}">Accessories</a>
+                {% when 2 %}
+                  <a href="{{ all_products_url }}?sort_by=created-descending">Latest drops</a>
+                  <a href="{{ all_products_url }}">Migration season</a>
+                  <a href="{{ all_products_url }}">State bird series</a>
+                  <a href="{{ settings.default_support_link }}">{{ section.settings.club_orders_label }}</a>
+              {% endcase %}
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="bird-catalog-directory__footer">
+      {% if section.settings.root_button_label != blank %}
+        <a class="fashion-button fashion-button--primary" href="{{ all_products_url }}">{{ section.settings.root_button_label }}</a>
+      {% endif %}
+      {% if section.settings.footer_note != blank %}
+        <p>{{ section.settings.footer_note }}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collections directory",
+  "settings": [
+    { "type": "link_list", "id": "architecture_menu", "label": "Architecture menu", "default": "main-menu" },
+    { "type": "text", "id": "club_orders_label", "label": "Club orders link label", "default": "Club orders" },
+    { "type": "text", "id": "root_title", "label": "Top-level menu title", "default": "Collections" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Catalog paths" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Shop by bird, format, or drop" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Start with the fastest paths into the catalog: best sellers, merch formats, themed species collections, and seasonal drops." },
+    { "type": "text", "id": "column_one_label", "label": "Column one label", "default": "Species & themes" },
+    { "type": "textarea", "id": "column_one_intro", "label": "Column one intro", "default": "Lead with the birds people actually search for, from backyard staples to raptors and shorebirds." },
+    { "type": "text", "id": "column_two_label", "label": "Column two label", "default": "Merch formats" },
+    { "type": "textarea", "id": "column_two_intro", "label": "Column two intro", "default": "Split tees, sweatshirts, hats, and add-ons so shoppers understand the format before they compare designs." },
+    { "type": "text", "id": "column_three_label", "label": "Column three label", "default": "Drops & clubs" },
+    { "type": "textarea", "id": "column_three_intro", "label": "Column three intro", "default": "Use the third lane for migration capsules, festival drops, regional series, and club-order collections." },
+    { "type": "text", "id": "root_button_label", "label": "Root button label", "default": "Shop all birding gear" },
+    { "type": "textarea", "id": "footer_note", "label": "Footer note", "default": "Use this hub when someone wants the quickest route into the catalog without digging through the full navigation." }
+  ],
+  "presets": [
+    {
+      "name": "Collections directory"
+    }
+  ]
+}
+{% endschema %}

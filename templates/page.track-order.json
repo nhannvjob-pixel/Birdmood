@@ -1,0 +1,32 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page-track-order-v2",
+      "settings": {
+        "title": "Track your order",
+        "subtitle": "Enter any tracking ID and email to see live shipping progress.",
+        "lookup_endpoint": "https://lips-yamaha-tribe-quotes.trycloudflare.com/tracking",
+        "order_number_label": "Tracking ID",
+        "order_number_placeholder": "YunExpress, USPS, or GOFO tracking ID",
+        "email_placeholder": "Email address",
+        "button_label": "Search tracking",
+        "searching_message": "Searching tracking...",
+        "fallback_link_label": "Open carrier tracking",
+        "no_events_message": "No tracking events yet.",
+        "missing_fields_message": "Please enter both tracking ID and email."
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

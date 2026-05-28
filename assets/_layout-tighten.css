@@ -1,0 +1,66 @@
+/* =============================================================
+   Layout tighten — remove the dead-space gap between the fixed
+   header and the first page content on every template.
+
+   Cause:
+     layout/theme.liquid renders {% section 'promo-marquee' %} at
+     the very top of <body>, then the header section, then
+     <main class="fashion-main">. The promo-marquee is a normal-
+     flow strip (~40px tall, single-line text + 0.6rem vertical
+     padding). The header below it uses position:fixed:
+       - birding-sections.css:8456  body:not(.template-index) .fashion-header
+       - header-unify.css:106       .template-index.header-is-scrolled .fashion-header
+     so it is removed from flow and the layout compensates with
+       .fashion-main { padding-top: var(--fashion-header-height) }
+     declared at:
+       - birding-sections.css:8478  body:not(.template-index) .fashion-main
+       - birding-sections.css:8529  same, @media (max-width:989px)
+       - header-unify.css:117       .template-index.header-is-scrolled .fashion-main
+     That padding equals the header's own height — but it does
+     not subtract the promo-marquee height that is ALREADY
+     pushing .fashion-main down in normal flow. Net result at
+     scrollTop=0: content sits ~promo_height pixels below the
+     header bottom, producing a 16–40px white gap.
+
+   Fix:
+     Subtract --fashion-promo-height from the existing padding
+     compensation. The variable is set per-page via :has() so
+     that when the merchant disables promo-marquee
+     (section.settings.enabled = false → no .promo-marquee node
+     in DOM) the offset auto-resolves to 0 and content does NOT
+     scroll behind the header.
+
+     40px matches the rendered marquee: 0.78rem font * default
+     line-height + 0.6rem * 2 padding + 1px border-bottom.
+
+   Loaded AFTER header-unify.css in layout/theme.liquid so the
+   same-specificity selectors win the cascade with !important.
+   ============================================================= */
+
+:root {
+  --fashion-promo-height: 0px;
+}
+
+body:has(.promo-marquee) {
+  --fashion-promo-height: 40px;
+}
+
+/* Non-index pages: header is fixed from scrollY=0, so the gap
+   exists even at the very top of the page. */
+body:not(.template-index) .fashion-main {
+  padding-top: max(0px, var(--fashion-header-height, 9.4rem) - var(--fashion-promo-height)) !important; /* override birding-sections.css:8478 — strip promo-marquee height from header offset */
+}
+
+@media (max-width: 989px) {
+  body:not(.template-index) .fashion-main {
+    padding-top: max(0px, var(--fashion-header-height, 5.8rem) - var(--fashion-promo-height)) !important; /* override birding-sections.css:8529 — same fix at mobile breakpoint */
+  }
+}
+
+/* Homepage: header is in normal flow at scrollTop=0 (no gap)
+   and only switches to fixed once body.header-is-scrolled is
+   set by fashion-theme.js. The padding gap appears in that
+   scrolled state. */
+.template-index.header-is-scrolled .fashion-main {
+  padding-top: max(0px, var(--fashion-header-height, 64px) - var(--fashion-promo-height)) !important; /* override header-unify.css:117 — same fix once the home header pins */
+}

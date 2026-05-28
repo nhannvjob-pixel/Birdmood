@@ -1,0 +1,486 @@
+{% liquid
+  assign main_menu = section.settings.main_menu
+
+  assign brand_name = section.settings.brand_label | default: shop.name
+  assign logo_badge_label = section.settings.logo_badge_label
+  assign cta_label = section.settings.cta_label
+  assign cta_link = section.settings.cta_link
+
+  assign utility_copy = section.settings.utility_copy
+  assign utility_prefix_label = section.settings.utility_prefix_label
+  assign nav_index_label = section.settings.nav_index_label
+  assign mega_panel_label = section.settings.mega_panel_label
+  assign dropdown_panel_label = section.settings.dropdown_panel_label
+  assign support_dropdown_panel_label = section.settings.support_dropdown_panel_label
+
+  assign utility_link_one_label = section.settings.utility_link_one_label
+  assign utility_link_one_url = section.settings.utility_link_one_url
+  if utility_link_one_url == blank
+    assign utility_link_one_url = settings.default_tracking_link
+  endif
+
+  assign utility_link_two_label = section.settings.utility_link_two_label
+  assign utility_link_two_url = section.settings.utility_link_two_url
+  if utility_link_two_url == blank
+    assign utility_link_two_url = settings.default_support_link
+  endif
+
+  assign utility_link_three_label = section.settings.utility_link_three_label
+  assign utility_link_three_url = section.settings.utility_link_three_url
+  if utility_link_three_url == blank
+    assign utility_link_three_url = settings.default_support_link
+  endif
+
+%}
+
+<header class="fashion-header">
+  {% if section.settings.show_utility_bar %}
+    <div class="fashion-header-utility">
+      <div class="fashion-container fashion-header-utility-inner">
+        <p class="fashion-header-utility-copy{% if utility_prefix_label == blank %} fashion-header-utility-copy--no-prefix{% endif %}" data-prefix-label="{{ utility_prefix_label | escape }}">{{ utility_copy }}</p>
+
+        <div class="fashion-header-utility-links">
+          <a href="{{ utility_link_one_url }}">{{ utility_link_one_label }}</a>
+          <a href="{{ utility_link_two_url }}">{{ utility_link_two_label }}</a>
+          <a href="{{ utility_link_three_url }}">{{ utility_link_three_label }}</a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="fashion-container">
+    <div class="fashion-header-inner">
+      <div class="fashion-header-brand">
+        <button
+          class="fashion-mobile-trigger"
+          type="button"
+          aria-expanded="false"
+          aria-controls="fashion-mobile-nav-{{ section.id }}"
+          data-mobile-menu-toggle
+        >
+          <span class="visually-hidden">{{ section.settings.mobile_toggle_label }}</span>
+          <span class="fashion-mobile-icon"></span>
+        </button>
+
+        <a class="fashion-logo{% if logo_badge_label == blank %} fashion-logo--no-badge{% endif %}" href="{{ routes.root_url }}" data-station-label="{{ logo_badge_label | escape }}">{{ brand_name }}</a>
+      </div>
+
+      <nav class="fashion-nav fashion-nav--bird fashion-nav--falcons fashion-nav--ia" aria-label="{{ section.settings.primary_nav_aria_label | escape }}">
+        {% if main_menu != blank and main_menu.links.size > 0 %}
+          {% for link in main_menu.links %}
+            {% liquid
+              assign nav_handle = link.title | handleize
+              assign has_grandchildren = false
+              if link.links.size > 0
+                for child_link in link.links
+                  if child_link.links.size > 0
+                    assign has_grandchildren = true
+                  endif
+                endfor
+              endif
+            %}
+            {% if link.links.size > 0 %}
+              <div class="fashion-nav-item{% if has_grandchildren %} fashion-nav-item--mega{% else %} fashion-nav-item--station{% endif %}" data-mega-nav-item>
+                <button
+                  class="fashion-nav-button"
+                  type="button"
+                  aria-expanded="false"
+                  data-mega-nav-button
+                  {% if forloop.first and nav_index_label != blank %}data-nav-index-label="{{ nav_index_label | escape }}"{% endif %}
+                >
+                  <span>{{ link.title }}</span>
+                  <span class="fashion-nav-caret" aria-hidden="true"></span>
+                </button>
+
+                {% if has_grandchildren %}
+                  <div class="fashion-nav-dropdown fashion-mega-panel fashion-mega-panel--ia fashion-mega-panel--collections">
+                    <div class="fashion-mega-panel__inner" data-routing-label="{{ mega_panel_label | escape }}">
+                      {% for child_link in link.links %}
+                        <div class="fashion-mega-link-column falcons-route-column">
+                          <h2>{{ child_link.title }}</h2>
+                          {% if child_link.links.size > 0 %}
+                            {% for grandchild_link in child_link.links %}
+                              <a href="{{ grandchild_link.url }}">{{ grandchild_link.title }}</a>
+                            {% endfor %}
+                          {% else %}
+                            <a href="{{ child_link.url }}">{{ child_link.title }}</a>
+                          {% endif %}
+                        </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% else %}
+                  {% liquid
+                    assign resolved_panel_label = dropdown_panel_label
+                    if nav_handle contains 'support' and support_dropdown_panel_label != blank
+                      assign resolved_panel_label = support_dropdown_panel_label
+                    endif
+                  %}
+                  <div class="fashion-nav-dropdown fashion-station-panel{% if nav_handle contains 'support' %} fashion-station-panel--support{% endif %}" data-panel-label="{{ resolved_panel_label | escape }}">
+                    {% for child_link in link.links %}
+                      <a href="{{ child_link.url }}">{{ child_link.title }}</a>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            {% else %}
+              <div class="fashion-nav-item">
+                <a class="fashion-nav-link" href="{{ link.url }}">{{ link.title }}</a>
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          {% for block in section.blocks %}
+            {% if block.type == 'nav_link' and block.settings.label != blank %}
+              <div class="fashion-nav-item" {{ block.shopify_attributes }}>
+                <a class="fashion-nav-link" href="{{ block.settings.link | default: routes.root_url }}">{{ block.settings.label }}</a>
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      </nav>
+
+      <div class="fashion-header-actions">
+        {% if section.settings.show_search %}
+          <button
+            class="fashion-icon-button"
+            type="button"
+            aria-expanded="false"
+            aria-controls="fashion-search-row-{{ section.id }}"
+            data-search-toggle
+          >
+            <span class="visually-hidden">{{ section.settings.search_button_label }}</span>
+            <span class="fashion-icon fashion-icon--search"></span>
+          </button>
+        {% endif %}
+
+        {% if section.settings.show_account and shop.customer_accounts_enabled %}
+          <a class="fashion-icon-button" href="{{ routes.account_login_url }}" data-hide-mobile="true">
+            <span class="visually-hidden">{{ section.settings.account_button_label }}</span>
+            <span class="fashion-icon fashion-icon--user"></span>
+          </a>
+        {% endif %}
+
+        <a class="fashion-icon-button" href="{{ routes.cart_url }}" data-cart-drawer-open>
+          <span class="visually-hidden">{{ section.settings.cart_button_label }}</span>
+          <span class="fashion-icon fashion-icon--bag"></span>
+          <span class="fashion-cart-count" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span>
+        </a>
+
+        {% if cta_label != blank and cta_link != blank %}
+          <a class="fashion-button fashion-button--dark fashion-header-cta" href="{{ cta_link }}">{{ cta_label }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+
+  {% if section.settings.show_search %}
+    <div id="fashion-search-row-{{ section.id }}" class="fashion-header-search" data-search-row hidden>
+      <div class="fashion-container fashion-search-row">
+        <form action="{{ routes.search_url }}" method="get" role="search">
+          <input
+            class="fashion-search-input"
+            type="search"
+            name="q"
+            value="{{ search.terms | escape }}"
+            placeholder="{{ section.settings.search_placeholder | escape }}"
+          >
+          <input type="hidden" name="type" value="product">
+          <input type="hidden" name="options[prefix]" value="last">
+        </form>
+      </div>
+    </div>
+  {% endif %}
+
+  <div id="fashion-mobile-nav-{{ section.id }}" class="fashion-mobile-nav" data-mobile-nav aria-hidden="true">
+    <div class="fashion-container fashion-mobile-nav-inner">
+      <div class="fashion-mobile-utility-links">
+        <a href="{{ utility_link_one_url }}">{{ utility_link_one_label }}</a>
+        <a href="{{ utility_link_two_url }}">{{ utility_link_two_label }}</a>
+        <a href="{{ utility_link_three_url }}">{{ utility_link_three_label }}</a>
+      </div>
+
+
+      {% if section.settings.show_search %}
+        <div class="fashion-search-row">
+          <form action="{{ routes.search_url }}" method="get" role="search">
+            <input
+              class="fashion-search-input"
+              type="search"
+              name="q"
+              value="{{ search.terms | escape }}"
+              placeholder="{{ section.settings.search_placeholder | escape }}"
+            >
+            <input type="hidden" name="type" value="product">
+            <input type="hidden" name="options[prefix]" value="last">
+          </form>
+        </div>
+      {% endif %}
+
+      {% if main_menu != blank and main_menu.links.size > 0 %}
+        {% for link in main_menu.links %}
+          {% if link.links.size > 0 %}
+            {% assign mobile_link_id = 'fashion-mobile-link-' | append: section.id | append: '-' | append: forloop.index %}
+            <button
+              class="fashion-mobile-subtoggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="{{ mobile_link_id }}"
+              data-mobile-submenu-toggle
+            >
+              <span>{{ link.title }}</span>
+              <span class="fashion-nav-caret" aria-hidden="true"></span>
+            </button>
+            <div id="{{ mobile_link_id }}" class="fashion-mobile-submenu fashion-mobile-mega-list">
+              {% for child_link in link.links %}
+                <a href="{{ child_link.url }}">{{ child_link.title }}</a>
+                {% if child_link.links.size > 0 %}
+                  {% for grandchild_link in child_link.links %}
+                    <a href="{{ grandchild_link.url }}">{{ grandchild_link.title }}</a>
+                  {% endfor %}
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% else %}
+            <a class="fashion-mobile-link" href="{{ link.url }}">{{ link.title }}</a>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        {% for block in section.blocks %}
+          {% if block.type == 'nav_link' and block.settings.label != blank %}
+            <a class="fashion-mobile-link" href="{{ block.settings.link | default: routes.root_url }}">{{ block.settings.label }}</a>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+
+      {% if cta_label != blank and cta_link != blank %}
+        <a class="fashion-button fashion-button--primary fashion-mobile-cta" href="{{ cta_link }}">{{ cta_label }}</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Falcons Field Header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "main_menu",
+      "label": "Main menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show account icon",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "brand_label",
+      "label": "Brand label",
+      "default": "Falcons"
+    },
+    {
+      "type": "text",
+      "id": "logo_badge_label",
+      "label": "Logo badge label",
+      "default": "Field Station"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_utility_bar",
+      "label": "Show top utility bar",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "utility_copy",
+      "label": "Utility copy",
+      "default": "Small-batch bird merch • Free shipping over $75 • 48h support"
+    },
+    {
+      "type": "text",
+      "id": "utility_prefix_label",
+      "label": "Utility prefix pill",
+      "default": "FS-01"
+    },
+    {
+      "type": "text",
+      "id": "nav_index_label",
+      "label": "First dropdown index pill",
+      "default": "01"
+    },
+    {
+      "type": "text",
+      "id": "mega_panel_label",
+      "label": "Mega menu routing label",
+      "default": "Website / Collection routing"
+    },
+    {
+      "type": "text",
+      "id": "dropdown_panel_label",
+      "label": "Dropdown panel label",
+      "default": "Station desk"
+    },
+    {
+      "type": "text",
+      "id": "support_dropdown_panel_label",
+      "label": "Support dropdown label",
+      "default": "Support desk"
+    },
+    {
+      "type": "text",
+      "id": "utility_link_one_label",
+      "label": "Utility link 1 label",
+      "default": "Track Order"
+    },
+    {
+      "type": "url",
+      "id": "utility_link_one_url",
+      "label": "Utility link 1 URL"
+    },
+    {
+      "type": "text",
+      "id": "utility_link_two_label",
+      "label": "Utility link 2 label",
+      "default": "FAQs"
+    },
+    {
+      "type": "url",
+      "id": "utility_link_two_url",
+      "label": "Utility link 2 URL"
+    },
+    {
+      "type": "text",
+      "id": "utility_link_three_label",
+      "label": "Utility link 3 label",
+      "default": "Club Orders"
+    },
+    {
+      "type": "url",
+      "id": "utility_link_three_url",
+      "label": "Utility link 3 URL"
+    },
+    {
+      "type": "text",
+      "id": "lane_one_label",
+      "label": "Quick lane 1 label",
+      "default": "Best Sellers"
+    },
+    {
+      "type": "url",
+      "id": "lane_one_url",
+      "label": "Quick lane 1 URL"
+    },
+    {
+      "type": "text",
+      "id": "lane_two_label",
+      "label": "Quick lane 2 label",
+      "default": "Personalized"
+    },
+    {
+      "type": "url",
+      "id": "lane_two_url",
+      "label": "Quick lane 2 URL"
+    },
+    {
+      "type": "text",
+      "id": "lane_three_label",
+      "label": "Quick lane 3 label",
+      "default": "Bundles & Gifts"
+    },
+    {
+      "type": "url",
+      "id": "lane_three_url",
+      "label": "Quick lane 3 URL"
+    },
+    {
+      "type": "text",
+      "id": "lane_four_label",
+      "label": "Quick lane 4 label",
+      "default": "New Drop"
+    },
+    {
+      "type": "url",
+      "id": "lane_four_url",
+      "label": "Quick lane 4 URL"
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search placeholder",
+      "default": "Search best sellers, gifts, species, and custom merch"
+    },
+    {
+      "type": "text",
+      "id": "primary_nav_aria_label",
+      "label": "Primary navigation accessibility label",
+      "default": "Primary navigation"
+    },
+    {
+      "type": "text",
+      "id": "mobile_toggle_label",
+      "label": "Mobile menu toggle accessibility label",
+      "default": "Toggle navigation"
+    },
+    {
+      "type": "text",
+      "id": "search_button_label",
+      "label": "Search button accessibility label",
+      "default": "Open search"
+    },
+    {
+      "type": "text",
+      "id": "account_button_label",
+      "label": "Account button accessibility label",
+      "default": "Account"
+    },
+    {
+      "type": "text",
+      "id": "cart_button_label",
+      "label": "Cart button accessibility label",
+      "default": "Cart"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA label",
+      "default": "Shop best sellers"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "nav_link",
+      "name": "Navigation link",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "New arrivals"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8
+}
+{% endschema %}

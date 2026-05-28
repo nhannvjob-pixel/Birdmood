@@ -1,0 +1,31 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "support_directory": {
+      "type": "support-directory",
+      "settings": {
+        "root_title": "Support",
+        "eyebrow": "Support",
+        "title": "Get help without digging",
+        "description": "Tracking, contact, shipping, replacements, and FAQs for birding orders live here so support never feels buried.",
+        "sidebar_title": "When to use each route",
+        "sidebar_text": "Tracking stays its own route for active shipments. Contact is the right path for club orders, event deadlines, replacements, and edge cases.",
+        "primary_label": "Track order",
+        "primary_link": "",
+        "secondary_label": "Contact support",
+        "secondary_link": ""
+      }
+    }
+  },
+  "order": [
+    "support_directory"
+  ]
+}

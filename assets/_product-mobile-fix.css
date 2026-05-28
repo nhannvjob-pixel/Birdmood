@@ -1,0 +1,132 @@
+/* =============================================================
+   _product-mobile-fix.css
+   FB14 + FB15 — Birdmood reference product page polish.
+
+   Scope: section sections/birdmood-reference-product.liquid
+   (.bm-product-page wrapper, mobile breakpoint ≤749px aligns
+   with the existing CSS where .bm-product-desktop-media kicks
+   in at min-width: 750px).
+
+   FB14 (mobile gallery):
+     - Hide breadcrumb bar (Home › Shop › Title) on mobile.
+     - Hide the 5-thumb grid strip below the main carousel.
+     - Force product image aspect-ratio to 3:4 instead of 1:1.
+
+   FB15 (Package shipping protection box):
+     - Indent the "Protect your order from loss/damage." note so
+       its left edge aligns with the title "Package shipping
+       protection" (i.e. past the truck-shield icon).
+     - Tighten box padding and icon size to shrink overall height.
+     - Cosmetic-only — no markup or section schema changes.
+   ============================================================= */
+
+
+/* ---------- FB14: mobile gallery ----------------------------- */
+
+@media (max-width: 749px) {
+  /* Hide breadcrumb on mobile per user feedback. We hide on the
+     wrapper level so the bottom border + container padding both
+     disappear (otherwise we'd leave a 1px ghost line). */
+  .bm-product-page .bm-product-breadcrumb-bar {
+    display: none !important;
+  }
+
+  /* Drop the strip of 5 small thumbs under the main slider. The
+     slider itself keeps its dots overlay for navigation. */
+  .bm-product-page .bm-product-mobile-thumbs {
+    display: none !important;
+  }
+
+  /* Main media frame: 3:4 portrait instead of square. The desktop
+     version stays 4:5 (set in birdmood-reference-product.css line
+     1176) and won't be affected because that rule lives inside a
+     min-width:750px media query. */
+  .bm-product-page .bm-product-mobile-media .bm-product-media-frame {
+    aspect-ratio: 3 / 4 !important;
+  }
+}
+
+
+/* ---------- FB15: Package shipping protection box ----------- */
+
+/*
+  DOM (from sections/birdmood-reference-product.liquid):
+    <div class="bm-product-protection">
+      <label class="bm-product-protection__row">  ← display: flex
+        <span class="__check">                    ← order:99 (right)
+        <span class="__icon">…truck-shield SVG…</span>  ← left column
+        <strong>Package shipping protection</strong>
+        <b>$1.99</b>
+      </label>
+      <small class="__note">Protect your order from …</small>
+                          ↑ outside .__row, so it width:100%
+                            and starts at container's left padding,
+                            i.e. dính sát mép — không thẳng <strong>.
+    </div>
+
+  Fix: push the note's left edge by exactly icon-width + row-gap
+  (currently icon = 2.2rem after our shrink, gap = 0.7rem → 2.9rem).
+  This is purely a cosmetic indent — no structural change.
+*/
+
+.bm-product-protection {
+  padding: 0.6rem 0.85rem 0.7rem !important; /* was 0.85rem 0.95rem */
+  margin-bottom: 0.85rem !important;          /* was 1.1rem */
+}
+
+.bm-product-protection__row {
+  gap: 0.7rem !important; /* slight pull-in from default 0.75rem */
+}
+
+.bm-product-protection__icon {
+  width: 2.2rem !important;
+  height: 2.2rem !important;
+}
+
+.bm-product-protection strong {
+  font-size: 0.9rem !important; /* was 0.92rem */
+  line-height: 1.2 !important;
+}
+
+.bm-product-protection b {
+  font-size: 0.92rem !important; /* was 0.96rem */
+}
+
+/* The actual alignment fix: indent the note past the icon column
+   so its left edge sits under the <strong>. Number must equal
+   icon-width (2.2rem) + row-gap (0.7rem) = 2.9rem. We use rem so
+   the FB12 mobile font-size knob (16px → 17px) keeps it aligned. */
+.bm-product-protection__note {
+  margin: 0.18rem 0 0 2.9rem !important; /* was 0.35rem 0 0 0 */
+  font-size: 0.78rem !important;          /* unchanged from base */
+  line-height: 1.3 !important;
+}
+
+/* Mobile: nudge the indent down a hair because the title font
+   shrinks slightly under the FB12 typography rule. */
+@media (max-width: 640px) {
+  .bm-product-protection {
+    padding: 0.55rem 0.75rem 0.65rem !important;
+  }
+  .bm-product-protection__icon {
+    width: 2rem !important;
+    height: 2rem !important;
+  }
+  .bm-product-protection__note {
+    margin-left: 2.7rem !important; /* 2rem icon + 0.7rem gap */
+    font-size: 0.74rem !important;
+  }
+}
+
+
+/* FB — Product title on mobile: max 2 lines with ellipsis.
+   Uses -webkit-line-clamp (supported everywhere since 2020). */
+@media (max-width: 749px) {
+  .bm-product-page .bm-product-info h1 {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+}

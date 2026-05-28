@@ -1,0 +1,154 @@
+{% comment %}
+  Terms of Service Page Template
+  Policy body comes from Shopify Admin page content.
+{% endcomment %}
+
+{% assign policy_subtitle = settings.terms_policy_subtitle | default: 'Rules for using our site and buying our products' %}
+{% assign policy_last_updated_label = settings.policy_last_updated_label | default: 'Last updated:' %}
+
+<div class="terms-page">
+  <div class="policy-header">
+    <div class="container">
+      <p class="policy-tag">Policies</p>
+      <nav class="breadcrumb">
+        <a href="{{ routes.root_url }}">{{ settings.policy_breadcrumb_home_label | default: 'Home' }}</a>
+        <span>/</span>
+        <span>{{ page.title }}</span>
+      </nav>
+      <h1 class="policy-title">{{ page.title }}</h1>
+      <p class="policy-subtitle">{{ policy_subtitle }}</p>
+      <p class="policy-date">{{ policy_last_updated_label }} {{ 'now' | date: "%B %d, %Y" }}</p>
+    </div>
+  </div>
+
+  <div class="container policy-content">
+    {% if page.content != blank %}
+      <div class="policy-card">
+        <div class="policy-rte rte">
+          {{ page.content }}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+.terms-page {
+  min-height: 100vh;
+  background: #FEFCF8;
+}
+.policy-header {
+  background: linear-gradient(135deg, #75834f 0%, #8c532c 100%);
+  padding: clamp(3rem, 7vw, 4.75rem) 0;
+  color: white;
+}
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+.policy-tag {
+  margin: 0 0 1rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 1rem;
+}
+.breadcrumb a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+}
+.policy-title {
+  font-family: 'Bitter', serif;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  max-width: 11ch;
+  margin-bottom: 1rem;
+}
+.policy-subtitle,
+.policy-date {
+  max-width: 34rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+}
+.policy-date {
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.policy-content {
+  padding: clamp(2rem, 5vw, 3rem) 1.5rem 0;
+}
+.policy-card {
+  background: white;
+  border: 1px solid #d8ceb9;
+  border-radius: 1rem;
+  padding: 3rem;
+  box-shadow: 0 14px 32px rgba(35, 44, 32, 0.06);
+}
+.policy-rte {
+  color: #66715f;
+  line-height: 1.75;
+}
+.policy-rte h2,
+.policy-rte h3 {
+  color: #24352d;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 2rem 0 1rem;
+}
+.policy-rte h2 {
+  font-size: 1.5rem;
+}
+.policy-rte h3 {
+  font-size: 1.25rem;
+}
+.policy-rte p,
+.policy-rte ul,
+.policy-rte ol {
+  margin-bottom: 1.5rem;
+}
+.policy-rte ul,
+.policy-rte ol {
+  padding-left: 1.5rem;
+}
+.policy-rte li {
+  margin-bottom: 0.5rem;
+}
+.policy-rte table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+}
+.policy-rte th,
+.policy-rte td {
+  border: 1px solid #d8ceb9;
+  padding: 0.75rem;
+}
+.policy-rte th {
+  background: #f7f1e6;
+  color: #24352d;
+  font-weight: 600;
+}
+@media (max-width: 768px) {
+  .policy-title {
+    font-size: 2rem;
+    max-width: none;
+  }
+  .policy-card {
+    padding: 2rem 1.5rem;
+  }
+}
+</style>

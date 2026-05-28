@@ -1,0 +1,532 @@
+<section class="fashion-page-section">
+  <div class="fashion-container" style="max-width: 760px;">
+    <header style="margin-bottom: 1rem;">
+      <h1>{{ section.settings.title }}</h1>
+      <p style="color: #6b7280;">{{ section.settings.subtitle }}</p>
+    </header>
+
+    <div class="fashion-card" style="padding: 1rem; border: 1px solid #e5e7eb; border-radius: 12px;">
+      <label for="track-order-number" style="display:block; font-size: 0.875rem; margin-bottom: 0.5rem;">{{ section.settings.order_number_label }}</label>
+      <input id="track-order-number" type="text" placeholder="{{ section.settings.order_number_placeholder }}" style="width:100%; padding: 0.75rem; border:1px solid #d1d5db; border-radius:8px;" />
+
+      <label for="track-order-email" style="display:block; font-size: 0.875rem; margin: 0.75rem 0 0.5rem;">{{ section.settings.email_label }}</label>
+      <input id="track-order-email" type="email" placeholder="{{ section.settings.email_placeholder }}" style="width:100%; padding: 0.75rem; border:1px solid #d1d5db; border-radius:8px;" />
+
+      <label for="track-order-carrier" style="display:block; font-size: 0.875rem; margin: 0.75rem 0 0.5rem;">{{ section.settings.carrier_label }}</label>
+      <select id="track-order-carrier" style="width:100%; padding: 0.75rem; border:1px solid #d1d5db; border-radius:8px; background:#fff;">
+        <option value="auto">{{ section.settings.carrier_auto_label }}</option>
+        <option value="yunexpress">{{ section.settings.carrier_yunexpress_label }}</option>
+        <option value="usps">{{ section.settings.carrier_usps_label }}</option>
+        <option value="gofoexpress">{{ section.settings.carrier_gofo_label }}</option>
+      </select>
+
+      <button id="track-order-btn" type="button" class="fashion-button fashion-button--dark" style="margin-top: 0.75rem; width:100%;">{{ section.settings.button_label }}</button>
+      <p id="track-order-message" style="margin-top: 0.75rem; font-size: 0.875rem;" aria-live="polite"></p>
+
+      <div id="track-order-result" hidden style="margin-top: 1rem; border-top: 1px solid #e5e7eb; padding-top: 1rem;">
+        <div style="display:flex; gap:0.5rem; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+          <span id="track-order-status" style="display:inline-flex; align-items:center; min-height:1.75rem; padding:0 0.625rem; border-radius:999px; font-size:0.75rem; font-weight:700; background:#f3f4f6; color:#374151;"></span>
+          <span id="track-order-carrier-name" style="font-size:0.875rem; color:#4b5563;"></span>
+        </div>
+
+        <h2 id="track-order-result-title" style="font-size:1rem; line-height:1.4; margin:0.875rem 0 0.25rem;"></h2>
+        <p id="track-order-latest" style="margin:0; color:#374151;"></p>
+        <a id="track-order-carrier-link" hidden target="_blank" rel="noopener" style="display:inline-flex; margin-top:0.625rem; color:#111827; font-weight:700;">{{ section.settings.fallback_link_label }}</a>
+
+        <dl style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:0.75rem; margin:1rem 0 0;">
+          <div>
+            <dt style="font-size:0.75rem; color:#6b7280;">{{ section.settings.result_tracking_label }}</dt>
+            <dd id="track-order-result-number" style="margin:0.125rem 0 0; font-weight:700; color:#111827; overflow-wrap:anywhere;"></dd>
+          </div>
+          <div id="track-order-destination-row" hidden>
+            <dt style="font-size:0.75rem; color:#6b7280;">{{ section.settings.result_destination_label }}</dt>
+            <dd id="track-order-destination-number" style="margin:0.125rem 0 0; font-weight:700; color:#111827; overflow-wrap:anywhere;"></dd>
+          </div>
+        </dl>
+
+        <ol id="track-order-timeline" style="list-style:none; padding:0; margin:1rem 0 0; display:grid; gap:0.75rem;"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div hidden>
+  {% form 'customer', id: 'track-order-customer-form' %}
+    <input type="hidden" name="contact[tags]" value="track-order,tracking-lookup">
+    <input id="track-order-customer-email" type="hidden" name="contact[email]">
+  {% endform %}
+</div>
+
+<script>
+  (function () {
+    var btn = document.getElementById('track-order-btn');
+    var orderInput = document.getElementById('track-order-number');
+    var emailInput = document.getElementById('track-order-email');
+    var carrierInput = document.getElementById('track-order-carrier');
+    var message = document.getElementById('track-order-message');
+    var result = document.getElementById('track-order-result');
+    var resultStatus = document.getElementById('track-order-status');
+    var resultCarrierName = document.getElementById('track-order-carrier-name');
+    var resultTitle = document.getElementById('track-order-result-title');
+    var resultLatest = document.getElementById('track-order-latest');
+    var resultCarrierLink = document.getElementById('track-order-carrier-link');
+    var resultNumber = document.getElementById('track-order-result-number');
+    var destinationRow = document.getElementById('track-order-destination-row');
+    var destinationNumber = document.getElementById('track-order-destination-number');
+    var timeline = document.getElementById('track-order-timeline');
+    var customerForm = document.getElementById('track-order-customer-form');
+    var customerEmailInput = document.getElementById('track-order-customer-email');
+    var uspsTrackingUrlPrefix = {{ section.settings.usps_tracking_url_prefix | json }};
+    var yunexpressTrackingUrlPrefix = {{ section.settings.yunexpress_tracking_url_prefix | json }};
+    var gofoTrackingUrlPrefix = {{ section.settings.gofo_tracking_url_prefix | json }};
+
+    if (!btn || !orderInput || !emailInput || !carrierInput || !message) return;
+
+    function normalizeTrackingId(value) {
+      return String(value || '').replace(/\s+/g, '').replace(/,+$/, '').trim();
+    }
+
+    function isEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+    }
+
+    function detectCarrier(trackingId) {
+      var normalizedId = trackingId.toUpperCase();
+
+      if (/^(YT|YUN|UH|UG|UU)/.test(normalizedId)) {
+        return 'yunexpress';
+      }
+
+      if (/^9\d{18,34}$/.test(normalizedId) || /^[A-Z]{2}\d{9}US$/.test(normalizedId)) {
+        return 'usps';
+      }
+
+      return 'yunexpress';
+    }
+
+    function buildCarrierUrl(carrier, trackingId) {
+      if (carrier === 'usps') {
+        return uspsTrackingUrlPrefix + encodeURIComponent(trackingId);
+      }
+
+      if (carrier === 'gofoexpress') {
+        return gofoTrackingUrlPrefix + encodeURIComponent(trackingId);
+      }
+
+      return yunexpressTrackingUrlPrefix + encodeURIComponent(trackingId);
+    }
+
+    function titleCaseStatus(value) {
+      return String(value || 'unknown')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\b\w/g, function (letter) { return letter.toUpperCase(); });
+    }
+
+    function formatDate(value) {
+      if (!value) return '';
+
+      var parsed = new Date(value);
+      if (Number.isNaN(parsed.getTime())) return value;
+
+      return parsed.toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    }
+
+    function clearMessage() {
+      message.textContent = '';
+      message.style.color = '#374151';
+    }
+
+    function hideResult() {
+      if (result) {
+        result.hidden = true;
+      }
+
+      if (timeline) {
+        timeline.textContent = '';
+      }
+    }
+
+    function setStatusStyle(status) {
+      var normalized = String(status || '').toLowerCase();
+      var background = '#f3f4f6';
+      var color = '#374151';
+
+      if (normalized === 'delivered') {
+        background = '#dcfce7';
+        color = '#166534';
+      } else if (normalized === 'transit' || normalized === 'pickup') {
+        background = '#dbeafe';
+        color = '#1e40af';
+      } else if (normalized === 'exception' || normalized === 'expired') {
+        background = '#fee2e2';
+        color = '#991b1b';
+      } else if (normalized === 'pending' || normalized === 'notfound') {
+        background = '#fef3c7';
+        color = '#92400e';
+      }
+
+      resultStatus.style.background = background;
+      resultStatus.style.color = color;
+    }
+
+    function renderFallbackLink(carrier, trackingId) {
+      var link = document.createElement('a');
+      link.href = buildCarrierUrl(carrier, trackingId);
+      link.textContent = {{ section.settings.fallback_link_label | json }};
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.style.display = 'inline-flex';
+      link.style.marginTop = '0.5rem';
+      link.style.color = '#111827';
+      link.style.fontWeight = '700';
+
+      message.appendChild(document.createElement('br'));
+      message.appendChild(link);
+    }
+
+    function resolveLookupError(error) {
+      var raw = error && error.message ? String(error.message) : '';
+      if (!raw || /failed to fetch|networkerror|load failed|name_not_resolved/i.test(raw)) {
+        return {{ section.settings.lookup_failed_message | json }};
+      }
+      return raw;
+    }
+
+    function renderResult(data) {
+      if (!result || !resultStatus || !timeline) return;
+
+      var status = data.status || 'unknown';
+      var events = Array.isArray(data.timeline) ? data.timeline : [];
+
+      clearMessage();
+      result.hidden = false;
+      setStatusStyle(status);
+      resultStatus.textContent = titleCaseStatus(status);
+      resultCarrierName.textContent = data.carrier_name || titleCaseStatus(data.carrier || '');
+      resultTitle.textContent = {{ section.settings.result_heading_label | json }};
+      resultLatest.textContent = data.notice || data.latest_event || {{ section.settings.no_events_message | json }};
+      resultNumber.textContent = data.tracking_number || '';
+
+      if (resultCarrierLink && data.carrier_tracking_url && (!events.length || status === 'notfound' || status === 'pending')) {
+        resultCarrierLink.hidden = false;
+        resultCarrierLink.href = data.carrier_tracking_url;
+      } else if (resultCarrierLink) {
+        resultCarrierLink.hidden = true;
+        resultCarrierLink.removeAttribute('href');
+      }
+
+      if (data.destination_tracking_number) {
+        destinationRow.hidden = false;
+        destinationNumber.textContent = data.destination_tracking_number;
+      } else {
+        destinationRow.hidden = true;
+        destinationNumber.textContent = '';
+      }
+
+      timeline.textContent = '';
+
+      if (!events.length) {
+        var empty = document.createElement('li');
+        empty.textContent = {{ section.settings.no_events_message | json }};
+        empty.style.color = '#6b7280';
+        timeline.appendChild(empty);
+        return;
+      }
+
+      events.slice(0, 12).forEach(function (event) {
+        var item = document.createElement('li');
+        item.style.display = 'grid';
+        item.style.gridTemplateColumns = '0.75rem 1fr';
+        item.style.gap = '0.75rem';
+
+        var dot = document.createElement('span');
+        dot.setAttribute('aria-hidden', 'true');
+        dot.style.width = '0.625rem';
+        dot.style.height = '0.625rem';
+        dot.style.borderRadius = '999px';
+        dot.style.background = '#111827';
+        dot.style.marginTop = '0.375rem';
+
+        var body = document.createElement('div');
+
+        var time = document.createElement('div');
+        time.textContent = formatDate(event.time);
+        time.style.fontSize = '0.75rem';
+        time.style.color = '#6b7280';
+
+        var detail = document.createElement('div');
+        detail.textContent = event.detail || titleCaseStatus(event.status);
+        detail.style.color = '#111827';
+        detail.style.fontWeight = '700';
+
+        body.appendChild(time);
+        body.appendChild(detail);
+
+        if (event.location) {
+          var location = document.createElement('div');
+          location.textContent = event.location;
+          location.style.fontSize = '0.875rem';
+          location.style.color = '#4b5563';
+          body.appendChild(location);
+        }
+
+        item.appendChild(dot);
+        item.appendChild(body);
+        timeline.appendChild(item);
+      });
+    }
+
+    function lookupTracking(endpoint, trackingId, email, selectedCarrier) {
+      return fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          tracking_number: trackingId,
+          tracking_id: trackingId,
+          email: email,
+          carrier: selectedCarrier,
+          courier_code: selectedCarrier === 'auto' ? '' : selectedCarrier
+        })
+      }).then(function (response) {
+        return response.json().catch(function () {
+          return {};
+        }).then(function (data) {
+          if (!response.ok || !data.ok) {
+            throw new Error(data.error || {{ section.settings.lookup_failed_message | json }});
+          }
+
+          return data;
+        });
+      });
+    }
+
+    function saveCustomerEmail(email) {
+      if (!customerForm || !customerEmailInput || !window.fetch || !window.FormData) {
+        return Promise.resolve();
+      }
+
+      customerEmailInput.value = email;
+      return fetch(customerForm.action, {
+        method: 'POST',
+        body: new FormData(customerForm),
+        credentials: 'same-origin',
+        headers: { Accept: 'text/html' }
+      }).catch(function () {});
+    }
+
+    btn.addEventListener('click', function () {
+      var trackingId = normalizeTrackingId(orderInput.value);
+      var email = (emailInput.value || '').trim();
+
+      if (!trackingId || !email) {
+        message.textContent = {{ section.settings.missing_fields_message | json }};
+        message.style.color = '#b91c1c';
+        return;
+      }
+
+      if (!isEmail(email)) {
+        message.textContent = {{ section.settings.invalid_email_message | json }};
+        message.style.color = '#b91c1c';
+        return;
+      }
+
+      var endpoint = {{ section.settings.lookup_endpoint | json }} || {{ settings.default_tracking_endpoint | json }};
+      var selectedCarrier = carrierInput.value || 'auto';
+      var fallbackCarrier = selectedCarrier === 'auto' ? detectCarrier(trackingId) : selectedCarrier;
+
+      btn.disabled = true;
+      message.textContent = {{ section.settings.searching_message | json }};
+      message.style.color = '#374151';
+      hideResult();
+
+      saveCustomerEmail(email);
+
+      if (!endpoint) {
+        window.location.href = buildCarrierUrl(fallbackCarrier, trackingId);
+        return;
+      }
+
+      lookupTracking(endpoint, trackingId, email, selectedCarrier)
+        .then(renderResult)
+        .catch(function (error) {
+          message.textContent = resolveLookupError(error);
+          message.style.color = '#b91c1c';
+          renderFallbackLink(fallbackCarrier, trackingId);
+        })
+        .finally(function () {
+          btn.disabled = false;
+        });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Track order page",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Track your order"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Enter your order number and email to check shipping progress."
+    },
+    {
+      "type": "url",
+      "id": "lookup_endpoint",
+      "label": "Lookup Endpoint",
+      "info": "Your tracking app URL."
+    },
+    {
+      "type": "text",
+      "id": "order_number_label",
+      "label": "Order number label",
+      "default": "Order Number"
+    },
+    {
+      "type": "text",
+      "id": "order_number_placeholder",
+      "label": "Order number placeholder",
+      "default": "e.g. ORD-2026-12345"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email label",
+      "default": "Email"
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "Email placeholder"
+    },
+    {
+      "type": "text",
+      "id": "carrier_label",
+      "label": "Carrier label",
+      "default": "Shipping carrier"
+    },
+    {
+      "type": "text",
+      "id": "carrier_auto_label",
+      "label": "Auto carrier label",
+      "default": "Auto detect"
+    },
+    {
+      "type": "text",
+      "id": "carrier_yunexpress_label",
+      "label": "YunExpress label",
+      "default": "YunExpress"
+    },
+    {
+      "type": "text",
+      "id": "carrier_usps_label",
+      "label": "USPS label",
+      "default": "USPS"
+    },
+    {
+      "type": "text",
+      "id": "carrier_gofo_label",
+      "label": "GOFO Express label",
+      "default": "GOFO Express"
+    },
+    {
+      "type": "text",
+      "id": "usps_tracking_url_prefix",
+      "label": "USPS tracking URL prefix",
+      "default": "https://tools.usps.com/go/TrackConfirmAction?tLabels="
+    },
+    {
+      "type": "text",
+      "id": "yunexpress_tracking_url_prefix",
+      "label": "YunExpress tracking URL prefix",
+      "default": "https://www.yuntrack.com/parcelTracking?id="
+    },
+    {
+      "type": "text",
+      "id": "gofo_tracking_url_prefix",
+      "label": "GOFO Express tracking URL prefix",
+      "default": "https://gofoexpress.com/tracking.html?searchID="
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Track Order"
+    },
+    {
+      "type": "text",
+      "id": "missing_fields_message",
+      "label": "Missing fields message",
+      "default": "Please enter both order number and email."
+    },
+    {
+      "type": "text",
+      "id": "invalid_email_message",
+      "label": "Invalid email message",
+      "default": "Please enter a valid email address."
+    },
+    {
+      "type": "text",
+      "id": "searching_message",
+      "label": "Searching message",
+      "default": "Searching tracking..."
+    },
+    {
+      "type": "text",
+      "id": "lookup_failed_message",
+      "label": "Lookup failed message",
+      "default": "Tracking lookup failed. Open carrier link below."
+    },
+    {
+      "type": "text",
+      "id": "fallback_link_label",
+      "label": "Fallback link label",
+      "default": "Open carrier tracking"
+    },
+    {
+      "type": "text",
+      "id": "result_heading_label",
+      "label": "Result heading label",
+      "default": "Tracking result"
+    },
+    {
+      "type": "text",
+      "id": "result_tracking_label",
+      "label": "Tracking result label",
+      "default": "Tracking ID"
+    },
+    {
+      "type": "text",
+      "id": "result_destination_label",
+      "label": "Destination tracking label",
+      "default": "Destination ID"
+    },
+    {
+      "type": "text",
+      "id": "no_events_message",
+      "label": "No events message",
+      "default": "No tracking events yet."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Track order page"
+    }
+  ]
+}
+{% endschema %}

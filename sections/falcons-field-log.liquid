@@ -1,0 +1,87 @@
+{% liquid
+  assign primary_link = section.settings.primary_link
+  if primary_link == blank
+    assign primary_link = routes.all_products_collection_url
+  endif
+  assign secondary_link = section.settings.secondary_link
+  if secondary_link == blank
+    assign secondary_link = settings.default_support_link
+  endif
+%}
+
+<section class="falcons-field-log falcons-field-log--{{ section.id }}">
+  <div class="fashion-container falcons-field-log__shell">
+    <div class="falcons-field-log__intro" data-watermark="{{ section.settings.watermark_text | escape }}">
+      {% if section.settings.eyebrow != blank %}
+        <p class="bird-section-eyebrow">{{ section.settings.eyebrow }}</p>
+      {% endif %}
+      <h2>{{ section.settings.title }}</h2>
+      {% if section.settings.text != blank %}
+        <p>{{ section.settings.text }}</p>
+      {% endif %}
+      <div class="falcons-field-log__actions">
+        <a class="bird-home-pill-button" href="{{ primary_link }}">{{ section.settings.primary_label }}</a>
+        <a class="falcons-field-log__text-link" href="{{ secondary_link }}">{{ section.settings.secondary_label }}</a>
+      </div>
+    </div>
+
+    <div class="falcons-field-log__board" aria-label="{{ section.settings.board_aria_label | escape }}">
+      {% for block in section.blocks %}
+        <article class="falcons-field-log__card falcons-field-log__card--{{ forloop.index }}" {{ block.shopify_attributes }}>
+          <span class="falcons-field-log__code">{{ block.settings.code }}</span>
+          <h3>{{ block.settings.title }}</h3>
+          <p>{{ block.settings.text }}</p>
+          <a href="{{ block.settings.link | default: primary_link }}">{{ block.settings.link_label | default: section.settings.card_link_label }}</a>
+        </article>
+      {% endfor %}
+      <div class="falcons-field-log__map" aria-hidden="true">
+        <span class="falcons-field-log__map-ring"></span>
+        <span class="falcons-field-log__map-pin falcons-field-log__map-pin--one"></span>
+        <span class="falcons-field-log__map-pin falcons-field-log__map-pin--two"></span>
+        <span class="falcons-field-log__map-line"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Falcons field log",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Station signature" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Today at Field Station 01" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "A homepage module that feels owned by Falcons: part shop guide, part field log, part club desk." },
+    { "type": "text", "id": "primary_label", "label": "Primary label", "default": "Shop the field kit" },
+    { "type": "url", "id": "primary_link", "label": "Primary link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary label", "default": "Start a club run" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary link" },
+    { "type": "text", "id": "card_link_label", "label": "Default card link label", "default": "Open route" },
+    { "type": "text", "id": "watermark_text", "label": "Background watermark text", "default": "FS-01" },
+    { "type": "text", "id": "board_aria_label", "label": "Board accessibility label", "default": "Falcons field station log" }
+  ],
+  "blocks": [
+    {
+      "type": "log_card",
+      "name": "Log card",
+      "settings": [
+        { "type": "text", "id": "code", "label": "Code", "default": "FS-01" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Featured sighting" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "A product or route callout written like a field note." },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Open route" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "Falcons field log",
+      "blocks": [
+        { "type": "log_card", "settings": { "code": "OS-01", "title": "Open-sky issue", "text": "Raptor-inspired graphics, clean white space, and a sharper Falcons stamp system." } },
+        { "type": "log_card", "settings": { "code": "BW-03", "title": "Backyard watch", "text": "Giftable tees and easy field pieces for feeder people, window-watchers, and weekend birders." } },
+        { "type": "log_card", "settings": { "code": "CR-12", "title": "Club run desk", "text": "A dedicated path for chapter shirts, events, patch walks, and group-order conversations.", "link": "" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

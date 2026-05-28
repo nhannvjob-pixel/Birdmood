@@ -1,0 +1,1613 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Falcons Birding Theme",
+    "theme_version": "1.0.0",
+    "theme_author": "Falcons",
+    "theme_documentation_url": "https://example.com/falcons-theme",
+    "theme_support_url": "https://example.com/falcons-support"
+  },
+  {
+    "name": "Accessibility",
+    "settings": [
+      {
+        "type": "text",
+        "id": "skip_to_content_label",
+        "label": "Skip-to-content link label",
+        "default": "Skip to content"
+      }
+    ]
+  },
+  {
+    "name": "Tracking & Analytics",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Google Analytics 4"
+      },
+      {
+        "type": "text",
+        "id": "google_analytics_id",
+        "label": "Google Analytics 4 Measurement ID",
+        "info": "Format: G-XXXXXXXXXX. Find this in your GA4 property settings.",
+        "placeholder": "G-XXXXXXXXXX"
+      },
+      {
+        "type": "header",
+        "content": "Facebook Pixel"
+      },
+      {
+        "type": "text",
+        "id": "facebook_pixel_id",
+        "label": "Facebook Pixel ID",
+        "info": "Find this in your Facebook Events Manager.",
+        "placeholder": "1234567890123456"
+      },
+      {
+        "type": "header",
+        "content": "TikTok Pixel"
+      },
+      {
+        "type": "text",
+        "id": "tiktok_pixel_id",
+        "label": "TikTok Pixel ID",
+        "info": "Find this in your TikTok Ads Manager.",
+        "placeholder": "ABCDEFGHIJKLMNOP"
+      },
+      {
+        "type": "header",
+        "content": "Google Ads Conversion Tracking"
+      },
+      {
+        "type": "text",
+        "id": "google_ads_conversion_id",
+        "label": "Google Ads Conversion ID",
+        "info": "Format: AW-XXXXXXXXX",
+        "placeholder": "AW-123456789"
+      },
+      {
+        "type": "text",
+        "id": "google_ads_conversion_label",
+        "label": "Google Ads Conversion Label",
+        "info": "The label for your purchase conversion action",
+        "placeholder": "AbCdEfGhIjKlMnOp"
+      }
+    ]
+  },
+  {
+    "name": "SEO Settings",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Homepage SEO"
+      },
+      {
+        "type": "text",
+        "id": "seo_home_title",
+        "label": "Homepage Title",
+        "default": "Birding Shirts for Backyard Watchers, Listers & Club Members",
+        "info": "Recommended: 50-60 characters"
+      },
+      {
+        "type": "textarea",
+        "id": "seo_home_description",
+        "label": "Homepage Meta Description",
+        "default": "Shop birding shirts designed for U.S. birders: backyard bird lovers, migration chasers, festival regulars, and local clubs.",
+        "info": "Recommended: 150-160 characters"
+      },
+      {
+        "type": "header",
+        "content": "Social Media"
+      },
+      {
+        "type": "text",
+        "id": "social_facebook_url",
+        "label": "Facebook URL"
+      },
+      {
+        "type": "text",
+        "id": "social_instagram_url",
+        "label": "Instagram URL"
+      },
+      {
+        "type": "text",
+        "id": "social_twitter_url",
+        "label": "Twitter URL"
+      },
+      {
+        "type": "text",
+        "id": "social_pinterest_url",
+        "label": "Pinterest URL"
+      },
+      {
+        "type": "text",
+        "id": "social_tiktok_url",
+        "label": "TikTok URL"
+      },
+      {
+        "type": "text",
+        "id": "social_youtube_url",
+        "label": "YouTube URL"
+      }
+    ]
+  },
+  {
+    "name": "Email Settings",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Contact Information"
+      },
+      {
+        "type": "text",
+        "id": "contact_email",
+        "label": "Support Email"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_email",
+        "label": "Wholesale Email"
+      },
+      {
+        "type": "text",
+        "id": "contact_phone",
+        "label": "Support Phone",
+        "default": "+1 (774) 372-7279"
+      },
+      {
+        "type": "textarea",
+        "id": "contact_address",
+        "label": "Business Address",
+        "default": "30 N Gould St Ste N\nSheridan, WY, 82801, US"
+      },
+      {
+        "type": "header",
+        "content": "Email Notifications"
+      },
+      {
+        "type": "checkbox",
+        "id": "email_send_order_confirmation",
+        "label": "Send Order Confirmation Emails",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "email_send_shipping_confirmation",
+        "label": "Send Shipping Confirmation Emails",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "email_send_design_proof",
+        "label": "Send Design Proof Emails",
+        "default": true,
+        "info": "For personalized products requiring approval"
+      },
+      {
+        "type": "header",
+        "content": "Email Copy"
+      },
+      {
+        "type": "text",
+        "id": "email_confirmation_heading",
+        "label": "Order confirmation heading",
+        "default": "Order confirmed"
+      },
+      {
+        "type": "textarea",
+        "id": "email_confirmation_subheading",
+        "label": "Order confirmation subheading",
+        "default": "Your order is in. We are getting it ready now."
+      },
+      {
+        "type": "text",
+        "id": "email_view_order_status_label",
+        "label": "View order status button label",
+        "default": "View order status"
+      },
+      {
+        "type": "text",
+        "id": "email_order_details_heading",
+        "label": "Order details heading",
+        "default": "Order details"
+      },
+      {
+        "type": "text",
+        "id": "email_ship_to_heading",
+        "label": "Ship to heading",
+        "default": "Ship to"
+      },
+      {
+        "type": "text",
+        "id": "email_items_heading",
+        "label": "Items heading",
+        "default": "Items"
+      },
+      {
+        "type": "text",
+        "id": "email_totals_heading",
+        "label": "Totals heading",
+        "default": "Totals"
+      },
+      {
+        "type": "text",
+        "id": "email_need_help_label",
+        "label": "Need help label",
+        "default": "Need help?"
+      },
+      {
+        "type": "text",
+        "id": "email_track_label",
+        "label": "Track order label",
+        "default": "Track order"
+      },
+      {
+        "type": "text",
+        "id": "email_support_label",
+        "label": "Support label",
+        "default": "Support"
+      },
+      {
+        "type": "text",
+        "id": "email_returns_label",
+        "label": "Returns label",
+        "default": "Returns"
+      },
+      {
+        "type": "text",
+        "id": "email_page_title_prefix",
+        "label": "Email page title prefix",
+        "default": "Order Confirmation"
+      },
+      {
+        "type": "text",
+        "id": "email_payment_label",
+        "label": "Payment label",
+        "default": "Payment"
+      },
+      {
+        "type": "text",
+        "id": "email_shipping_label",
+        "label": "Shipping label",
+        "default": "Shipping"
+      },
+      {
+        "type": "text",
+        "id": "email_status_label",
+        "label": "Status label",
+        "default": "Status"
+      },
+      {
+        "type": "text",
+        "id": "email_quantity_label",
+        "label": "Quantity label",
+        "default": "Qty"
+      },
+      {
+        "type": "text",
+        "id": "email_subtotal_label",
+        "label": "Subtotal label",
+        "default": "Subtotal"
+      },
+      {
+        "type": "text",
+        "id": "email_discount_label",
+        "label": "Discount label",
+        "default": "Discount"
+      },
+      {
+        "type": "text",
+        "id": "email_tax_label",
+        "label": "Tax label",
+        "default": "Tax"
+      },
+      {
+        "type": "text",
+        "id": "email_total_label",
+        "label": "Total label",
+        "default": "Total"
+      },
+      {
+        "type": "text",
+        "id": "email_contact_email_prefix",
+        "label": "Support email prefix",
+        "default": "Email"
+      },
+      {
+        "type": "text",
+        "id": "email_contact_call_prefix",
+        "label": "Support phone prefix",
+        "default": "or call"
+      },
+      {
+        "type": "text",
+        "id": "email_rights_text",
+        "label": "Footer rights text",
+        "default": "All rights reserved."
+      },
+      {
+        "type": "text",
+        "id": "email_privacy_policy_label",
+        "label": "Privacy policy label",
+        "default": "Privacy Policy"
+      },
+      {
+        "type": "text",
+        "id": "email_terms_label",
+        "label": "Terms of service label",
+        "default": "Terms of Service"
+      },
+      {
+        "type": "header",
+        "content": "Email Colors"
+      },
+      {
+        "type": "color",
+        "id": "email_background",
+        "label": "Email background",
+        "default": "#f6f2e8"
+      },
+      {
+        "type": "color",
+        "id": "email_surface",
+        "label": "Email surface",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "email_surface_alt",
+        "label": "Email surface alt",
+        "default": "#f9f7f1"
+      },
+      {
+        "type": "color",
+        "id": "email_hero_bg",
+        "label": "Email hero background",
+        "default": "#24352d"
+      },
+      {
+        "type": "color",
+        "id": "email_hero_text",
+        "label": "Email hero text",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "email_text",
+        "label": "Email text",
+        "default": "#24352d"
+      },
+      {
+        "type": "color",
+        "id": "email_muted",
+        "label": "Email muted text",
+        "default": "#66715f"
+      },
+      {
+        "type": "color",
+        "id": "email_border",
+        "label": "Email border",
+        "default": "#cdd3c6"
+      },
+      {
+        "type": "color",
+        "id": "email_accent",
+        "label": "Email accent",
+        "default": "#9b5a2d"
+      },
+      {
+        "type": "color",
+        "id": "email_button_text",
+        "label": "Email button text",
+        "default": "#ffffff"
+      }
+    ]
+  },
+  {
+    "name": "Theme Defaults",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Fallback content sources"
+      },
+      {
+        "type": "collection",
+        "id": "fallback_product_collection",
+        "label": "Fallback product collection",
+        "info": "Used for product recommendations, bundle fallbacks, cart upsells, and product rows when a page-specific collection is not selected."
+      },
+      {
+        "type": "text",
+        "id": "fallback_product_collection_handle",
+        "label": "Fallback product collection handle",
+        "default": "all",
+        "info": "Used when the fallback product collection picker is empty."
+      },
+      {
+        "type": "product",
+        "id": "shipping_protection_product",
+        "label": "Shipping protection product"
+      },
+      {
+        "type": "text",
+        "id": "shipping_protection_handle",
+        "label": "Shipping protection product handle",
+        "default": "package-shipping-protection",
+        "info": "Used only when no shipping protection product is selected above."
+      },
+      {
+        "type": "textarea",
+        "id": "shipping_protection_note",
+        "label": "Shipping protection cart note",
+        "default": "Protect your order from loss/damage."
+      },
+      {
+        "type": "header",
+        "content": "Default links"
+      },
+      {
+        "type": "url",
+        "id": "default_size_guide_link",
+        "label": "Default size guide link"
+      },
+      {
+        "type": "url",
+        "id": "default_support_link",
+        "label": "Default support link"
+      },
+      {
+        "type": "url",
+        "id": "default_shipping_policy_link",
+        "label": "Default shipping policy link"
+      },
+      {
+        "type": "url",
+        "id": "default_tracking_link",
+        "label": "Default tracking link"
+      },
+      {
+        "type": "url",
+        "id": "default_return_policy_link",
+        "label": "Default return policy link"
+      },
+      {
+        "type": "url",
+        "id": "default_about_link",
+        "label": "Default about link"
+      },
+      {
+        "type": "url",
+        "id": "default_wholesale_link",
+        "label": "Default wholesale link"
+      },
+      {
+        "type": "url",
+        "id": "default_blog_link",
+        "label": "Default blog link"
+      },
+      {
+        "type": "text",
+        "id": "blog_club_orders_label",
+        "label": "Blog club orders link label",
+        "default": "Ask about club orders"
+      },
+      {
+        "type": "text",
+        "id": "blog_suggest_note_label",
+        "label": "Blog suggest note link label",
+        "default": "Suggest a field note"
+      },
+      {
+        "type": "text",
+        "id": "contact_response_note",
+        "label": "Contact response note",
+        "default": "Replies in <4 hours"
+      },
+      {
+        "type": "textarea",
+        "id": "pod_footer_intro",
+        "label": "Legacy POD footer intro",
+        "default": "Birding-inspired apparel and gifts for patch walkers, feeder watchers, festival regulars, and local clubs."
+      }
+    ]
+  },
+  {
+    "name": "Blog and Wholesale Pages",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Blog page"
+      },
+      {
+        "type": "text",
+        "id": "blog_shop_button_label",
+        "label": "Blog shop button label",
+        "default": "Shop best sellers"
+      },
+      {
+        "type": "text",
+        "id": "blog_hero_eyebrow",
+        "label": "Blog hero eyebrow",
+        "default": "Falcons Journal"
+      },
+      {
+        "type": "textarea",
+        "id": "blog_hero_intro",
+        "label": "Blog hero intro",
+        "default": "Migration timing, species-led design notes, patch culture, trip stories, and the thinking behind each Falcons drop."
+      },
+      {
+        "type": "text",
+        "id": "blog_hero_note_title",
+        "label": "Blog hero note title",
+        "default": "What belongs here"
+      },
+      {
+        "type": "textarea",
+        "id": "blog_hero_note_text",
+        "label": "Blog hero note text",
+        "default": "Use this hub for field notes, birding culture essays, new collection breakdowns, and event-weekend content that keeps shoppers engaged between launches."
+      },
+      {
+        "type": "text",
+        "id": "blog_featured_label",
+        "label": "Blog featured article label",
+        "default": "Latest briefing"
+      },
+      {
+        "type": "text",
+        "id": "blog_article_author_label",
+        "label": "Blog fallback author label",
+        "default": "Falcons Field Notes"
+      },
+      {
+        "type": "text",
+        "id": "blog_read_article_label",
+        "label": "Blog read article label",
+        "default": "Read article"
+      },
+      {
+        "type": "header",
+        "content": "Blog newsletter"
+      },
+      {
+        "type": "text",
+        "id": "blog_newsletter_eyebrow",
+        "label": "Blog newsletter eyebrow",
+        "default": "Stay in the loop"
+      },
+      {
+        "type": "text",
+        "id": "blog_newsletter_title",
+        "label": "Blog newsletter title",
+        "default": "Get migration drops and new field notes first"
+      },
+      {
+        "type": "textarea",
+        "id": "blog_newsletter_text",
+        "label": "Blog newsletter text",
+        "default": "Join the list for new species releases, birding weekend drops, and every new post without having to keep checking back."
+      },
+      {
+        "type": "text",
+        "id": "blog_newsletter_placeholder",
+        "label": "Blog newsletter placeholder",
+        "default": "Email for drop alerts"
+      },
+      {
+        "type": "text",
+        "id": "blog_newsletter_button_label",
+        "label": "Blog newsletter button label",
+        "default": "Subscribe"
+      },
+      {
+        "type": "text",
+        "id": "blog_newsletter_success_label",
+        "label": "Blog newsletter success label",
+        "default": "Thanks. You are on the list for new drops and field notes."
+      },
+      {
+        "type": "header",
+        "content": "Blog empty state"
+      },
+      {
+        "type": "text",
+        "id": "blog_empty_eyebrow",
+        "label": "Blog empty eyebrow",
+        "default": "Field notes starter pack"
+      },
+      {
+        "type": "text",
+        "id": "blog_empty_title",
+        "label": "Blog empty title",
+        "default": "Three bird stories for curious shoppers"
+      },
+      {
+        "type": "textarea",
+        "id": "blog_empty_text",
+        "label": "Blog empty text",
+        "default": "These starter notes give the homepage cards somewhere real to land while the blog library grows in Shopify Admin."
+      },
+      {
+        "type": "text",
+        "id": "blog_empty_button_label",
+        "label": "Blog empty primary button label",
+        "default": "Browse the catalog"
+      },
+      {
+        "type": "url",
+        "id": "blog_empty_button_link",
+        "label": "Blog empty primary button link"
+      },
+      {
+        "type": "header",
+        "content": "Wholesale page"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_hero_subtitle",
+        "label": "Wholesale hero subtitle",
+        "default": "Bulk orders for bird clubs, festivals, guides, and retail partners"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_title",
+        "label": "Wholesale form title",
+        "default": "Request a Wholesale Quote"
+      },
+      {
+        "type": "header",
+        "content": "Wholesale form fields"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_subject",
+        "label": "Wholesale form subject",
+        "default": "Club & event orders"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_name_label",
+        "label": "Wholesale name label",
+        "default": "Your Name *"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_name_placeholder",
+        "label": "Wholesale name placeholder",
+        "default": "John Smith"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_company_label",
+        "label": "Wholesale company label",
+        "default": "Company Name *"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_company_placeholder",
+        "label": "Wholesale company placeholder",
+        "default": "Your Company LLC"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_email_label",
+        "label": "Wholesale email label",
+        "default": "Email *"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_email_placeholder",
+        "label": "Wholesale email placeholder",
+        "default": "you@example.com"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_phone_label",
+        "label": "Wholesale phone label",
+        "default": "Phone"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_phone_placeholder",
+        "label": "Wholesale phone placeholder",
+        "default": "(555) 123-4567"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_business_type_label",
+        "label": "Wholesale business type label",
+        "default": "Business Type *"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_business_type_placeholder",
+        "label": "Wholesale business type placeholder",
+        "default": "Retail Store"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_quantity_label",
+        "label": "Wholesale quantity label",
+        "default": "Estimated Quantity *"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_quantity_placeholder",
+        "label": "Wholesale quantity placeholder",
+        "default": "25-49 units"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_message_label",
+        "label": "Wholesale message label",
+        "default": "Project Details *"
+      },
+      {
+        "type": "textarea",
+        "id": "wholesale_form_message_placeholder",
+        "label": "Wholesale message placeholder",
+        "default": "Tell us about your project: What products are you interested in? When do you need them? Any special requirements?"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_form_button_label",
+        "label": "Wholesale form button label",
+        "default": "Submit Club & event orders"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_contact_email_title",
+        "label": "Wholesale email card title",
+        "default": "Email Us"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_contact_email_text",
+        "label": "Wholesale email card text",
+        "default": "Prefer to email? Send your inquiry to:"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_contact_phone_title",
+        "label": "Wholesale phone card title",
+        "default": "Call Us"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_contact_phone_text",
+        "label": "Wholesale phone card text",
+        "default": "Speak with our wholesale team:"
+      },
+      {
+        "type": "text",
+        "id": "wholesale_contact_hours",
+        "label": "Wholesale contact hours",
+        "default": "Monday-Friday, 9am-6pm EST"
+      }
+    ]
+  },
+  {
+    "name": "Newsletter Popup",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Popup controls"
+      },
+      {
+        "type": "checkbox",
+        "id": "newsletter_popup_enabled",
+        "label": "Enable newsletter popup",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "newsletter_popup_delay",
+        "label": "Delay before showing",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "unit": "s",
+        "default": 1
+      },
+      {
+        "type": "range",
+        "id": "newsletter_popup_hide_hours",
+        "label": "Hide after close",
+        "min": 1,
+        "max": 72,
+        "step": 1,
+        "unit": "h",
+        "default": 1,
+        "info": "Use 72 hours max to keep this Shopify range valid."
+      },
+      {
+        "type": "text",
+        "id": "newsletter_popup_eyebrow",
+        "label": "Eyebrow",
+        "default": "Join the Flock!"
+      },
+      {
+        "type": "text",
+        "id": "newsletter_popup_heading",
+        "label": "Heading",
+        "default": "Get 10% Off"
+      },
+      {
+        "type": "textarea",
+        "id": "newsletter_popup_text",
+        "label": "Description",
+        "default": "Save on your first order and get email-only field notes, new species drops, and club-order alerts."
+      },
+      {
+        "type": "text",
+        "id": "newsletter_popup_placeholder",
+        "label": "Email placeholder",
+        "default": "Email"
+      },
+      {
+        "type": "text",
+        "id": "newsletter_popup_button",
+        "label": "Button label",
+        "default": "Continue"
+      },
+      {
+        "type": "textarea",
+        "id": "newsletter_popup_success",
+        "label": "Success message",
+        "default": "Thanks for joining the flock. Check your inbox for the first drop."
+      },
+      {
+        "type": "textarea",
+        "id": "newsletter_popup_fineprint",
+        "label": "Fine print",
+        "default": "Restrictions apply. By entering your email, you agree to receive Falcons updates and may unsubscribe at any time."
+      },
+      {
+        "type": "text",
+        "id": "newsletter_popup_close_label",
+        "label": "Close button accessibility label",
+        "default": "Close newsletter popup"
+      },
+      {
+        "type": "header",
+        "content": "Popup image"
+      },
+      {
+        "type": "image_picker",
+        "id": "newsletter_popup_image",
+        "label": "Right side image"
+      },
+      {
+        "type": "select",
+        "id": "newsletter_popup_image_fit",
+        "label": "Image fit",
+        "default": "contain",
+        "options": [
+          {
+            "value": "contain",
+            "label": "Contain - show full image"
+          },
+          {
+            "value": "cover",
+            "label": "Cover - fill panel"
+          }
+        ]
+      },
+      {
+        "type": "checkbox",
+        "id": "newsletter_popup_show_default_art",
+        "label": "Use default bottle art when no image is selected",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "newsletter_popup_art_label",
+        "label": "Default art label",
+        "default": "Falcons Field Drop"
+      },
+      {
+        "type": "header",
+        "content": "Popup colors"
+      },
+      {
+        "type": "color",
+        "id": "newsletter_popup_copy_bg",
+        "label": "Text side background",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "newsletter_popup_text_color",
+        "label": "Text color",
+        "default": "#303741"
+      },
+      {
+        "type": "color",
+        "id": "newsletter_popup_button_bg",
+        "label": "Button background",
+        "default": "#1e1a17"
+      },
+      {
+        "type": "color",
+        "id": "newsletter_popup_button_text",
+        "label": "Button text",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "newsletter_popup_visual_bg_start",
+        "label": "Visual background start",
+        "default": "#412d1f"
+      },
+      {
+        "type": "color",
+        "id": "newsletter_popup_visual_bg_mid",
+        "label": "Visual background middle",
+        "default": "#6f5332"
+      },
+      {
+        "type": "color",
+        "id": "newsletter_popup_visual_bg_end",
+        "label": "Visual background end",
+        "default": "#233624"
+      },
+      {
+        "type": "color",
+        "id": "newsletter_popup_overlay",
+        "label": "Overlay color",
+        "default": "#0a0c0b"
+      },
+      {
+        "type": "range",
+        "id": "newsletter_popup_overlay_opacity",
+        "label": "Overlay opacity",
+        "min": 0,
+        "max": 90,
+        "step": 5,
+        "unit": "%",
+        "default": 55
+      }
+    ]
+  },
+  {
+    "name": "Shipping Settings",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Free Shipping Threshold"
+      },
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Free Shipping Amount",
+        "default": 75,
+        "info": "Orders over this amount get free shipping"
+      },
+      {
+        "type": "header",
+        "content": "Production Time"
+      },
+      {
+        "type": "range",
+        "id": "production_time_min",
+        "label": "Minimum Production Days",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "default": 1
+      },
+      {
+        "type": "range",
+        "id": "production_time_max",
+        "label": "Maximum Production Days",
+        "min": 1,
+        "max": 7,
+        "step": 1,
+        "default": 2
+      }
+    ]
+  },
+  {
+    "name": "Theme Colors",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Brand Colors"
+      },
+      {
+        "type": "color",
+        "id": "color_primary",
+        "label": "Primary Color",
+        "default": "#9b5a2d",
+        "info": "Main brand color (rose/pink)"
+      },
+      {
+        "type": "color",
+        "id": "color_secondary",
+        "label": "Secondary Color",
+        "default": "#7f8b5a",
+        "info": "Accent color (peach/orange)"
+      },
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "Text Color",
+        "default": "#24352d"
+      },
+      {
+        "type": "color",
+        "id": "color_background",
+        "label": "Background Color",
+        "default": "#f6f2e8"
+      },
+      {
+        "type": "color",
+        "id": "color_ink",
+        "label": "Ink Color",
+        "default": "#171412"
+      },
+      {
+        "type": "color",
+        "id": "color_surface",
+        "label": "Surface Color",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "color_surface_alt",
+        "label": "Surface Alt Color",
+        "default": "#f7efd4"
+      },
+      {
+        "type": "color",
+        "id": "color_success",
+        "label": "Success Color",
+        "default": "#10b981"
+      },
+      {
+        "type": "color",
+        "id": "color_warning",
+        "label": "Warning Color",
+        "default": "#f59e0b"
+      },
+      {
+        "type": "color",
+        "id": "color_danger",
+        "label": "Danger Color",
+        "default": "#dc2626"
+      }
+    ]
+  },
+  {
+    "name": "Promotional Banner",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "promo_banner_enabled",
+        "label": "Enable Promotional Banner",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "promo_banner_text",
+        "label": "Banner Text",
+        "default": "Migration season drop \u2022 Birding club orders welcome \u2022 New field-guide graphics now live"
+      },
+      {
+        "type": "url",
+        "id": "promo_banner_link",
+        "label": "Banner Link (optional)"
+      },
+      {
+        "type": "color",
+        "id": "promo_banner_bg",
+        "label": "Banner Background Color",
+        "default": "#6f3c1d"
+      }
+    ]
+  },
+  {
+    "name": "Fashion Theme Foundation",
+    "settings": [
+      {
+        "type": "color",
+        "id": "color_text_muted",
+        "label": "Muted text color",
+        "default": "#66715f"
+      },
+      {
+        "type": "color",
+        "id": "color_border",
+        "label": "Border color",
+        "default": "#cdd3c6"
+      },
+      {
+        "type": "color",
+        "id": "color_accent_dark",
+        "label": "Dark accent color",
+        "default": "#6f3c1d"
+      },
+      {
+        "type": "color",
+        "id": "color_header_dark",
+        "label": "Dark header color",
+        "default": "#1f2f27"
+      },
+      {
+        "type": "range",
+        "id": "radius_base",
+        "label": "Base border radius",
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "radius_large",
+        "label": "Large border radius",
+        "min": 0,
+        "max": 40,
+        "step": 1,
+        "default": 24
+      },
+      {
+        "type": "range",
+        "id": "container_width",
+        "label": "Container width",
+        "min": 960,
+        "max": 1680,
+        "step": 20,
+        "default": 1400
+      },
+      {
+        "type": "text",
+        "id": "default_tracking_endpoint",
+        "label": "Default tracking endpoint",
+        "info": "Used by the track-order page when the section-level endpoint is blank."
+      }
+    ]
+  },
+  {
+    "name": "Product Card Labels",
+    "settings": [
+    {
+      "type": "text",
+      "id": "product_card_cta_label",
+      "label": "Product card CTA label",
+      "default": "View shirt"
+    },
+    {
+      "type": "text",
+      "id": "product_alternative_cta_label",
+      "label": "Sold-out alternative CTA label",
+      "default": "View item"
+    },
+    {
+      "type": "text",
+      "id": "product_card_view_aria_prefix",
+        "label": "Product image accessibility prefix",
+        "default": "View"
+      },
+      {
+        "type": "text",
+        "id": "product_card_sold_out_badge",
+        "label": "Sold out badge",
+        "default": "Sold Out"
+      },
+      {
+        "type": "text",
+        "id": "product_card_sale_suffix",
+        "label": "Sale badge suffix",
+        "default": "% OFF"
+      },
+      {
+        "type": "text",
+        "id": "product_card_best_seller_badge",
+        "label": "Best seller badge",
+        "default": "Best seller"
+      },
+      {
+        "type": "text",
+        "id": "product_card_new_badge",
+        "label": "New badge",
+        "default": "New"
+      }
+    ]
+  },
+  {
+    "name": "Cart Drawer",
+    "settings": [
+      {
+        "type": "range",
+        "id": "cart_drawer_free_shipping_threshold",
+        "label": "Free shipping threshold",
+        "min": 0,
+        "max": 250,
+        "step": 5,
+        "default": 75
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_close_label",
+        "label": "Close cart accessibility label",
+        "default": "Close cart"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_eyebrow",
+        "label": "Eyebrow",
+        "default": "Cart"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_title",
+        "label": "Title",
+        "default": "Your cart"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_progress_initial",
+        "label": "Initial progress text",
+        "default": "Free shipping over $75"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_progress_remaining_suffix",
+        "label": "Progress remaining suffix",
+        "default": "away from free shipping"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_progress_unlocked",
+        "label": "Progress unlocked text",
+        "default": "Free shipping unlocked"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_loading_label",
+        "label": "Loading label",
+        "default": "Loading cart..."
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_load_error",
+        "label": "Load error",
+        "default": "Could not load cart. Please refresh and try again."
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_empty_title",
+        "label": "Empty cart title",
+        "default": "Your cart is empty."
+      },
+      {
+        "type": "textarea",
+        "id": "cart_drawer_empty_text",
+        "label": "Empty cart text",
+        "default": "Add a tee, tote, or gift pick to get started."
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_empty_button",
+        "label": "Empty cart button",
+        "default": "Shop all products"
+      },
+      {
+        "type": "url",
+        "id": "cart_drawer_empty_button_link",
+        "label": "Empty cart button link"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_remove_prefix",
+        "label": "Remove label prefix",
+        "default": "Remove"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_quantity_label",
+        "label": "Quantity controls label",
+        "default": "Quantity controls"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_drawer_enable_theme_upsells",
+        "label": "Enable theme cart drawer upsells",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_drawer_show_tier_row",
+        "label": "Show quantity discount tier row",
+        "info": "Three coupon-style cards under the free shipping bar in the cart drawer.",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_tier_row",
+        "label": "Tier row labels",
+        "info": "Pipe-separated: label1|value1|label2|value2|label3|value3",
+        "default": "Buy 2|10% OFF|Buy 3|15% OFF|Buy 4|20% OFF"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_tier_heading",
+        "label": "Tier row heading",
+        "default": "Buy more, save more"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_tier_caption",
+        "label": "Tier row caption",
+        "default": "Save more"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_upsell_heading",
+        "label": "Upsell heading",
+        "default": "Bundle add-ons"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_upsell_subheading",
+        "label": "Upsell subheading",
+        "default": "Add 2 sale picks"
+      },
+      {
+        "type": "collection",
+        "id": "cart_drawer_upsell_collection",
+        "label": "Upsell fallback collection"
+      },
+      {
+        "type": "collection",
+        "id": "cart_drawer_last_resort_upsell_collection",
+        "label": "Last resort upsell collection",
+        "info": "Used only when product metafields, the seed product collection, and the upsell fallback collection do not provide enough products."
+      },
+      {
+        "type": "range",
+        "id": "cart_drawer_upsell_limit",
+        "label": "Upsell products to show",
+        "min": 1,
+        "max": 4,
+        "step": 1,
+        "default": 2
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_variant_select_label",
+        "label": "Variant select accessibility label",
+        "default": "Choose variant"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_upsell_add_label",
+        "label": "Upsell add label",
+        "default": "Add"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_adding_label",
+        "label": "Adding label",
+        "default": "Adding..."
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_add_to_cart_fallback",
+        "label": "Add to cart fallback",
+        "default": "Add to cart"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_add_error",
+        "label": "Add error",
+        "default": "Could not add this item. Please try again."
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_update_error",
+        "label": "Update error",
+        "default": "Could not update the cart. Please try again."
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_subtotal_label",
+        "label": "Subtotal label",
+        "default": "Subtotal"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_drawer_show_discount_code",
+        "label": "Show discount code input",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_discount_label",
+        "label": "Discount label",
+        "default": "Discount code"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_discount_placeholder",
+        "label": "Discount placeholder",
+        "default": "Discount code"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_discount_apply_label",
+        "label": "Discount apply button label",
+        "default": "Apply"
+      },
+      {
+        "type": "textarea",
+        "id": "cart_drawer_discount_help",
+        "label": "Discount help text",
+        "default": "Code applied automatically at checkout."
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_discount_applied_prefix",
+        "label": "Discount applied prefix",
+        "default": "Code ready:"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_discount_applied_suffix",
+        "label": "Discount applied suffix",
+        "default": "will be applied at checkout."
+      },
+      {
+        "type": "textarea",
+        "id": "cart_drawer_checkout_note",
+        "label": "Checkout note",
+        "default": "Shipping calculated at checkout."
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_promo_title_prefix",
+        "label": "Promo tag title prefix",
+        "default": "Promotion applied:"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_promo_sub_buy2",
+        "label": "Promo subtitle (2 items, BUY2 tier)",
+        "default": "Add 1 more to unlock 15% off."
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_promo_sub_buy3",
+        "label": "Promo subtitle (3 items, BUY3 tier)",
+        "default": "Add 1 more to unlock 20% off."
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_promo_sub_buy4",
+        "label": "Promo subtitle (4+ items, BUY4 tier)",
+        "default": "20% off — best tier reached."
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_promo_sub_member",
+        "label": "Promo subtitle (newsletter member)",
+        "default": "Newsletter member 10% off applied."
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_promo_need_more",
+        "label": "Promo hint (1 item, no subscription)",
+        "default": "Add 1 more item to unlock the volume discount."
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_checkout_label",
+        "label": "Checkout label",
+        "default": "Checkout"
+      },
+      {
+        "type": "text",
+        "id": "cart_drawer_view_cart_label",
+        "label": "View cart label",
+        "default": "View full cart"
+      }
+    ]
+  },
+  {
+    "name": "Support Crosslinks",
+    "settings": [
+      {
+        "type": "link_list",
+        "id": "support_crosslinks_menu",
+        "label": "Support links menu"
+      },
+      {
+        "type": "text",
+        "id": "support_crosslinks_eyebrow",
+        "label": "Eyebrow",
+        "default": "Need the next step?"
+      },
+      {
+        "type": "text",
+        "id": "support_crosslinks_title",
+        "label": "Title",
+        "default": "Keep moving through support"
+      },
+      {
+        "type": "textarea",
+        "id": "support_crosslinks_text",
+        "label": "Description",
+        "default": "From shipping questions to club-order follow-up, every support page should link naturally to the next place a customer needs."
+      },
+      {
+        "type": "text",
+        "id": "support_crosslinks_card_label",
+        "label": "Card link label",
+        "default": "Open support page"
+      }
+    ]
+  },
+  {
+    "name": "Policy Pages",
+    "settings": [
+      {
+        "type": "text",
+        "id": "policy_breadcrumb_home_label",
+        "label": "Breadcrumb home label",
+        "default": "Home"
+      },
+      {
+        "type": "text",
+        "id": "policy_back_home_label",
+        "label": "Back home link label",
+        "default": "Back to Home"
+      },
+      {
+        "type": "header",
+        "content": "Size guide page"
+      },
+      {
+        "type": "text",
+        "id": "size_guide_hero_subtitle",
+        "label": "Size guide hero subtitle",
+        "default": "Measure twice. Order once."
+      },
+      {
+        "type": "header",
+        "content": "Policy page subtitles"
+      },
+      {
+        "type": "text",
+        "id": "shipping_policy_subtitle",
+        "label": "Shipping policy subtitle",
+        "default": "Fast, reliable delivery for your birding apparel"
+      },
+      {
+        "type": "text",
+        "id": "return_policy_subtitle",
+        "label": "Return policy subtitle",
+        "default": "Your satisfaction is our priority"
+      },
+      {
+        "type": "text",
+        "id": "privacy_policy_subtitle",
+        "label": "Privacy policy subtitle",
+        "default": "How we collect, use, and protect your information"
+      },
+      {
+        "type": "text",
+        "id": "terms_policy_subtitle",
+        "label": "Terms of service subtitle",
+        "default": "Rules for using our site and buying our products"
+      },
+      {
+        "type": "text",
+        "id": "policy_last_updated_label",
+        "label": "Last updated label",
+        "default": "Last updated:"
+      }
+    ]
+  }
+]

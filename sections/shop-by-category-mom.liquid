@@ -1,0 +1,202 @@
+{% comment %}
+  Shop by Category Section - Falcons Theme
+  Grid of category cards with images
+{% endcomment %}
+
+<section style="max-width: 1280px; margin: 0 auto; padding: 0 1rem 4rem;">
+  <div style="border-radius: 1.625rem; border: 1px solid var(--fashion-border); background: var(--fashion-surface); padding: 2rem;">
+    {%- comment -%} Section Header {%- endcomment -%}
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fashion-text-muted); margin-bottom: 0.25rem;">{{ section.settings.eyebrow }}</p>
+      <h2 style="font-family: 'DM Serif Text', serif; font-size: 2.25rem; color: var(--fashion-text); margin: 0;">
+        {{ section.settings.title }}
+      </h2>
+    </div>
+
+    {%- comment -%} Categories Grid {%- endcomment -%}
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+      {% if section.settings.category_1_collection != blank %}
+        {%- assign cat1 = collections[section.settings.category_1_collection] -%}
+        <a href="{{ cat1.url }}" style="border-radius: 1rem; border: 1px solid var(--fashion-border); overflow: hidden; background: var(--fashion-surface-alt); text-decoration: none; display: block; transition: transform 0.3s;"
+           onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div style="aspect-ratio: 4/3; overflow: hidden;">
+            {% if cat1.image %}
+              <img src="{{ cat1.image | image_url: width: 700 }}" alt="{{ cat1.title }}" loading="lazy" width="700" height="525" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s;"
+                   onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+            {% else %}
+              {{ 'collection-1' | placeholder_svg_tag }}
+            {% endif %}
+          </div>
+          <p style="padding: 0.75rem; text-align: center; font-size: 0.875rem; color: var(--fashion-text); margin: 0; transition: color 0.3s;"
+             onmouseover="this.style.color='var(--fashion-accent)'" onmouseout="this.style.color='var(--fashion-text)'">
+            {{ cat1.title }}
+          </p>
+        </a>
+      {% endif %}
+
+      {% if section.settings.category_2_collection != blank %}
+        {%- assign cat2 = collections[section.settings.category_2_collection] -%}
+        <a href="{{ cat2.url }}" style="border-radius: 1rem; border: 1px solid var(--fashion-border); overflow: hidden; background: var(--fashion-surface-alt); text-decoration: none; display: block; transition: transform 0.3s;"
+           onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div style="aspect-ratio: 4/3; overflow: hidden;">
+            {% if cat2.image %}
+              <img src="{{ cat2.image | image_url: width: 700 }}" alt="{{ cat2.title }}" loading="lazy" width="700" height="525" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s;"
+                   onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+            {% else %}
+              {{ 'collection-1' | placeholder_svg_tag }}
+            {% endif %}
+          </div>
+          <p style="padding: 0.75rem; text-align: center; font-size: 0.875rem; color: var(--fashion-text); margin: 0; transition: color 0.3s;"
+             onmouseover="this.style.color='var(--fashion-accent)'" onmouseout="this.style.color='var(--fashion-text)'">
+            {{ cat2.title }}
+          </p>
+        </a>
+      {% endif %}
+
+      {% if section.settings.category_3_collection != blank %}
+        {%- assign cat3 = collections[section.settings.category_3_collection] -%}
+        <a href="{{ cat3.url }}" style="border-radius: 1rem; border: 1px solid var(--fashion-border); overflow: hidden; background: var(--fashion-surface-alt); text-decoration: none; display: block; transition: transform 0.3s;"
+           onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div style="aspect-ratio: 4/3; overflow: hidden;">
+            {% if cat3.image %}
+              <img src="{{ cat3.image | image_url: width: 700 }}" alt="{{ cat3.title }}" loading="lazy" width="700" height="525" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s;"
+                   onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+            {% else %}
+              {{ 'collection-1' | placeholder_svg_tag }}
+            {% endif %}
+          </div>
+          <p style="padding: 0.75rem; text-align: center; font-size: 0.875rem; color: var(--fashion-text); margin: 0; transition: color 0.3s;"
+             onmouseover="this.style.color='var(--fashion-accent)'" onmouseout="this.style.color='var(--fashion-text)'">
+            {{ cat3.title }}
+          </p>
+        </a>
+      {% endif %}
+
+      {% if section.settings.category_4_collection != blank %}
+        {%- assign cat4 = collections[section.settings.category_4_collection] -%}
+        <a href="{{ cat4.url }}" style="border-radius: 1rem; border: 1px solid var(--fashion-border); overflow: hidden; background: var(--fashion-surface-alt); text-decoration: none; display: block; transition: transform 0.3s;"
+           onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div style="aspect-ratio: 4/3; overflow: hidden;">
+            {% if cat4.image %}
+              <img src="{{ cat4.image | image_url: width: 700 }}" alt="{{ cat4.title }}" loading="lazy" width="700" height="525" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s;"
+                   onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+            {% else %}
+              {{ 'collection-1' | placeholder_svg_tag }}
+            {% endif %}
+          </div>
+          <p style="padding: 0.75rem; text-align: center; font-size: 0.875rem; color: var(--fashion-text); margin: 0; transition: color 0.3s;"
+             onmouseover="this.style.color='var(--fashion-accent)'" onmouseout="this.style.color='var(--fashion-text)'">
+            {{ cat4.title }}
+          </p>
+        </a>
+      {% endif %}
+
+      {% if section.settings.category_5_collection != blank %}
+        {%- assign cat5 = collections[section.settings.category_5_collection] -%}
+        <a href="{{ cat5.url }}" style="border-radius: 1rem; border: 1px solid var(--fashion-border); overflow: hidden; background: var(--fashion-surface-alt); text-decoration: none; display: block; transition: transform 0.3s;"
+           onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div style="aspect-ratio: 4/3; overflow: hidden;">
+            {% if cat5.image %}
+              <img src="{{ cat5.image | image_url: width: 700 }}" alt="{{ cat5.title }}" loading="lazy" width="700" height="525" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s;"
+                   onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+            {% else %}
+              {{ 'collection-1' | placeholder_svg_tag }}
+            {% endif %}
+          </div>
+          <p style="padding: 0.75rem; text-align: center; font-size: 0.875rem; color: var(--fashion-text); margin: 0; transition: color 0.3s;"
+             onmouseover="this.style.color='var(--fashion-accent)'" onmouseout="this.style.color='var(--fashion-text)'">
+            {{ cat5.title }}
+          </p>
+        </a>
+      {% endif %}
+
+      {% if section.settings.category_6_collection != blank %}
+        {%- assign cat6 = collections[section.settings.category_6_collection] -%}
+        <a href="{{ cat6.url }}" style="border-radius: 1rem; border: 1px solid var(--fashion-border); overflow: hidden; background: var(--fashion-surface-alt); text-decoration: none; display: block; transition: transform 0.3s;"
+           onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div style="aspect-ratio: 4/3; overflow: hidden;">
+            {% if cat6.image %}
+              <img src="{{ cat6.image | image_url: width: 700 }}" alt="{{ cat6.title }}" loading="lazy" width="700" height="525" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s;"
+                   onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+            {% else %}
+              {{ 'collection-1' | placeholder_svg_tag }}
+            {% endif %}
+          </div>
+          <p style="padding: 0.75rem; text-align: center; font-size: 0.875rem; color: var(--fashion-text); margin: 0; transition: color 0.3s;"
+             onmouseover="this.style.color='var(--fashion-accent)'" onmouseout="this.style.color='var(--fashion-text)'">
+            {{ cat6.title }}
+          </p>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+@media (min-width: 768px) {
+  section > div > div:last-child {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  section > div > div:last-child {
+    grid-template-columns: repeat(6, 1fr) !important;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Shop Categories",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Our Products"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Shop by Category"
+    },
+    {
+      "type": "collection",
+      "id": "category_1_collection",
+      "label": "Category 1 Collection"
+    },
+    {
+      "type": "collection",
+      "id": "category_2_collection",
+      "label": "Category 2 Collection"
+    },
+    {
+      "type": "collection",
+      "id": "category_3_collection",
+      "label": "Category 3 Collection"
+    },
+    {
+      "type": "collection",
+      "id": "category_4_collection",
+      "label": "Category 4 Collection"
+    },
+    {
+      "type": "collection",
+      "id": "category_5_collection",
+      "label": "Category 5 Collection"
+    },
+    {
+      "type": "collection",
+      "id": "category_6_collection",
+      "label": "Category 6 Collection"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop Categories"
+    }
+  ]
+}
+{% endschema %}

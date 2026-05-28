@@ -1,0 +1,218 @@
+{%- comment -%}
+  Floating help bubble with instant answers.
+
+  Renders a small "Chat" pill in the bottom-right corner that
+  expands into a panel with quick links to the main support pages
+  plus an email fallback. Designed to coexist with Shopify Inbox /
+  Tidio / Tawk.to: those apps render their own bubble below this
+  one, so customers see both the quick-answer shortcut and the
+  live-chat entry point.
+{%- endcomment -%}
+
+<div class="bm-help-bubble" data-bm-help-bubble>
+  <button class="bm-help-bubble__trigger" type="button" aria-expanded="false" aria-haspopup="dialog" data-bm-help-toggle aria-label="Open help">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <path d="M4 5h16v10H7l-3 3V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="9" cy="10" r="1" fill="currentColor"/>
+      <circle cx="13" cy="10" r="1" fill="currentColor"/>
+      <circle cx="17" cy="10" r="1" fill="currentColor"/>
+    </svg>
+    <span>Chat</span>
+  </button>
+
+  <aside class="bm-help-bubble__panel" data-bm-help-panel hidden role="dialog" aria-label="Help and support">
+    <header class="bm-help-bubble__head">
+      <strong>Chat with us</strong>
+      <p>Welcome to Bird Mood! Browse the quick answers below or send us a message anytime.</p>
+      <button type="button" class="bm-help-bubble__close" data-bm-help-close aria-label="Close">&times;</button>
+    </header>
+
+    <div class="bm-help-bubble__body">
+      <p class="bm-help-bubble__label">Instant answers</p>
+      <ul class="bm-help-bubble__answers">
+        <li><a href="{{ routes.root_url }}pages/shipping-policy">How long does shipping take?</a></li>
+        <li><a href="{{ routes.root_url }}pages/track-order">Track my order</a></li>
+        <li><a href="{{ routes.root_url }}pages/return-policy">What is your return policy?</a></li>
+        <li><a href="{{ routes.root_url }}pages/size-guide">How do your clothes fit?</a></li>
+      </ul>
+
+      <p class="bm-help-bubble__label">Still need help?</p>
+      <a class="bm-help-bubble__email" href="mailto:{{ settings.contact_email | default: 'support.birdmood@gmail.com' }}">
+        Email support.birdmood@gmail.com
+      </a>
+    </div>
+  </aside>
+</div>
+
+<style>
+  .bm-help-bubble {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 950;
+    font-family: 'Barlow Semi Condensed', system-ui, sans-serif;
+  }
+
+  .bm-help-bubble__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: #1f2f27;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 12px 24px rgba(15, 25, 20, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .bm-help-bubble__trigger:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 28px rgba(15, 25, 20, 0.3);
+  }
+
+  .bm-help-bubble__trigger svg { color: #ffffff; }
+
+  .bm-help-bubble__panel {
+    position: absolute;
+    right: 0;
+    bottom: 64px;
+    width: min(92vw, 340px);
+    border-radius: 14px;
+    background: #ffffff;
+    color: #17261f;
+    box-shadow: 0 18px 48px rgba(15, 25, 20, 0.18);
+    overflow: hidden;
+  }
+
+  .bm-help-bubble__head {
+    position: relative;
+    padding: 18px 44px 16px 18px;
+    background: #1f2f27;
+    color: #ffffff;
+  }
+
+  .bm-help-bubble__head strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1.05rem;
+  }
+
+  .bm-help-bubble__head p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    opacity: 0.9;
+  }
+
+  .bm-help-bubble__close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .bm-help-bubble__body { padding: 16px 18px 18px; }
+
+  .bm-help-bubble__label {
+    margin: 0 0 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #66715f;
+  }
+
+  .bm-help-bubble__label + .bm-help-bubble__label {
+    margin-top: 14px;
+  }
+
+  .bm-help-bubble__answers {
+    list-style: none;
+    margin: 0 0 6px;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  .bm-help-bubble__answers a {
+    display: block;
+    padding: 10px 12px;
+    border: 1px solid #e3dacb;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #17261f;
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .bm-help-bubble__answers a:hover {
+    background: #f6f2e8;
+    border-color: #cdd3c6;
+  }
+
+  .bm-help-bubble__email {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: #1f2f27;
+    color: #ffffff !important;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  @media (max-width: 540px) {
+    .bm-help-bubble { right: 16px; bottom: 16px; }
+    .bm-help-bubble__panel { width: calc(100vw - 32px); }
+    body.template-product.bm-product-sticky-visible .bm-help-bubble {
+      bottom: 104px;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var wrap = document.querySelector('[data-bm-help-bubble]');
+    if (!wrap) return;
+    var toggle = wrap.querySelector('[data-bm-help-toggle]');
+    var panel = wrap.querySelector('[data-bm-help-panel]');
+    var close = wrap.querySelector('[data-bm-help-close]');
+
+    function openPanel() {
+      panel.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+    }
+    function closePanel() {
+      panel.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    toggle.addEventListener('click', function () {
+      if (panel.hidden) openPanel(); else closePanel();
+    });
+    close.addEventListener('click', closePanel);
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !panel.hidden) closePanel();
+    });
+    document.addEventListener('click', function (event) {
+      if (panel.hidden) return;
+      if (wrap.contains(event.target)) return;
+      closePanel();
+    });
+  })();
+</script>

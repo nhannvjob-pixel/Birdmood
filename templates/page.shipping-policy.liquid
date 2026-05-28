@@ -1,0 +1,204 @@
+{% comment %}
+  Shipping Policy Page Template
+  Policy body comes from Shopify Admin page content.
+{% endcomment %}
+
+{% assign policy_subtitle = settings.shipping_policy_subtitle | default: 'Fast, reliable delivery for your birding apparel' %}
+
+<div class="shipping-policy-page">
+  <div class="policy-header">
+    <div class="container">
+      <p class="policy-tag">Policies</p>
+      <nav class="breadcrumb">
+        <a href="{{ routes.root_url }}">{{ settings.policy_breadcrumb_home_label | default: 'Home' }}</a>
+        <span>/</span>
+        <span>{{ page.title }}</span>
+      </nav>
+      <h1 class="policy-title">{{ page.title }}</h1>
+      <p class="policy-subtitle">{{ policy_subtitle }}</p>
+    </div>
+  </div>
+
+  <div class="container policy-content">
+    <div class="policy-card">
+      <div class="policy-rte rte">
+        <h2>Shipping Policy</h2>
+        <p>Thank you for shopping at Bird Mood. We are dedicated to delivering your orders as quickly and transparently as possible. Please review our shipping guidelines below.</p>
+
+        <h3>1. Order Processing Times</h3>
+        <ul>
+          <li><strong>Standard Orders:</strong> Typically processed within 1&ndash;3 business days (Monday&ndash;Friday, excluding weekends and holidays) after payment confirmation.</li>
+          <li><strong>Peak Seasons:</strong> During holidays, sales, or special events, processing times may be slightly extended. We appreciate your patience as we carefully pack your items.</li>
+          <li><strong>Expedited Orders:</strong> Choosing expedited shipping prioritizes your order in our fulfillment queue, but standard processing times still apply. Orders placed late in the day or over the weekend will begin processing the next business day.</li>
+        </ul>
+
+        <h3>2. Shipping &amp; Delivery Estimates</h3>
+        <ul>
+          <li><strong>Delivery Time:</strong> Estimated at 3&ndash;7 business days after your order has been shipped.</li>
+          <li><strong>Please Note:</strong> Delivery timeframes shown at checkout are estimates only. While we frequently deliver ahead of schedule, external factors (carrier delays, weather, busy seasons) may cause occasional variations.</li>
+        </ul>
+
+        <h3>3. Order Tracking</h3>
+        <ul>
+          <li><strong>Tracking Link:</strong> Once your order ships, you will receive a confirmation email containing a tracking number and link. You can also monitor your shipment directly on our <a href="/pages/tracking-orders"><strong>Tracking Orders</strong></a> page using your Order ID.</li>
+          <li><strong>System Updates:</strong> Please allow 24&ndash;48 hours for tracking information to populate in the carrier&rsquo;s system after receiving your shipping email.</li>
+        </ul>
+
+        <h3>4. Shipping Fees</h3>
+        <ul>
+          <li>Shipping rates are calculated in real-time and clearly displayed at checkout based on package weight, dimensions, and your delivery address.</li>
+          <li>Free shipping promotions (e.g., minimum order thresholds) will be clearly advertised on our website, product pages, or at checkout.</li>
+        </ul>
+
+        <h3>5. Address Accuracy &amp; Modifications</h3>
+        <ul>
+          <li><strong>Customer Responsibility:</strong> Please double-check your shipping address at checkout, especially when using browser autofill features. Bird Mood is not responsible for delivery errors due to incorrect addresses.</li>
+          <li><strong>Returned to Sender:</strong> If a package is returned to our facility by the carrier (USPS/UPS) due to an incorrect or insufficient address provided by the customer, a refund will be processed. However, the final refund amount will be deducted by the two-way shipping costs (both the original outbound shipping fee and the return shipping fee incurred by the carrier).</li>
+          <li><strong>Address Changes:</strong> We can only modify an address if the order has not yet been processed. Once shipped, we cannot change the destination, reroute the package, or provide custom delivery instructions to the carrier on your behalf.</li>
+        </ul>
+
+        <h3>6. Lost, Missing, or Stolen Packages</h3>
+        <ul>
+          <li>Bird Mood is not responsible for lost or stolen packages once the tracking status is officially marked as &ldquo;Delivered&rdquo; by the carrier.</li>
+          <li>If your package is marked delivered but you cannot find it:
+            <ol>
+              <li>Wait 48 hours (carriers occasionally mark packages as delivered prematurely).</li>
+              <li>Check your mailbox, parcel locker, porch, and safe spots around your home.</li>
+              <li>Check with neighbors or your building manager.</li>
+            </ol>
+          </li>
+          <li>If your package has still not arrived 3 days after the delivery confirmation date, contact us at <a href="mailto:support.birdmood@gmail.com">support.birdmood@gmail.com</a> or +1 (774) 372-7279. We will do our best to assist you in locating it, but please note we cannot replace or refund orders with a confirmed delivery status.</li>
+        </ul>
+
+        <h3>7. Cancellations &amp; Modifications</h3>
+        <ul>
+          <li><strong>Cancellations:</strong> If you need to cancel an order, please contact us immediately. We can only accommodate cancellations if your order has not entered the fulfillment or shipping stage.</li>
+          <li><strong>Modifications:</strong> We can update the size or color of your items of order placement if the order has not yet been processed, provided the requested variants are the same price. If the desired variant has a different price, please contact us immediately to cancel the original order so you can place a new one with the correct items.</li>
+        </ul>
+
+        <h2>Contact Information</h2>
+        <p>If you have any questions regarding your shipment, please reach out to us:</p>
+        <ul>
+          <li><strong>Brand:</strong> Bird Mood</li>
+          <li><strong>Phone:</strong> +1 (774) 372-7279</li>
+          <li><strong>Email:</strong> <a href="mailto:support.birdmood@gmail.com">support.birdmood@gmail.com</a></li>
+          <li><strong>Address:</strong> 30 N Gould St Ste N, Sheridan, WY, 82801, United States</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.shipping-policy-page {
+  min-height: 100vh;
+  background: #FEFCF8;
+}
+.policy-header {
+  background: linear-gradient(135deg, #75834f 0%, #8c532c 100%);
+  padding: clamp(3rem, 7vw, 4.75rem) 0;
+  color: white;
+}
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+.policy-tag {
+  margin: 0 0 1rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 1rem;
+}
+.breadcrumb a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+}
+.policy-title {
+  font-family: 'Bitter', serif;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  max-width: 11ch;
+  margin-bottom: 1rem;
+}
+.policy-subtitle {
+  max-width: 34rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+}
+.policy-content {
+  padding: clamp(2rem, 5vw, 3rem) 1.5rem 0;
+}
+.policy-card {
+  background: white;
+  border: 1px solid #d8ceb9;
+  border-radius: 1rem;
+  padding: 3rem;
+  box-shadow: 0 14px 32px rgba(35, 44, 32, 0.06);
+}
+.policy-rte {
+  color: #66715f;
+  line-height: 1.75;
+}
+.policy-rte h2,
+.policy-rte h3 {
+  color: #24352d;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 2rem 0 1rem;
+}
+.policy-rte h2 {
+  font-size: 1.5rem;
+}
+.policy-rte h3 {
+  font-size: 1.125rem;
+}
+.policy-rte p,
+.policy-rte ul,
+.policy-rte ol {
+  margin-bottom: 1.5rem;
+}
+.policy-rte ul,
+.policy-rte ol {
+  padding-left: 1.5rem;
+}
+.policy-rte li {
+  margin-bottom: 0.5rem;
+}
+.policy-rte table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+}
+.policy-rte th,
+.policy-rte td {
+  border: 1px solid #d8ceb9;
+  padding: 0.75rem;
+}
+.policy-rte th {
+  background: #f7f1e6;
+  color: #24352d;
+  font-weight: 600;
+}
+@media (max-width: 768px) {
+  .policy-title {
+    font-size: 2rem;
+    max-width: none;
+  }
+  .policy-card {
+    padding: 2rem 1.5rem;
+  }
+}
+</style>

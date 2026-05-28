@@ -1,0 +1,270 @@
+{% liquid
+  assign all_products_url = routes.all_products_collection_url
+%}
+
+<section class="bird-bundle-builder" data-bundle-builder>
+  <div class="fashion-container">
+    <div class="fashion-section-head bird-bundle-builder__head">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 class="fashion-heading fashion-section-title">{{ section.settings.title }}</h2>
+      </div>
+
+      <div class="bird-bundle-builder__summary">
+        {% if section.settings.description != blank %}
+          <p>{{ section.settings.description }}</p>
+        {% endif %}
+        <p class="bird-bundle-builder__results" data-bundle-results>Choose trip type, budget, and squad size to narrow the best bundle paths.</p>
+      </div>
+    </div>
+
+    <div class="bird-bundle-builder__controls">
+      <div class="bird-bundle-builder__group">
+        <span>Trip type</span>
+        <div class="bird-bundle-builder__options">
+          <button type="button" class="bird-bundle-builder__option" data-bundle-filter data-bundle-filter-group="trip" data-bundle-filter-value="backyard" aria-pressed="false">Backyard</button>
+          <button type="button" class="bird-bundle-builder__option" data-bundle-filter data-bundle-filter-group="trip" data-bundle-filter-value="migration" aria-pressed="false">Migration</button>
+          <button type="button" class="bird-bundle-builder__option" data-bundle-filter data-bundle-filter-group="trip" data-bundle-filter-value="coast" aria-pressed="false">Coast</button>
+          <button type="button" class="bird-bundle-builder__option" data-bundle-filter data-bundle-filter-group="trip" data-bundle-filter-value="festival" aria-pressed="false">Festival</button>
+        </div>
+      </div>
+
+      <div class="bird-bundle-builder__group">
+        <span>Budget</span>
+        <div class="bird-bundle-builder__options">
+          <button type="button" class="bird-bundle-builder__option" data-bundle-filter data-bundle-filter-group="budget" data-bundle-filter-value="starter" aria-pressed="false">Starter</button>
+          <button type="button" class="bird-bundle-builder__option" data-bundle-filter data-bundle-filter-group="budget" data-bundle-filter-value="core" aria-pressed="false">Core</button>
+          <button type="button" class="bird-bundle-builder__option" data-bundle-filter data-bundle-filter-group="budget" data-bundle-filter-value="premium" aria-pressed="false">Premium</button>
+        </div>
+      </div>
+
+      <div class="bird-bundle-builder__group">
+        <span>Squad size</span>
+        <div class="bird-bundle-builder__options">
+          <button type="button" class="bird-bundle-builder__option" data-bundle-filter data-bundle-filter-group="squad" data-bundle-filter-value="solo" aria-pressed="false">Solo</button>
+          <button type="button" class="bird-bundle-builder__option" data-bundle-filter data-bundle-filter-group="squad" data-bundle-filter-value="duo" aria-pressed="false">Duo</button>
+          <button type="button" class="bird-bundle-builder__option" data-bundle-filter data-bundle-filter-group="squad" data-bundle-filter-value="club" aria-pressed="false">Club</button>
+        </div>
+      </div>
+
+      <button type="button" class="fashion-button fashion-button--ghost bird-bundle-builder__reset" data-bundle-reset>Reset bundle finder</button>
+    </div>
+
+    <div class="bird-bundle-builder__grid">
+      {% for block in section.blocks %}
+        {% liquid
+          assign linked_collection = blank
+          if block.settings.collection != blank
+            assign linked_collection = collections[block.settings.collection]
+          endif
+
+          assign card_title = block.settings.title
+          if card_title == blank and linked_collection != blank
+            assign card_title = linked_collection.title
+          endif
+
+          assign card_text = block.settings.text
+          assign card_link = block.settings.link
+          if card_link == blank and linked_collection != blank
+            assign card_link = linked_collection.url
+          endif
+          if card_link == blank
+            assign card_link = all_products_url
+          endif
+
+          assign card_link_label = block.settings.link_label
+          if card_link_label == blank
+            assign card_link_label = 'Open bundle'
+          endif
+
+          assign card_image = block.settings.image
+          if card_image == blank and linked_collection != blank
+            assign card_image = linked_collection.featured_image
+          endif
+
+          assign image_width = 720
+          assign image_height = 720
+          if card_image != blank
+            if card_image.width < image_width
+              assign image_width = card_image.width
+            endif
+            assign image_height = image_width | divided_by: card_image.aspect_ratio | round
+          endif
+        %}
+
+        <article
+          class="bird-bundle-builder__card"
+          data-bundle-card
+          data-trip-tags="{{ block.settings.trip_tags | downcase | strip | escape }}"
+          data-budget-tags="{{ block.settings.budget_tags | downcase | strip | escape }}"
+          data-squad-tags="{{ block.settings.squad_tags | downcase | strip | escape }}"
+          {{ block.shopify_attributes }}
+        >
+          <a class="bird-bundle-builder__media" href="{{ card_link }}">
+            {% if card_image != blank %}
+              <img
+                src="{{ card_image | image_url: width: 720 }}"
+                alt="{{ card_title | escape }}"
+                loading="lazy"
+                width="{{ image_width }}"
+                height="{{ image_height }}"
+                class="bird-bundle-builder__image"
+              >
+            {% else %}
+              {{ 'collection-4' | placeholder_svg_tag: 'bird-bundle-builder__placeholder' }}
+            {% endif %}
+          </a>
+
+          <div class="bird-bundle-builder__body">
+            {% if block.settings.bundle_type != blank %}
+              <span class="bird-bundle-builder__kicker">{{ block.settings.bundle_type }}</span>
+            {% endif %}
+
+            <h3>{{ card_title }}</h3>
+
+            {% if card_text != blank %}
+              <p>{{ card_text }}</p>
+            {% endif %}
+
+            {% if block.settings.included_items != blank %}
+              <div class="bird-bundle-builder__includes">
+                {% assign included_items = block.settings.included_items | split: ',' %}
+                {% for item in included_items %}
+                  {% assign clean_item = item | strip %}
+                  {% if clean_item != blank %}
+                    <span>{{ clean_item }}</span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="bird-bundle-builder__meta">
+              {% if block.settings.trip_label != blank %}
+                <span>{{ block.settings.trip_label }}</span>
+              {% endif %}
+              {% if block.settings.budget_label != blank %}
+                <span>{{ block.settings.budget_label }}</span>
+              {% endif %}
+              {% if block.settings.squad_label != blank %}
+                <span>{{ block.settings.squad_label }}</span>
+              {% endif %}
+            </div>
+
+            <a class="bird-bundle-builder__link" href="{{ card_link }}">{{ card_link_label }}</a>
+          </div>
+        </article>
+      {% endfor %}
+
+      <div class="bird-bundle-builder__empty" data-bundle-empty hidden>
+        <h3>No bundle matched that combo.</h3>
+        <p>Reset one filter or open the full catalog while we build out more bundle routes.</p>
+        <a class="fashion-button fashion-button--primary" href="{{ all_products_url }}">Browse all products</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding bundle builder",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Bundles" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Build a birding bundle without making people start from zero" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Bundles are a better path for gift buyers, first-timers, and event shoppers. This section helps them find the right merch mix by trip type, spend level, and squad size." }
+  ],
+  "blocks": [
+    {
+      "type": "bundle",
+      "name": "Bundle card",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Image override" },
+        { "type": "text", "id": "bundle_type", "label": "Bundle type", "default": "Bundle route" },
+        { "type": "text", "id": "title", "label": "Title override", "default": "Backyard starter kit" },
+        { "type": "textarea", "id": "text", "label": "Description", "default": "Use this lane for smart multi-item starting points instead of forcing customers to guess at combinations." },
+        { "type": "text", "id": "included_items", "label": "Included items", "default": "Graphic tee,Sticker pack,Tote" },
+        { "type": "text", "id": "trip_tags", "label": "Trip tags", "default": "backyard" },
+        { "type": "text", "id": "budget_tags", "label": "Budget tags", "default": "starter,core" },
+        { "type": "text", "id": "squad_tags", "label": "Squad tags", "default": "solo,duo" },
+        { "type": "text", "id": "trip_label", "label": "Trip label", "default": "Backyard" },
+        { "type": "text", "id": "budget_label", "label": "Budget label", "default": "Starter / Core" },
+        { "type": "text", "id": "squad_label", "label": "Squad label", "default": "Solo / Duo" },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Open bundle" },
+        { "type": "url", "id": "link", "label": "Link override" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Birding bundle builder",
+      "blocks": [
+        {
+          "type": "bundle",
+          "settings": {
+            "bundle_type": "Starter route",
+            "title": "Backyard starter kit",
+            "text": "An easy first bundle for feeder people, gift buyers, and anyone who wants a low-friction entry point.",
+            "included_items": "Graphic tee,Sticker pack,Tote",
+            "trip_tags": "backyard",
+            "budget_tags": "starter,core",
+            "squad_tags": "solo,duo",
+            "trip_label": "Backyard",
+            "budget_label": "Starter / Core",
+            "squad_label": "Solo / Duo"
+          }
+        },
+        {
+          "type": "bundle",
+          "settings": {
+            "bundle_type": "Trip bundle",
+            "title": "Migration weekend field kit",
+            "text": "A better fit for road-trip birders, refuge weekends, and people who want the merch to feel trip-ready.",
+            "included_items": "Long-sleeve tee,Cap,Travel mug",
+            "trip_tags": "migration,festival",
+            "budget_tags": "core,premium",
+            "squad_tags": "solo,duo",
+            "trip_label": "Migration / Festival",
+            "budget_label": "Core / Premium",
+            "squad_label": "Solo / Duo"
+          }
+        },
+        {
+          "type": "bundle",
+          "settings": {
+            "bundle_type": "Destination set",
+            "title": "Coastal birder pack",
+            "text": "A more giftable destination bundle for pelican fans, gull people, and road-trip buyers.",
+            "included_items": "Tee,Canvas tote,Notebook",
+            "trip_tags": "coast,festival",
+            "budget_tags": "core",
+            "squad_tags": "solo,duo",
+            "trip_label": "Coast / Festival",
+            "budget_label": "Core",
+            "squad_label": "Solo / Duo"
+          }
+        },
+        {
+          "type": "bundle",
+          "settings": {
+            "bundle_type": "Group order path",
+            "title": "Club merch starter",
+            "text": "Point organizers into a higher-value route when they need shirts, patches, and event-ready add-ons together.",
+            "included_items": "Team shirts,Patches,Event tote",
+            "trip_tags": "festival,migration",
+            "budget_tags": "premium",
+            "squad_tags": "club",
+            "trip_label": "Festival / Migration",
+            "budget_label": "Premium",
+            "squad_label": "Club",
+            "link_label": "Start club order",
+            "link": ""
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

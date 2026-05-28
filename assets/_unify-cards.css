@@ -1,0 +1,32 @@
+/* =============================================================
+   Unify product cards — scoped overrides
+
+   Context:
+     sections/main-collection.liquid and the You May Also Like
+     block in sections/birdmood-reference-product.liquid were
+     unified to use snippets/birdmood-reference-product-card.liquid
+     (.bm-product-card) inside .bm-product-grid, matching the
+     homepage source of truth.
+
+   Reason for this file:
+     .bm-product-grid (assets/birdmood-reference-home.css:690,1493)
+     is a 2-col / 4-col responsive ladder built for the homepage
+     (full bleed, no sidebar). The collection page keeps a 248px
+     left sidebar at >=901px (assets/collection-redesign.css:145),
+     which compresses the main column at 1024-1199px viewports.
+     A direct 4-col grid there yields ~165px cards.
+
+     Scope an extra 3-col tier for the collection main column at
+     that breakpoint so cards stay readable, without touching the
+     homepage rules.
+
+   Loaded after birdmood-reference-home.css from layout/theme.liquid.
+   ============================================================= */
+
+/* 901-1199px: sidebar is visible but main column is tight.
+   Use 3 columns inside the collection grid only. */
+@media (min-width: 901px) and (max-width: 1199px) {
+  .bird-collection-main .bm-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,40 @@
+{% if section.settings.enabled %}
+  {% render 'campaign-bar',
+    message: section.settings.message,
+    code: section.settings.code,
+    end_date: section.settings.end_date,
+    background_color: section.settings.background_color,
+    text_color: section.settings.text_color,
+    dismissible: section.settings.dismissible,
+    cta_label: section.settings.cta_label,
+    cta_link: section.settings.cta_link,
+    dismiss_label: section.settings.dismiss_label,
+    countdown_loading_label: section.settings.countdown_loading_label,
+    countdown_ended_label: section.settings.countdown_ended_label,
+    countdown_prefix: section.settings.countdown_prefix
+  %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Campaign bar",
+  "settings": [
+    { "type": "checkbox", "id": "enabled", "label": "Show campaign bar", "default": true },
+    { "type": "textarea", "id": "message", "label": "Message", "default": "FS-01 drop log is open: habitat-coded tees, gifts, and club-ready birding runs" },
+    { "type": "text", "id": "code", "label": "Coupon code" },
+    { "type": "text", "id": "end_date", "label": "Countdown end date", "info": "Optional. Format: YYYY-MM-DD" },
+    { "type": "text", "id": "cta_label", "label": "CTA label", "default": "Shop now" },
+    { "type": "url", "id": "cta_link", "label": "CTA link" },
+    { "type": "checkbox", "id": "dismissible", "label": "Allow shoppers to dismiss", "default": false },
+    { "type": "text", "id": "dismiss_label", "label": "Dismiss button accessibility label", "default": "Dismiss campaign bar" },
+    { "type": "text", "id": "countdown_loading_label", "label": "Countdown loading label", "default": "Loading..." },
+    { "type": "text", "id": "countdown_ended_label", "label": "Countdown ended label", "default": "Ended" },
+    { "type": "text", "id": "countdown_prefix", "label": "Countdown prefix", "default": "Ends in" },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#17261f" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#f7efdf" }
+  ],
+  "presets": [
+    { "name": "Campaign bar" }
+  ]
+}
+{% endschema %}

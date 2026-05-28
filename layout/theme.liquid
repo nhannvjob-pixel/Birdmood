@@ -1,0 +1,930 @@
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="{{ settings.color_header_dark | default: settings.color_ink | default: '#1f2f27' }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <!-- Live product refresh: recommendations carousel -->
+    <!-- Live product refresh: image zoom label removed -->
+
+    {% liquid
+      assign resolved_page_title = page_title
+      if request.page_type == 'index' and settings.seo_home_title != blank
+        assign resolved_page_title = settings.seo_home_title
+      endif
+
+      assign resolved_page_description = page_description
+      if request.page_type == 'index' and settings.seo_home_description != blank
+        assign resolved_page_description = settings.seo_home_description
+        elsif resolved_page_description == blank
+          if request.page_type == 'product' and product != blank
+            assign resolved_page_description = product.description | strip_html | truncate: 155
+          elsif request.page_type == 'collection' and collection != blank and collection.description != blank
+            assign resolved_page_description = collection.description | strip_html | truncate: 155
+          endif
+        endif
+
+      assign fashion_bg = settings.color_background | default: '#f6f2e8'
+      assign fashion_text = settings.color_text | default: '#24352d'
+      assign fashion_text_muted = settings.color_text_muted | default: '#66715f'
+      assign fashion_border = settings.color_border | default: '#cdd3c6'
+      assign fashion_accent = settings.color_primary | default: '#9b5a2d'
+      assign fashion_secondary = settings.color_secondary | default: '#7f8b5a'
+      assign fashion_accent_dark = settings.color_accent_dark | default: '#6f3c1d'
+      assign fashion_header_dark = settings.color_header_dark | default: '#1f2f27'
+      assign fashion_ink = settings.color_ink | default: '#171412'
+      assign fashion_surface = settings.color_surface | default: '#ffffff'
+      assign fashion_surface_alt = settings.color_surface_alt | default: '#f7efd4'
+      assign fashion_success = settings.color_success | default: '#10b981'
+      assign fashion_warning = settings.color_warning | default: '#f59e0b'
+      assign fashion_danger = settings.color_danger | default: '#dc2626'
+    %}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Bitter:wght@500;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- else -%}
+      <link rel="icon" type="image/svg+xml" href="{{ 'favicon.svg' | asset_url }}">
+    {%- endif -%}
+
+    <title>
+      {{ resolved_page_title }}
+      {%- if current_tags %} - tagged {{ current_tags | join: ', ' }}{% endif -%}
+      {%- if current_page != 1 %} - Page {{ current_page }}{% endif -%}
+      {%- unless resolved_page_title contains shop.name %} - {{ shop.name }}{% endunless -%}
+    </title>
+
+    {%- if resolved_page_description -%}
+      <meta name="description" content="{{ resolved_page_description | escape }}">
+    {%- endif -%}
+
+    {% render 'seo-meta-tags', seo_title: resolved_page_title, seo_description: resolved_page_description %}
+
+    {{ content_for_header }}
+    {% render "tracking-pixels" %}
+
+    {{ 'fashion-base.css' | asset_url | stylesheet_tag }}
+    {{ 'birding-sections.css' | asset_url | stylesheet_tag }}
+    {{ 'birdmood-reference-home.css' | asset_url | stylesheet_tag }}
+    {{ 'header-unify.css' | asset_url | stylesheet_tag }}
+    {{ '_theme-overrides.css' | asset_url | stylesheet_tag }}
+    {{ '_scroll-reveal.css' | asset_url | stylesheet_tag }}
+    <style>
+      :root {
+        --fashion-bg: {{ fashion_bg }};
+        --fashion-text: {{ fashion_text }};
+        --fashion-text-muted: {{ fashion_text_muted }};
+        --fashion-border: {{ fashion_border }};
+        --fashion-accent: {{ fashion_accent }};
+        --fashion-secondary: {{ fashion_secondary }};
+        --fashion-accent-dark: {{ fashion_accent_dark }};
+        --fashion-header-dark: {{ fashion_header_dark }};
+        --fashion-ink: {{ fashion_ink }};
+        --fashion-surface: {{ fashion_surface }};
+        --fashion-surface-alt: {{ fashion_surface_alt }};
+        --fashion-success: {{ fashion_success }};
+        --fashion-warning: {{ fashion_warning }};
+        --fashion-danger: {{ fashion_danger }};
+        --fashion-bg-rgb: {{ fashion_bg | color_extract: 'red' }}, {{ fashion_bg | color_extract: 'green' }}, {{ fashion_bg | color_extract: 'blue' }};
+        --fashion-text-rgb: {{ fashion_text | color_extract: 'red' }}, {{ fashion_text | color_extract: 'green' }}, {{ fashion_text | color_extract: 'blue' }};
+        --fashion-text-muted-rgb: {{ fashion_text_muted | color_extract: 'red' }}, {{ fashion_text_muted | color_extract: 'green' }}, {{ fashion_text_muted | color_extract: 'blue' }};
+        --fashion-border-rgb: {{ fashion_border | color_extract: 'red' }}, {{ fashion_border | color_extract: 'green' }}, {{ fashion_border | color_extract: 'blue' }};
+        --fashion-accent-rgb: {{ fashion_accent | color_extract: 'red' }}, {{ fashion_accent | color_extract: 'green' }}, {{ fashion_accent | color_extract: 'blue' }};
+        --fashion-secondary-rgb: {{ fashion_secondary | color_extract: 'red' }}, {{ fashion_secondary | color_extract: 'green' }}, {{ fashion_secondary | color_extract: 'blue' }};
+        --fashion-accent-dark-rgb: {{ fashion_accent_dark | color_extract: 'red' }}, {{ fashion_accent_dark | color_extract: 'green' }}, {{ fashion_accent_dark | color_extract: 'blue' }};
+        --fashion-header-dark-rgb: {{ fashion_header_dark | color_extract: 'red' }}, {{ fashion_header_dark | color_extract: 'green' }}, {{ fashion_header_dark | color_extract: 'blue' }};
+        --fashion-ink-rgb: {{ fashion_ink | color_extract: 'red' }}, {{ fashion_ink | color_extract: 'green' }}, {{ fashion_ink | color_extract: 'blue' }};
+        --fashion-surface-rgb: {{ fashion_surface | color_extract: 'red' }}, {{ fashion_surface | color_extract: 'green' }}, {{ fashion_surface | color_extract: 'blue' }};
+        --fashion-surface-alt-rgb: {{ fashion_surface_alt | color_extract: 'red' }}, {{ fashion_surface_alt | color_extract: 'green' }}, {{ fashion_surface_alt | color_extract: 'blue' }};
+        --fashion-success-rgb: {{ fashion_success | color_extract: 'red' }}, {{ fashion_success | color_extract: 'green' }}, {{ fashion_success | color_extract: 'blue' }};
+        --fashion-warning-rgb: {{ fashion_warning | color_extract: 'red' }}, {{ fashion_warning | color_extract: 'green' }}, {{ fashion_warning | color_extract: 'blue' }};
+        --fashion-danger-rgb: {{ fashion_danger | color_extract: 'red' }}, {{ fashion_danger | color_extract: 'green' }}, {{ fashion_danger | color_extract: 'blue' }};
+        --fashion-radius: {{ settings.radius_base | default: 14 }}px;
+        --fashion-radius-lg: {{ settings.radius_large | default: 24 }}px;
+        --fashion-container: {{ settings.container_width | default: 1400 }}px;
+      }
+    </style>
+
+  </head>
+
+  <body class="fashion-body template-{{ request.page_type | handle }}" data-palette="a">
+    {{ '_palette-experiments.css' | asset_url | stylesheet_tag }}
+    <a class="fashion-skip-link" href="#MainContent">{{ settings.skip_to_content_label | default: 'Skip to content' }}</a>
+
+    {% section 'promo-marquee' %}
+
+    {% section 'birdmood-reference-header' %}
+
+    <main id="MainContent" class="fashion-main" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% section 'fashion-footer' %}
+
+    {% render 'newsletter-popup' %}
+    {% render 'falcons-cart-drawer' %}
+    {% render 'bm-help-bubble' %}
+
+
+    <style id="falcons-product-compact-picker">
+      .bird-product-page[data-product-section] .bird-product-option-grid--buttons {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 0.95rem !important;
+        margin-top: 0.82rem !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--option-buttons,
+      .bird-product-page[data-product-section] .bird-product-field--color,
+      .bird-product-page[data-product-section] .bird-product-field--size {
+        grid-column: auto !important;
+        min-width: 0 !important;
+        width: auto !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field-head {
+        display: flex !important;
+        align-items: baseline !important;
+        justify-content: flex-start !important;
+        gap: 0.5rem !important;
+        min-height: 0 !important;
+        margin-bottom: 0.06rem !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field-head label {
+        color: rgba(var(--fashion-ink-rgb), 0.68) !important;
+        font-family: 'Barlow Semi Condensed', sans-serif !important;
+        font-size: clamp(1.35rem, 2.2vw, 1.95rem) !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.025em !important;
+        line-height: 1 !important;
+        text-transform: none !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field-head label::after {
+        content: ':' !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field-head__actions {
+        display: flex !important;
+        align-items: baseline !important;
+        gap: 0.7rem !important;
+        min-width: 0 !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-option-selected {
+        color: var(--fashion-ink) !important;
+        font-family: 'Barlow Semi Condensed', sans-serif !important;
+        font-size: clamp(1.25rem, 2vw, 1.72rem) !important;
+        font-weight: 900 !important;
+        letter-spacing: 0.04em !important;
+        line-height: 1 !important;
+        text-transform: uppercase !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-size-link {
+        margin-left: 0.15rem !important;
+        color: var(--fashion-accent) !important;
+        font-size: 0.82rem !important;
+        font-weight: 900 !important;
+        letter-spacing: 0.14em !important;
+        text-decoration: underline !important;
+        text-underline-offset: 0.22em !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-option-buttons,
+      .bird-product-page[data-product-section] .bird-product-option-buttons--swatches {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 0.58rem !important;
+        overflow: visible !important;
+        padding-bottom: 0 !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-option-button::after {
+        content: none !important;
+        display: none !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-option-button,
+      .bird-product-page[data-product-section] .bird-product-option-button--swatch {
+        width: auto !important;
+        min-width: 58px !important;
+        min-height: 44px !important;
+        justify-content: center !important;
+        padding: 0.56rem 0.82rem !important;
+        border: 1px solid rgba(var(--fashion-ink-rgb), 0.18) !important;
+        border-radius: 13px !important;
+        background: var(--fashion-surface) !important;
+        color: var(--fashion-ink) !important;
+        box-shadow: none !important;
+        font-family: 'Barlow Semi Condensed', sans-serif !important;
+        font-size: 1rem !important;
+        font-weight: 900 !important;
+        letter-spacing: 0.035em !important;
+        line-height: 1 !important;
+        text-transform: uppercase !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-option-button.is-active {
+        border-color: var(--fashion-ink) !important;
+        background: var(--fashion-ink) !important;
+        color: var(--fashion-surface) !important;
+        box-shadow: none !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-option-button.is-soldout .bird-product-option-button__label {
+        opacity: 0.58 !important;
+        text-decoration: none !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-buttons {
+        gap: 0.72rem !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button,
+      .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button--swatch {
+        width: 54px !important;
+        min-width: 54px !important;
+        height: 54px !important;
+        min-height: 54px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button.is-active {
+        border: 0 !important;
+        background: transparent !important;
+        color: inherit !important;
+        box-shadow: 0 0.2rem 0 var(--fashion-ink) !important;
+        transform: none !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button__swatch {
+        width: 44px !important;
+        height: 44px !important;
+        border: 1px solid rgba(var(--fashion-ink-rgb), 0.16) !important;
+        box-shadow: 0 0 0 0.16rem rgba(var(--fashion-ink-rgb), 0.045) !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button.is-active .bird-product-option-button__swatch {
+        border-color: rgba(var(--fashion-ink-rgb), 0.32) !important;
+        box-shadow: 0 0 0 0.16rem var(--fashion-surface), 0 0 0 0.26rem rgba(var(--fashion-ink-rgb), 0.16) !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button__label {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--size .bird-product-option-buttons {
+        gap: 0.55rem !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--size .bird-product-option-button {
+        flex: 0 1 62px !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--quantity {
+        display: grid !important;
+        grid-template-columns: max-content minmax(118px, 168px) !important;
+        align-items: center !important;
+        gap: 0.7rem 1rem !important;
+        margin-top: 0.95rem !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--quantity label {
+        margin: 0 !important;
+        color: rgba(var(--fashion-ink-rgb), 0.68) !important;
+        font-family: 'Barlow Semi Condensed', sans-serif !important;
+        font-size: clamp(1.25rem, 2vw, 1.72rem) !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.025em !important;
+        line-height: 1 !important;
+        text-transform: none !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--quantity label::after {
+        content: ':' !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--quantity input {
+        max-width: 168px !important;
+        min-height: 46px !important;
+        border-radius: 13px !important;
+        text-align: center !important;
+      }
+
+      @media (max-width: 520px) {
+        .bird-product-page[data-product-section] .bird-product-field-head {
+          align-items: flex-start !important;
+          flex-direction: column !important;
+          gap: 0.28rem !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button,
+        .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button--swatch {
+          width: 48px !important;
+          min-width: 48px !important;
+          height: 48px !important;
+          min-height: 48px !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button__swatch {
+          width: 39px !important;
+          height: 39px !important;
+        }
+      }
+
+      /* Selected picker cleanup and quantity stepper */
+      .bird-product-page[data-product-section] .bird-product-option-button.is-active {
+        border: 2px solid var(--fashion-ink) !important;
+        background: var(--fashion-surface) !important;
+        color: var(--fashion-ink) !important;
+        box-shadow: none !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button,
+      .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button--swatch {
+        border: 2px solid transparent !important;
+        box-shadow: none !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button.is-active {
+        border-color: var(--fashion-ink) !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button__swatch,
+      .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button.is-active .bird-product-option-button__swatch {
+        box-shadow: none !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button.is-active .bird-product-option-button__swatch {
+        border-color: rgba(var(--fashion-ink-rgb), 0.24) !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-field--size .bird-product-option-button.is-active {
+        border-width: 2px !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-quantity-stepper {
+        display: grid !important;
+        grid-template-columns: 46px minmax(64px, 88px) 46px !important;
+        align-items: center !important;
+        width: max-content !important;
+        overflow: hidden !important;
+        border: 1px solid rgba(var(--fashion-ink-rgb), 0.24) !important;
+        border-radius: 13px !important;
+        background: var(--fashion-surface) !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-quantity-stepper__button {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 46px !important;
+        height: 46px !important;
+        border: 0 !important;
+        background: var(--fashion-surface) !important;
+        color: var(--fashion-ink) !important;
+        cursor: pointer !important;
+        font-family: 'Barlow Semi Condensed', sans-serif !important;
+        font-size: 1.4rem !important;
+        font-weight: 800 !important;
+        line-height: 1 !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-quantity-stepper__button:hover {
+        background: var(--fashion-surface-alt) !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-quantity-stepper input {
+        width: 88px !important;
+        min-height: 46px !important;
+        max-width: none !important;
+        padding: 0 0.2rem !important;
+        border: 0 !important;
+        border-right: 1px solid rgba(var(--fashion-ink-rgb), 0.14) !important;
+        border-left: 1px solid rgba(var(--fashion-ink-rgb), 0.14) !important;
+        border-radius: 0 !important;
+        background: var(--fashion-surface) !important;
+        color: var(--fashion-ink) !important;
+        text-align: center !important;
+      }
+
+      .bird-product-page[data-product-section] .bird-product-quantity-stepper input::-webkit-outer-spin-button,
+      .bird-product-page[data-product-section] .bird-product-quantity-stepper input::-webkit-inner-spin-button {
+        margin: 0 !important;
+        -webkit-appearance: none !important;
+      }
+
+
+/* Falcons final compact variant row */
+.bird-product-page[data-product-section] .bird-product-option-grid--buttons {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0.64rem !important;
+  max-width: 520px !important;
+  margin-top: 0.62rem !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-field-head {
+  align-items: baseline !important;
+  flex-direction: row !important;
+  gap: 0.35rem !important;
+  margin-bottom: 0.36rem !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-field-head label,
+.bird-product-page[data-product-section] .bird-product-field--quantity label {
+  font-size: clamp(0.98rem, 1vw, 1.14rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-option-selected {
+  font-size: clamp(1rem, 1vw, 1.16rem) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-size-link {
+  font-size: 0.72rem !important;
+  letter-spacing: 0.11em !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-option-buttons,
+.bird-product-page[data-product-section] .bird-product-option-buttons--swatches {
+  gap: 0.42rem !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-option-button,
+.bird-product-page[data-product-section] .bird-product-field--size .bird-product-option-button {
+  min-width: 44px !important;
+  min-height: 38px !important;
+  padding: 0.42rem 0.62rem !important;
+  border: 1px solid rgba(var(--fashion-ink-rgb), 0.2) !important;
+  border-radius: 999px !important;
+  background: var(--fashion-surface) !important;
+  color: var(--fashion-ink) !important;
+  box-shadow: none !important;
+  font-size: 0.88rem !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-option-button.is-active,
+.bird-product-page[data-product-section] .bird-product-field--size .bird-product-option-button.is-active {
+  border: 2px solid var(--fashion-ink) !important;
+  background: var(--fashion-surface) !important;
+  color: var(--fashion-ink) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-buttons {
+  gap: 0.46rem !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button,
+.bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button--swatch {
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 3px !important;
+  border: 2px solid transparent !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button.is-active {
+  border-color: var(--fashion-ink) !important;
+  background: transparent !important;
+  color: inherit !important;
+  box-shadow: none !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button__swatch,
+.bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button.is-active .bird-product-option-button__swatch {
+  width: 32px !important;
+  height: 32px !important;
+  border: 1px solid rgba(var(--fashion-ink-rgb), 0.22) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-field--quantity {
+  grid-template-columns: max-content max-content !important;
+  gap: 0.56rem 0.72rem !important;
+  margin-top: 0.72rem !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-quantity-stepper {
+  grid-template-columns: 38px 54px 38px !important;
+  border-radius: 999px !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-quantity-stepper__button {
+  width: 38px !important;
+  height: 38px !important;
+  font-size: 1.16rem !important;
+  box-shadow: none !important;
+}
+
+.bird-product-page[data-product-section] .bird-product-quantity-stepper input {
+  width: 54px !important;
+  min-height: 38px !important;
+  font-size: 0.95rem !important;
+}
+
+@media (min-width: 700px) {
+  .bird-product-page[data-product-section] .bird-product-option-grid--buttons {
+    grid-template-columns: minmax(130px, 168px) minmax(180px, 292px) !important;
+    align-items: start !important;
+    column-gap: 0.9rem !important;
+    row-gap: 0.7rem !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .bird-product-page[data-product-section] .bird-product-field-head {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    gap: 0.28rem !important;
+  }
+
+  .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button,
+  .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button--swatch {
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+
+  .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button__swatch,
+  .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-button.is-active .bird-product-option-button__swatch {
+    width: 28px !important;
+    height: 28px !important;
+  }
+}
+</style>
+
+    <style id="falcons-mobile-polish">
+      @media (max-width: 749px) {
+        html,
+        body,
+        .fashion-body,
+        .fashion-main {
+          max-width: 100%;
+          overflow-x: hidden !important;
+        }
+
+        .fashion-container {
+          width: min(calc(100% - 1rem), var(--fashion-container)) !important;
+          max-width: calc(100vw - 1rem) !important;
+        }
+
+        .falcons-newsletter-popup {
+          align-items: flex-start !important;
+          justify-items: center !important;
+          padding: max(0.55rem, env(safe-area-inset-top)) 0.55rem max(0.55rem, env(safe-area-inset-bottom)) !important;
+          overflow-y: auto !important;
+          -webkit-overflow-scrolling: touch !important;
+        }
+
+        .falcons-newsletter-popup__dialog {
+          display: flex !important;
+          flex-direction: column-reverse !important;
+          width: min(100%, calc(100vw - 1.1rem)) !important;
+          max-width: calc(100vw - 1.1rem) !important;
+          max-height: calc(100svh - 1.1rem) !important;
+          min-height: 0 !important;
+          overflow-y: auto !important;
+          overflow-x: hidden !important;
+          border-radius: 10px !important;
+          transform-origin: top center !important;
+        }
+
+        .falcons-newsletter-popup__visual {
+          flex: 0 0 auto !important;
+          min-height: 0 !important;
+          height: clamp(150px, 34svh, 230px) !important;
+          order: initial !important;
+        }
+
+        .falcons-newsletter-popup__bottle {
+          bottom: 8% !important;
+          width: min(42%, 158px) !important;
+          height: 72% !important;
+          border-width: 4px !important;
+          border-radius: 26px 26px 32px 32px !important;
+        }
+
+        .falcons-newsletter-popup__cap {
+          height: 12% !important;
+          top: -12% !important;
+        }
+
+        .falcons-newsletter-popup__label {
+          font-size: clamp(1rem, 5.8vw, 1.55rem) !important;
+        }
+
+        .falcons-newsletter-popup__copy {
+          flex: 0 0 auto !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          min-width: 0 !important;
+          box-sizing: border-box !important;
+          padding: 1.15rem 1rem 1.25rem !important;
+        }
+
+        .falcons-newsletter-popup__eyebrow {
+          margin-bottom: 0.72rem !important;
+          font-size: 1rem !important;
+        }
+
+        .falcons-newsletter-popup__copy h2 {
+          max-width: 100% !important;
+          overflow-wrap: normal !important;
+          font-size: clamp(2.15rem, 11vw, 3rem) !important;
+          letter-spacing: 0 !important;
+          line-height: 0.98 !important;
+        }
+
+        .falcons-newsletter-popup__text {
+          max-width: 22rem !important;
+          margin: 0.95rem auto 1rem !important;
+          font-size: 1rem !important;
+          line-height: 1.2 !important;
+          overflow-wrap: break-word !important;
+        }
+
+        .falcons-newsletter-popup__form {
+          gap: 0.62rem !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          min-width: 0 !important;
+        }
+
+        .falcons-newsletter-popup__form input[type='email'],
+        .falcons-newsletter-popup__form button {
+          width: 100% !important;
+          max-width: 100% !important;
+          min-width: 0 !important;
+          box-sizing: border-box !important;
+          min-height: 52px !important;
+        }
+
+        .falcons-newsletter-popup__form input[type='email'] {
+          border-width: 2px !important;
+          padding: 0 0.9rem !important;
+          font-size: 1.12rem !important;
+        }
+
+        .falcons-newsletter-popup__form button {
+          font-size: 0.92rem !important;
+          letter-spacing: 0 !important;
+        }
+
+        .falcons-newsletter-popup__fineprint {
+          margin-top: 0.95rem !important;
+          font-size: 0.86rem !important;
+          line-height: 1.38 !important;
+        }
+
+        .falcons-newsletter-popup__close {
+          top: 0.7rem !important;
+          right: 0.7rem !important;
+          width: 42px !important;
+          height: 42px !important;
+        }
+
+        .bird-product-page[data-product-section] {
+          padding-top: 1rem !important;
+          overflow-x: clip !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-layout,
+        .bird-product-page[data-product-section] .bird-product-gallery,
+        .bird-product-page[data-product-section] .bird-product-buybox,
+        .bird-product-page[data-product-section] .bird-product-media-shell,
+        .bird-product-page[data-product-section] .bird-product-main-wrap,
+        .bird-product-page[data-product-section] .bird-product-main {
+          width: 100% !important;
+          max-width: 100% !important;
+          min-width: 0 !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-layout {
+          display: block !important;
+          border-radius: 22px !important;
+          overflow: hidden !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-gallery,
+        .bird-product-page[data-product-section] .bird-product-buybox {
+          padding: 0.85rem !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-main {
+          aspect-ratio: var(--bird-product-media-ratio, 1 / 1) !important;
+          min-height: 0 !important;
+          height: auto !important;
+          max-height: none !important;
+          padding: 0.25rem !important;
+          border-radius: 18px !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-main__image {
+          width: 100% !important;
+          height: 100% !important;
+          max-width: 100% !important;
+          max-height: 100% !important;
+          object-fit: contain !important;
+          transform: none !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-thumbs {
+          display: flex !important;
+          flex-wrap: nowrap !important;
+          gap: 0.48rem !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          margin-top: 0.75rem !important;
+          overflow-x: auto !important;
+          overflow-y: hidden !important;
+          padding: 0 0 0.2rem !important;
+          scrollbar-width: none !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-thumbs::-webkit-scrollbar,
+        .bird-product-page[data-product-section] .bird-product-chip-row::-webkit-scrollbar,
+        .bird-product-page[data-product-section] .bird-product-option-buttons::-webkit-scrollbar {
+          display: none !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-thumb {
+          flex: 0 0 25% !important;
+          max-width: 25% !important;
+          height: 0.34rem !important;
+          min-height: 0 !important;
+          border-radius: 999px !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-breadcrumb {
+          max-width: 100% !important;
+          overflow: hidden !important;
+          font-size: 0.76rem !important;
+          line-height: 1.2 !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-breadcrumb span:last-child {
+          min-width: 0 !important;
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+          white-space: nowrap !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-title {
+          display: -webkit-box !important;
+          max-width: 100% !important;
+          max-height: calc(2 * 0.98em) !important;
+          overflow: hidden !important;
+          font-size: clamp(2rem, 10.4vw, 2.85rem) !important;
+          line-height: 0.98 !important;
+          overflow-wrap: normal !important;
+          word-break: normal !important;
+          hyphens: none !important;
+          -webkit-box-orient: vertical !important;
+          -webkit-line-clamp: 2 !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-price-row {
+          gap: 0.55rem !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-summary {
+          display: none !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-chip-row {
+          display: flex !important;
+          flex-wrap: nowrap !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          overflow-x: auto !important;
+          overflow-y: hidden !important;
+          padding-bottom: 0.35rem !important;
+          -webkit-overflow-scrolling: touch !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-chip-row span {
+          flex: 0 0 auto !important;
+          max-width: 78vw !important;
+          min-height: 34px !important;
+          padding: 0 0.72rem !important;
+          overflow: hidden !important;
+          font-size: 0.68rem !important;
+          text-overflow: ellipsis !important;
+          white-space: nowrap !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-option-grid--buttons {
+          max-width: 100% !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-field-head {
+          flex-wrap: wrap !important;
+          gap: 0.28rem 0.44rem !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-buttons,
+        .bird-product-page[data-product-section] .bird-product-field--color .bird-product-option-buttons--swatches {
+          flex-wrap: nowrap !important;
+          overflow-x: auto !important;
+          overflow-y: hidden !important;
+          max-width: 100% !important;
+          padding: 0.1rem 0 0.2rem !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-field--size .bird-product-option-buttons {
+          grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+          gap: 0.42rem !important;
+          max-width: 100% !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-field--size .bird-product-option-button {
+          min-height: 34px !important;
+          padding: 0.28rem 0.22rem !important;
+          font-size: 0.78rem !important;
+          line-height: 1 !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-field--quantity {
+          grid-template-columns: max-content max-content !important;
+          max-width: 100% !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-purchase-info {
+          grid-template-columns: 1fr !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-layout,
+        .bird-product-page[data-product-section] .bird-product-gallery,
+        .bird-product-page[data-product-section] .bird-product-media-shell,
+        .bird-product-page[data-product-section] .bird-product-main {
+          border: 0 !important;
+          box-shadow: none !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-gallery {
+          background: transparent !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-media-shell {
+          padding: 0 !important;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .bird-product-page[data-product-section] .bird-product-title {
+          font-size: clamp(1.86rem, 9.8vw, 2.5rem) !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-field--size .bird-product-option-buttons {
+          grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+          gap: 0.34rem !important;
+        }
+
+        .bird-product-page[data-product-section] .bird-product-field--size .bird-product-option-button {
+          min-height: 32px !important;
+          font-size: 0.7rem !important;
+        }
+      }
+    </style>
+
+    <script src="{{ 'fashion-theme.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'birding-discovery.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'falcons-commerce.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ '_bundle-card-add.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'birdmood-wishlist.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ '_scroll-reveal.js' | asset_url }}" defer="defer"></script>
+  </body>
+</html>

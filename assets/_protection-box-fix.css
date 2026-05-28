@@ -1,0 +1,218 @@
+/* =============================================================
+   _protection-box-fix.css
+   Goals (FB4):
+     - Drop the bright pink/red border + pink background on every
+       Package shipping protection block (product page + cart drawer).
+     - Land on a clean light-gray surface with a thin dark border.
+     - Keep the blue truck-shield icon untouched.
+     - Square dark checkbox on the right.
+   ============================================================= */
+
+
+/* ---------------------------------------------------------------
+   1) PRODUCT PAGE — birdmood-reference-product (.bm-product-protection)
+   --------------------------------------------------------------- */
+
+.bm-product-protection {
+  margin-bottom: 1.1rem !important;
+  padding: 0.85rem 0.95rem !important;
+  border: 1px solid rgba(17, 17, 17, 0.18) !important;
+  border-radius: 12px !important;
+  background: #f5f5f5 !important;
+}
+
+.bm-product-protection__row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  cursor: pointer !important;
+}
+
+/* Square dark check on the far right. */
+.bm-product-protection__check {
+  order: 99 !important;
+  margin-left: auto !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 1.85rem !important;
+  height: 1.85rem !important;
+  border-radius: 8px !important;
+  border: 1px solid #1a1a1a !important;
+  background: #1a1a1a !important;
+  color: #ffffff !important;
+  flex: none !important;
+}
+
+.bm-product-protection:has(input:not(:checked)) .bm-product-protection__check {
+  background: #ffffff !important;
+  color: transparent !important;
+  border: 1.5px solid rgba(17, 17, 17, 0.35) !important;
+}
+
+/* Blue truck-shield icon: keep blue, blend the badge into the gray box. */
+.bm-product-protection__icon {
+  width: 2.6rem !important;
+  height: 2.6rem !important;
+  border: 1px solid rgba(17, 17, 17, 0.12) !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  overflow: hidden !important;
+  flex: none !important;
+}
+
+.bm-product-protection__icon img {
+  width: 80% !important;
+  height: 80% !important;
+  object-fit: contain !important;
+}
+
+.bm-product-protection__icon svg {
+  width: 60% !important;
+  height: 60% !important;
+}
+
+.bm-product-protection strong {
+  color: #111111 !important;
+  font-size: 0.92rem !important;
+  font-weight: 700 !important;
+}
+
+.bm-product-protection b {
+  color: #111111 !important;
+  font-size: 0.96rem !important;
+  font-weight: 800 !important;
+  margin-right: 0.4rem !important;
+}
+
+.bm-product-protection__note {
+  color: rgba(17, 17, 17, 0.6) !important;
+  font-size: 0.78rem !important;
+  margin-top: 0.35rem !important;
+}
+
+
+/* ---------------------------------------------------------------
+   2) PRODUCT PAGE — Apparel-POD / Field-Station-Selleasy
+       (.bird-product-shipping-protection)
+   --------------------------------------------------------------- */
+
+.bird-product-shipping-protection {
+  border: 1px solid rgba(17, 17, 17, 0.18) !important;
+  background: #f5f5f5 !important;
+}
+
+.bird-product-shipping-protection__check {
+  background: #1a1a1a !important;
+  border-color: #1a1a1a !important;
+  color: #ffffff !important;
+}
+
+.bird-product-shipping-protection:has(.bird-product-shipping-protection__input:not(:checked)) .bird-product-shipping-protection__check {
+  background: #ffffff !important;
+  color: transparent !important;
+  border: 1.5px solid rgba(17, 17, 17, 0.35) !important;
+}
+
+
+/* ---------------------------------------------------------------
+   3) CART DRAWER — .falcons-cart-drawer__item--shipping-protection
+       Was: pink border rgba(224,91,116) + pink bg rgba(255,236,241).
+       Now: same calm gray treatment as the product page.
+   --------------------------------------------------------------- */
+
+.falcons-cart-drawer__item--shipping-protection {
+  border: 1px solid rgba(17, 17, 17, 0.18) !important;
+  background: #f5f5f5 !important;
+}
+
+.falcons-cart-drawer__item--shipping-protection .falcons-cart-drawer__item-media {
+  border: 1px solid rgba(17, 17, 17, 0.12) !important;
+  background: #ffffff !important;
+}
+
+.falcons-cart-drawer__protection-title {
+  color: #111111 !important;
+}
+
+.falcons-cart-drawer__protection-note {
+  color: rgba(17, 17, 17, 0.6) !important;
+}
+
+.falcons-cart-drawer__protection-side strong {
+  color: #111111 !important;
+}
+
+.falcons-cart-drawer__protection-check {
+  background: #1a1a1a !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+}
+
+
+/* =============================================================
+   FB cart-drawer alignment fix.
+   Cart drawer protection card: center the media (truck icon),
+   the title+note text block, the price, and the check button
+   on the same vertical axis. The legacy item layout has
+   align-items: stretch which makes the center column taller
+   than the icon → everything visually drifts.
+
+   Also: replace the bulky "✓" text-character button with the
+   same crisp polyline SVG checkmark used on the product page
+   protection card so the two views match.
+   ============================================================= */
+
+.falcons-cart-drawer__item--shipping-protection {
+  align-items: center !important;
+}
+
+.falcons-cart-drawer__item--shipping-protection .falcons-cart-drawer__item-media {
+  align-self: center !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.falcons-cart-drawer__item--shipping-protection .falcons-cart-drawer__item-copy {
+  align-self: center !important;
+}
+
+.falcons-cart-drawer__protection-row {
+  align-items: center !important;
+}
+
+/* The text block (title + note) gets centered as a unit. */
+.falcons-cart-drawer__protection-row > div:first-child {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 0.15rem !important;
+}
+
+.falcons-cart-drawer__protection-side {
+  align-items: center !important;
+}
+
+/* Check button — match the product-page protection check style:
+   square dark tile with white SVG checkmark, ~32px so it stays
+   tap-friendly without dominating the row. */
+.falcons-cart-drawer__protection-check {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: #1a1a1a !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+  flex: none !important;
+}
+
+.falcons-cart-drawer__protection-check svg {
+  display: block !important;
+  width: 14px !important;
+  height: 14px !important;
+}

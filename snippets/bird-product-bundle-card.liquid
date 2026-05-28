@@ -1,0 +1,122 @@
+{% liquid
+  assign bundle_product = bundle_product_input
+  assign bundle_discount_percent = bundle_discount_percent_input | default: 0
+  assign bundle_save_label = bundle_save_label_input | default: 'Save'
+  assign bundle_sold_out_label = bundle_sold_out_label_input | default: 'Sold out'
+  assign bundle_add_button_label = bundle_add_button_label_input | default: 'Add'
+  assign bundle_variant = bundle_product.selected_or_first_available_variant | default: bundle_product.variants.first
+  assign bundle_bundle_price = bundle_variant.price
+  assign bundle_compare_price = bundle_variant.compare_at_price | default: 0
+  if bundle_discount_percent > 0
+    assign bundle_discount_multiplier = 100 | minus: bundle_discount_percent
+    assign bundle_bundle_price = bundle_variant.price | times: bundle_discount_multiplier | divided_by: 100
+    assign bundle_compare_price = bundle_variant.price
+  endif
+  assign bundle_has_compare_price = false
+  if bundle_compare_price > bundle_bundle_price
+    assign bundle_has_compare_price = true
+  endif
+  assign bundle_saving_amount = 0
+  if bundle_has_compare_price
+    assign bundle_saving_amount = bundle_compare_price | minus: bundle_bundle_price
+  endif
+  assign bundle_image = bundle_product.featured_image | default: bundle_product.featured_media.preview_image | default: bundle_product.media.first.preview_image | default: bundle_variant.featured_media.preview_image
+  assign bundle_image_width = 240
+  assign bundle_image_height = 240
+  if bundle_image != blank
+    if bundle_image.width < bundle_image_width
+      assign bundle_image_width = bundle_image.width
+    endif
+    assign bundle_image_height = bundle_image_width | divided_by: bundle_image.aspect_ratio | round
+  endif
+%}
+
+{% if bundle_product != blank and bundle_variant != blank %}
+  <article
+    class="bird-product-bundle-card"
+    data-bundle-card
+    data-bundle-title="{{ bundle_product.title | escape }}"
+    data-bundle-handle="{{ bundle_product.handle }}"
+  >
+    <div class="bird-product-bundle-card__body">
+      <div class="bird-product-bundle-card__media">
+        {% if bundle_image != blank %}
+          <img
+            src="{{ bundle_image | image_url: width: 240 }}"
+            alt="{{ bundle_product.title | escape }}"
+            width="{{ bundle_image_width }}"
+            height="{{ bundle_image_height }}"
+            loading="lazy"
+          >
+        {% else %}
+          {{ 'product-1' | placeholder_svg_tag: 'bird-product-bundle-card__placeholder' }}
+        {% endif %}
+      </div>
+
+      <div class="bird-product-bundle-card__info">
+        <div class="bird-product-bundle-card__head">
+          <h3>{{ bundle_product.title }}</h3>
+        </div>
+
+        {% if bundle_saving_amount > 0 %}
+          <span class="bird-product-bundle-card__badge" data-bundle-savings>
+            {{ bundle_save_label }} {{ bundle_saving_amount | money }}{% if bundle_discount_percent > 0 %} ({{ bundle_discount_percent }}% off){% endif %}
+          </span>
+        {% endif %}
+
+        {% unless bundle_product.has_only_default_variant %}
+          <div class="bird-product-bundle-card__options">
+            <label class="bird-product-bundle-card__option bird-product-bundle-card__option--variant" data-selected-label="{{ bundle_variant.title | escape }}">
+              <select data-bundle-variant-select aria-label="{{ bundle_product.title | escape }} variant">
+                {% for variant in bundle_product.variants %}
+                  <option
+                    value="{{ variant.id }}"
+                    {% if variant.id == bundle_variant.id %}selected{% endif %}
+                    {% unless variant.available %}disabled{% endunless %}
+                  >
+                    {{ variant.title }}{% unless variant.available %} - {{ bundle_sold_out_label }}{% endunless %}
+                  </option>
+                {% endfor %}
+              </select>
+            </label>
+          </div>
+        {% endunless %}
+
+        <input type="hidden" value="{{ bundle_variant.id }}" data-bundle-variant-id>
+
+        <script type="application/json" data-bundle-variants-json>
+          [
+            {% for variant in bundle_product.variants %}
+              {
+                "id": {{ variant.id | json }},
+                "title": {{ variant.title | json }},
+                "available": {{ variant.available | json }},
+                "price": {{ variant.price | json }},
+                "compare_at_price": {{ variant.compare_at_price | default: 0 | json }},
+                "options": {{ variant.options | json }}
+              }{% unless forloop.last %},{% endunless %}
+            {% endfor %}
+          ]
+        </script>
+      </div>
+
+      <div class="bird-product-bundle-card__price-row">
+        <span class="bird-product-bundle-card__price" data-bundle-price>{{ bundle_bundle_price | money }}</span>
+        <span class="bird-product-bundle-card__compare-row" data-bundle-compare-row{% unless bundle_has_compare_price %} hidden{% endunless %}>
+          {% if bundle_discount_percent > 0 %}
+            <span class="bird-product-bundle-card__discount" data-bundle-discount-pct>-{{ bundle_discount_percent }}%</span>
+          {% endif %}
+          <span class="bird-product-bundle-card__compare" data-bundle-compare{% unless bundle_has_compare_price %} hidden{% endunless %}>{{ bundle_compare_price | money }}</span>
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="bird-product-bundle-card__add"
+        data-bundle-add
+        {% unless bundle_variant.available %}disabled{% endunless %}
+        aria-label="{{ bundle_add_button_label | escape }} {{ bundle_product.title | escape }}"
+      >{% if bundle_variant.available %}{{ bundle_add_button_label }}{% else %}{{ bundle_sold_out_label }}{% endif %}</button>
+    </div>
+  </article>
+{% endif %}

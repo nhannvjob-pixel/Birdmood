@@ -1,0 +1,52 @@
+{%- liquid
+  assign product_card = card_product
+  if product_card == blank
+    assign product_card = product
+  endif
+
+  assign compare_price = product_card.compare_at_price_max
+  assign current_price = product_card.price
+  assign discount = 0
+  if compare_price > current_price
+    assign discount = compare_price | minus: current_price | times: 100 | divided_by: compare_price
+  endif
+-%}
+
+{%- liquid
+  assign shipping_protection_handle = settings.shipping_protection_handle
+  if settings.shipping_protection_product != blank
+    assign shipping_protection_handle = settings.shipping_protection_product.handle
+  endif
+-%}
+{%- if product_card != blank and product_card.handle != shipping_protection_handle -%}
+  <article class="fashion-product-card">
+    <a class="fashion-product-image-wrap" href="{{ product_card.url }}" aria-label="View {{ product_card.title | escape }}">
+      {%- if product_card.featured_media -%}
+        {{ product_card.featured_media | image_url: width: 760 | image_tag: loading: 'lazy', alt: product_card.title }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag }}
+      {%- endif -%}
+
+      {%- if discount > 0 -%}
+        <span class="fashion-product-badge">{{ discount }}% Off</span>
+      {%- endif -%}
+    </a>
+
+    <div class="fashion-product-content">
+      <a href="{{ product_card.url }}">
+        <h3 class="fashion-product-title">{{ product_card.title }}</h3>
+      </a>
+
+      <div class="fashion-product-price">
+        <span class="fashion-product-price-current">{{ current_price | money }}</span>
+        {%- if compare_price > current_price -%}
+          <span class="fashion-product-price-compare">{{ compare_price | money }}</span>
+        {%- endif -%}
+      </div>
+
+      <a class="fashion-button fashion-button--ghost" href="{{ product_card.url }}">
+        Choose options
+      </a>
+    </div>
+  </article>
+{%- endif -%}

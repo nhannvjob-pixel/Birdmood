@@ -1,0 +1,248 @@
+{% liquid
+  assign row_collection = blank
+  if section.settings.collection != blank
+    assign row_collection = collections[section.settings.collection]
+  endif
+  if row_collection == blank
+    assign row_collection = settings.fallback_product_collection
+  endif
+  if row_collection == blank and settings.fallback_product_collection_handle != blank
+    assign row_collection = collections[settings.fallback_product_collection_handle]
+  endif
+  assign shipping_protection_handle = settings.shipping_protection_handle
+  if settings.shipping_protection_product != blank
+    assign shipping_protection_handle = settings.shipping_protection_product.handle
+  endif
+
+  assign row_link = section.settings.button_link
+  if row_link == blank and row_collection != blank
+    assign row_link = row_collection.url
+  endif
+  if row_link == blank
+    assign row_link = routes.all_products_collection_url
+  endif
+
+  assign products_limit = section.settings.products_limit | default: 5
+  assign rendered_items_count = 0
+  assign filler_product = blank
+  assign birding_filter_keywords = section.settings.birding_filter_keywords | default: 'bird,falcon,owl,hawk,raptor,cardinal,chickadee,hummingbird,woodpecker,warbler,loon,heron,egret,feather,migration' | split: ','
+%}
+
+<section class="bird-home-product-row bird-home-product-row--{{ section.id }}">
+  <div class="fashion-container">
+    <div class="bird-section-title-bar" data-file-label="{{ section.settings.section_file_label | escape }}">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="bird-section-eyebrow">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2>{{ section.settings.title }}</h2>
+      </div>
+      <span class="bird-title-binocular" aria-hidden="true"><span></span></span>
+    </div>
+
+    {% if row_collection != blank and row_collection.products_count > 0 %}
+      <div class="bird-home-product-row__grid" style="--bird-product-row-count: {{ products_limit }};">
+        {% for product in row_collection.products limit: 50 %}
+          {% liquid
+            assign tag_text = product.tags | join: ' '
+            assign product_search_text = product.title | append: ' ' | append: product.handle | append: ' ' | append: tag_text | downcase
+            assign is_bird_product = false
+            assign can_render_home_product = false
+            for keyword in birding_filter_keywords
+              assign keyword_clean = keyword | strip | downcase
+              if keyword_clean != blank and product_search_text contains keyword_clean
+                assign is_bird_product = true
+                break
+              endif
+            endfor
+            if section.settings.only_birding_products == false or is_bird_product
+              assign can_render_home_product = true
+            endif
+            if product.handle == shipping_protection_handle
+              assign can_render_home_product = false
+            endif
+          %}
+
+          {% if can_render_home_product %}
+            {% if filler_product == blank %}
+              {% assign filler_product = product %}
+            {% endif %}
+            {% if rendered_items_count < products_limit %}
+              {% liquid
+                assign item_image = product.featured_image | default: product.featured_media.preview_image
+                assign item_url = product.url
+                assign item_width = 420
+                assign item_height = 420
+                if item_image != blank
+                  if item_image.width < item_width
+                    assign item_width = item_image.width
+                  endif
+                  assign item_height = item_width | divided_by: item_image.aspect_ratio | round
+                endif
+              %}
+              {% liquid
+                assign item_species = product.metafields.custom.field_species.value | default: product.metafields.custom.product_card_species.value
+                assign item_habitat = product.metafields.custom.field_habitat.value | default: product.metafields.custom.product_card_habitat.value
+                assign item_code = product.metafields.custom.field_code.value | default: product.metafields.custom.product_card_code.value
+                assign item_code_prefix = section.settings.default_code_prefix | default: 'FS-'
+                if product_search_text contains 'owl'
+                  assign item_species = item_species | default: section.settings.owl_species_label | default: 'Owl'
+                  assign item_habitat = item_habitat | default: section.settings.owl_habitat_label | default: 'Night station'
+                  assign item_code_prefix = section.settings.owl_code_prefix | default: 'NS-'
+                elsif product_search_text contains 'woodpecker'
+                  assign item_species = item_species | default: section.settings.woodpecker_species_label | default: 'Woodpecker'
+                  assign item_habitat = item_habitat | default: section.settings.woodpecker_habitat_label | default: 'Tree line'
+                  assign item_code_prefix = section.settings.woodpecker_code_prefix | default: 'TL-'
+                elsif product_search_text contains 'hummingbird'
+                  assign item_species = item_species | default: section.settings.hummingbird_species_label | default: 'Hummingbird'
+                  assign item_habitat = item_habitat | default: section.settings.hummingbird_habitat_label | default: 'Pollinator lane'
+                  assign item_code_prefix = section.settings.hummingbird_code_prefix | default: 'PL-'
+                elsif product_search_text contains 'hawk' or product_search_text contains 'raptor' or product_search_text contains 'falcon'
+                  assign item_species = item_species | default: section.settings.raptor_species_label | default: 'Raptor'
+                  assign item_habitat = item_habitat | default: section.settings.raptor_habitat_label | default: 'Open sky'
+                  assign item_code_prefix = section.settings.raptor_code_prefix | default: 'OS-'
+                endif
+                assign item_species = item_species | default: section.settings.default_species_label | default: 'Backyard bird'
+                assign item_habitat = item_habitat | default: section.settings.default_habitat_label | default: 'Feeder station'
+                if item_code == blank
+                  assign item_code = item_code_prefix | append: forloop.index
+                endif
+              %}
+              <article class="bird-home-product-item" style="--field-code: '{{ item_code }}';">
+                <a class="bird-home-product-item__media" href="{{ item_url }}" aria-label="{{ section.settings.product_link_aria_prefix | escape }} {{ product.title | escape }}" data-product-badge="{{ section.settings.product_badge_label | escape }}">
+                  {% if item_image != blank %}
+                    <img src="{{ item_image | image_url: width: 420 }}" alt="{{ product.title | escape }}" loading="lazy" width="{{ item_width }}" height="{{ item_height }}">
+                  {% else %}
+                    {{ 'product-1' | placeholder_svg_tag: 'bird-home-product-item__placeholder' }}
+                  {% endif %}
+                </a>
+                <a class="bird-home-product-item__title" href="{{ item_url }}">{{ product.title }}</a>
+                <div class="bird-home-product-item__price">{{ product.price | money }}</div>
+                <div class="bird-home-product-item__field-file">
+                  <span>{{ item_code }}</span>
+                  <span>{{ item_species }}</span>
+                  <span>{{ item_habitat }}</span>
+                </div>
+              </article>
+              {% assign rendered_items_count = rendered_items_count | plus: 1 %}
+            {% endif %}
+          {% endif %}
+
+          {% if rendered_items_count >= products_limit %}
+            {% break %}
+          {% endif %}
+        {% endfor %}
+
+        {% if section.settings.fill_with_product_images and filler_product != blank and rendered_items_count < products_limit %}
+          {% for image in filler_product.images offset: 1 limit: 12 %}
+            {% if rendered_items_count < products_limit %}
+              {% liquid
+                assign swatch_width = 420
+                if image.width < swatch_width
+                  assign swatch_width = image.width
+                endif
+                assign swatch_height = swatch_width | divided_by: image.aspect_ratio | round
+                assign swatch_number = rendered_items_count | plus: 1
+              %}
+              <article class="bird-home-product-item bird-home-product-item--swatch">
+                <a class="bird-home-product-item__media" href="{{ filler_product.url }}" aria-label="{{ section.settings.product_link_aria_prefix | escape }} {{ filler_product.title | escape }} {{ section.settings.colorway_aria_label | escape }} {{ swatch_number }}" data-product-badge="{{ section.settings.product_badge_label | escape }}">
+                  <img src="{{ image | image_url: width: 420 }}" alt="{{ filler_product.title | escape }} {{ section.settings.colorway_alt_label | escape }} {{ swatch_number }}" loading="lazy" width="{{ swatch_width }}" height="{{ swatch_height }}">
+                </a>
+                <a class="bird-home-product-item__title" href="{{ filler_product.url }}">{{ filler_product.title }}{% if section.settings.show_colorway_label %} / {{ section.settings.colorway_title_label }} {{ swatch_number }}{% endif %}</a>
+                <div class="bird-home-product-item__price">{{ filler_product.price | money }}</div>
+                <div class="bird-home-product-item__field-file">
+                  <span>{{ section.settings.colorway_code_prefix | default: 'CV-0' }}{{ swatch_number }}</span>
+                  <span>{{ section.settings.colorway_species_label | default: 'Colorway log' }}</span>
+                  <span>{{ section.settings.colorway_habitat_label | default: 'Field variant' }}</span>
+                </div>
+              </article>
+              {% assign rendered_items_count = rendered_items_count | plus: 1 %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      {% if rendered_items_count == 0 %}
+        <div class="bird-home-empty-state">
+          <strong>{{ section.settings.empty_title }}</strong>
+          <p>{{ section.settings.empty_text }}</p>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="bird-home-product-row__grid bird-home-product-row__grid--placeholder" style="--bird-product-row-count: {{ products_limit }};">
+        {% for index in (1..5) limit: products_limit %}
+          <article class="bird-home-product-item bird-home-product-item--placeholder">
+            <div class="bird-home-product-item__media" data-product-badge="{{ section.settings.product_badge_label | escape }}">{{ 'product-1' | placeholder_svg_tag: 'bird-home-product-item__placeholder' }}</div>
+            <span class="bird-home-product-item__title">{{ section.settings.placeholder_title_prefix }} {{ index }}</span>
+            <div class="bird-home-product-item__price">{{ section.settings.placeholder_price }}</div>
+            <div class="bird-home-product-item__field-file">
+              <span>{{ section.settings.placeholder_code_prefix }}{{ index }}</span>
+              <span>{{ section.settings.placeholder_species_label }}</span>
+              <span>{{ section.settings.placeholder_habitat_label }}</span>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if section.settings.button_label != blank and row_link != blank %}
+      <div class="bird-home-product-row__actions">
+        <a class="bird-home-pill-button" href="{{ row_link }}" aria-label="{{ section.settings.button_label | escape }}{% if row_collection != blank %} {{ row_collection.title | escape }}{% else %} {{ section.settings.button_aria_fallback_subject | escape }}{% endif %}">{{ section.settings.button_label }}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bird home product row",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "title", "label": "Title", "default": "I'd Rather Be Birding" },
+    { "type": "text", "id": "section_file_label", "label": "Section file label", "default": "Field file" },
+    { "type": "text", "id": "product_badge_label", "label": "Product image badge label", "default": "Falcons issue" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "products_limit", "label": "Items to show", "min": 3, "max": 5, "step": 1, "default": 5 },
+    { "type": "checkbox", "id": "only_birding_products", "label": "Only show birding products", "default": true },
+    { "type": "textarea", "id": "birding_filter_keywords", "label": "Birding filter keywords", "info": "Comma-separated. Used only when bird-only filtering is enabled.", "default": "bird,falcon,owl,hawk,raptor,cardinal,chickadee,hummingbird,woodpecker,warbler,loon,heron,egret,feather,migration" },
+    { "type": "paragraph", "content": "Per-product card metadata: set product metafields custom.field_code, custom.field_species, and custom.field_habitat in Shopify Admin. These override the automatic keyword labels below." },
+    { "type": "checkbox", "id": "fill_with_product_images", "label": "Fill empty slots with product images", "default": true },
+    { "type": "checkbox", "id": "show_colorway_label", "label": "Show colorway labels", "default": false },
+    { "type": "text", "id": "product_link_aria_prefix", "label": "Product image accessibility prefix", "default": "View" },
+    { "type": "text", "id": "colorway_aria_label", "label": "Colorway accessibility label", "default": "colorway" },
+    { "type": "text", "id": "colorway_alt_label", "label": "Colorway image alt label", "default": "colorway" },
+    { "type": "text", "id": "colorway_title_label", "label": "Colorway title label", "default": "colorway" },
+    { "type": "text", "id": "default_code_prefix", "label": "Default code prefix", "default": "FS-" },
+    { "type": "text", "id": "default_species_label", "label": "Default species label", "default": "Backyard bird" },
+    { "type": "text", "id": "default_habitat_label", "label": "Default habitat label", "default": "Feeder station" },
+    { "type": "text", "id": "raptor_code_prefix", "label": "Raptor code prefix", "default": "OS-" },
+    { "type": "text", "id": "raptor_species_label", "label": "Raptor species label", "default": "Raptor" },
+    { "type": "text", "id": "raptor_habitat_label", "label": "Raptor habitat label", "default": "Open sky" },
+    { "type": "text", "id": "owl_code_prefix", "label": "Owl code prefix", "default": "NS-" },
+    { "type": "text", "id": "owl_species_label", "label": "Owl species label", "default": "Owl" },
+    { "type": "text", "id": "owl_habitat_label", "label": "Owl habitat label", "default": "Night station" },
+    { "type": "text", "id": "woodpecker_code_prefix", "label": "Woodpecker code prefix", "default": "TL-" },
+    { "type": "text", "id": "woodpecker_species_label", "label": "Woodpecker species label", "default": "Woodpecker" },
+    { "type": "text", "id": "woodpecker_habitat_label", "label": "Woodpecker habitat label", "default": "Tree line" },
+    { "type": "text", "id": "hummingbird_code_prefix", "label": "Hummingbird code prefix", "default": "PL-" },
+    { "type": "text", "id": "hummingbird_species_label", "label": "Hummingbird species label", "default": "Hummingbird" },
+    { "type": "text", "id": "hummingbird_habitat_label", "label": "Hummingbird habitat label", "default": "Pollinator lane" },
+    { "type": "text", "id": "colorway_code_prefix", "label": "Colorway code prefix", "default": "CV-0" },
+    { "type": "text", "id": "colorway_species_label", "label": "Colorway species label", "default": "Colorway log" },
+    { "type": "text", "id": "colorway_habitat_label", "label": "Colorway habitat label", "default": "Field variant" },
+    { "type": "text", "id": "empty_title", "label": "Filtered empty title", "default": "No bird products yet" },
+    { "type": "textarea", "id": "empty_text", "label": "Filtered empty text", "default": "Add birding products or turn off the bird-only filter in this section." },
+    { "type": "text", "id": "placeholder_title_prefix", "label": "Placeholder title prefix", "default": "Birding product" },
+    { "type": "text", "id": "placeholder_price", "label": "Placeholder price", "default": "$34.95" },
+    { "type": "text", "id": "placeholder_code_prefix", "label": "Placeholder code prefix", "default": "FS-0" },
+    { "type": "text", "id": "placeholder_species_label", "label": "Placeholder species label", "default": "Species file" },
+    { "type": "text", "id": "placeholder_habitat_label", "label": "Placeholder habitat label", "default": "Habitat route" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop all" },
+    { "type": "text", "id": "button_aria_fallback_subject", "label": "Button accessibility fallback subject", "default": "birding shirts" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [
+    { "name": "Bird home product row" }
+  ]
+}
+{% endschema %}

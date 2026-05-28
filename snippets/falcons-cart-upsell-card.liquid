@@ -1,0 +1,55 @@
+{% liquid
+  assign cart_upsell_variant = cart_upsell_product.selected_or_first_available_variant
+  assign cart_upsell_image = cart_upsell_product.featured_image | default: cart_upsell_product.featured_media.preview_image | default: cart_upsell_product.media.first.preview_image
+  assign cart_upsell_compare_price = cart_upsell_variant.compare_at_price
+  assign cart_upsell_has_compare_price = false
+  if cart_upsell_compare_price > cart_upsell_variant.price
+    assign cart_upsell_has_compare_price = true
+  endif
+%}
+
+<article class="falcons-cart-drawer__upsell" data-cart-upsell-product-id="{{ cart_upsell_product.id }}">
+  <a href="{{ cart_upsell_product.url }}" class="falcons-cart-drawer__upsell-media" aria-label="View {{ cart_upsell_product.title | escape }}">
+    {% if cart_upsell_image != blank %}
+      <img
+        src="{{ cart_upsell_image | image_url: width: 220 }}"
+        alt="{{ cart_upsell_image.alt | default: cart_upsell_product.title | escape }}"
+        loading="lazy"
+        width="120"
+        height="120"
+      >
+    {% else %}
+      {{ 'product-1' | placeholder_svg_tag: 'falcons-cart-drawer__upsell-placeholder' }}
+    {% endif %}
+  </a>
+  <div class="falcons-cart-drawer__upsell-copy">
+    <h3><a href="{{ cart_upsell_product.url }}">{{ cart_upsell_product.title }}</a></h3>
+    <div class="falcons-cart-drawer__upsell-price-row">
+      {% if cart_upsell_has_compare_price %}
+        <span class="falcons-cart-drawer__upsell-compare" data-cart-drawer-upsell-compare>{{ cart_upsell_compare_price | money }}</span>
+      {% else %}
+        <span class="falcons-cart-drawer__upsell-compare" data-cart-drawer-upsell-compare hidden></span>
+      {% endif %}
+      <strong data-cart-drawer-upsell-price>{{ cart_upsell_variant.price | money }}</strong>
+    </div>
+    {% if cart_upsell_product.variants.size > 1 %}
+      <label class="falcons-cart-drawer__upsell-select-wrap">
+        <span class="visually-hidden">{{ settings.cart_drawer_variant_select_label | default: 'Choose variant' }}</span>
+        <select class="falcons-cart-drawer__upsell-select" data-cart-drawer-variant-select>
+          {% for variant in cart_upsell_product.variants %}
+            <option
+              value="{{ variant.id }}"
+              data-price="{{ variant.price | money | escape }}"
+              data-compare="{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | escape }}{% endif %}"
+              {% unless variant.available %}disabled{% endunless %}
+              {% if variant.id == cart_upsell_variant.id %}selected{% endif %}
+            >
+              {{ variant.title }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    <button type="button" data-cart-drawer-add="{{ cart_upsell_variant.id }}">{{ settings.cart_drawer_upsell_add_label | default: 'Add' }}</button>
+  </div>
+</article>

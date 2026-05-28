@@ -1,0 +1,193 @@
+{% comment %}
+  Return & Exchange Policy Page Template
+  Policy body comes from Shopify Admin page content.
+{% endcomment %}
+
+{% assign policy_subtitle = settings.return_policy_subtitle | default: 'Your satisfaction is our priority' %}
+
+<div class="return-policy-page">
+  <div class="policy-header">
+    <div class="container">
+      <p class="policy-tag">Policies</p>
+      <nav class="breadcrumb">
+        <a href="{{ routes.root_url }}">{{ settings.policy_breadcrumb_home_label | default: 'Home' }}</a>
+        <span>/</span>
+        <span>{{ page.title }}</span>
+      </nav>
+      <h1 class="policy-title">{{ page.title }}</h1>
+      <p class="policy-subtitle">{{ policy_subtitle }}</p>
+    </div>
+  </div>
+
+  <div class="container policy-content">
+    <div class="policy-card">
+      <div class="policy-rte rte">
+        <h2>Refund Policy</h2>
+        <p>At Bird Mood, your satisfaction is our top priority. We have established the following clear guidelines for returns, refunds, and exchanges.</p>
+
+        <h3>1. Return Window &amp; Eligibility</h3>
+        <ul>
+          <li><strong>Timeframe:</strong> We accept return or exchange requests within 7 days from the date of delivery. After 7 days, we unfortunately cannot offer a refund or exchange.</li>
+          <li><strong>Condition:</strong> To be eligible, items must be unworn, unwashed, unaltered, and in their original condition with all tags and packaging intact.</li>
+          <li><strong>Non-Returnable Items:</strong> Final sale items, socks, or products explicitly marked as non-returnable in the product description cannot be returned.</li>
+        </ul>
+
+        <h3>2. Damaged, Defective, or Incorrect Items</h3>
+        <ul>
+          <li>If your order arrives damaged, defective, or with a printing error, or if we sent the wrong item, please contact us immediately at <a href="mailto:support.birdmood@gmail.com">support.birdmood@gmail.com</a>.</li>
+          <li>Please attach supporting photos of the issue in your email for faster processing.</li>
+          <li>We will replace or fix the item at <strong>zero cost</strong> to you, including a full refund or a free replacement with complimentary shipping.</li>
+        </ul>
+
+        <h3>3. Policy on Sizing, Colors &amp; Change of Mind</h3>
+        <p>We do not accept returns, refunds, or cancellations if you ordered the wrong size/color, or simply changed your mind.</p>
+        <p>However, we want you to love your gear! If you accidentally ordered the wrong size, we gladly support size exchanges subject to a processing fee (excluding shipping costs):</p>
+        <ul>
+          <li>$9.90 for the first item.</li>
+          <li>$4.90 for each additional item.</li>
+        </ul>
+        <p>&#128161; <em>Tip: To ensure the perfect fit and avoid extra fees, please review our size chart carefully or contact us for a size consultation before placing your order!</em></p>
+
+        <h3>4. Refunds &amp; Timeline</h3>
+        <ul>
+          <li>Once your return is received and inspected, we will send you an email notifying you of the approval or rejection of your refund.</li>
+          <li>If approved, your refund will be automatically processed, and a credit will be applied to your original method of payment within 2&ndash;5 business days.</li>
+        </ul>
+
+        <h3>5. Alternative: Store Credit (Voucher)</h3>
+        <p>As a flexible alternative to a standard refund, you may choose to receive a Bird Mood Voucher:</p>
+        <ul>
+          <li>You will receive 100% of the product&rsquo;s purchase price as store credit.</li>
+          <li>The voucher will be issued as an e-gift card sent to your email once the return is approved.</li>
+          <li>Vouchers are valid for 90 days from the date of issuance, are non-refundable, cannot be exchanged for cash, and can be used for any product on our website.</li>
+        </ul>
+
+        <h3>6. Gift Returns</h3>
+        <p>If an item was marked as a gift when purchased and shipped directly to you, it is non-returnable and non-refundable to the recipient. Any inquiries regarding exchanges or returns for gift items must be initiated by the original purchaser in accordance with our standard policies.</p>
+
+        <h2>Contact Information</h2>
+        <p>If you have any questions regarding your returns or refunds, please reach out to us:</p>
+        <ul>
+          <li><strong>Brand:</strong> Bird Mood</li>
+          <li><strong>Phone:</strong> +1 (774) 372-7279</li>
+          <li><strong>Email:</strong> <a href="mailto:support.birdmood@gmail.com">support.birdmood@gmail.com</a></li>
+          <li><strong>Address:</strong> 30 N Gould St Ste N, Sheridan, WY, 82801, United States</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.return-policy-page {
+  min-height: 100vh;
+  background: #FEFCF8;
+}
+.policy-header {
+  background: linear-gradient(135deg, #75834f 0%, #8c532c 100%);
+  padding: clamp(3rem, 7vw, 4.75rem) 0;
+  color: white;
+}
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+.policy-tag {
+  margin: 0 0 1rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 1rem;
+}
+.breadcrumb a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+}
+.policy-title {
+  font-family: 'Bitter', serif;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  max-width: 11ch;
+  margin-bottom: 1rem;
+}
+.policy-subtitle {
+  max-width: 34rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+}
+.policy-content {
+  padding: clamp(2rem, 5vw, 3rem) 1.5rem 0;
+}
+.policy-card {
+  background: white;
+  border: 1px solid #d8ceb9;
+  border-radius: 1rem;
+  padding: 3rem;
+  box-shadow: 0 14px 32px rgba(35, 44, 32, 0.06);
+}
+.policy-rte {
+  color: #66715f;
+  line-height: 1.75;
+}
+.policy-rte h2,
+.policy-rte h3 {
+  color: #24352d;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 2rem 0 1rem;
+}
+.policy-rte h2 {
+  font-size: 1.5rem;
+}
+.policy-rte h3 {
+  font-size: 1.125rem;
+}
+.policy-rte p,
+.policy-rte ul,
+.policy-rte ol {
+  margin-bottom: 1.5rem;
+}
+.policy-rte ul,
+.policy-rte ol {
+  padding-left: 1.5rem;
+}
+.policy-rte li {
+  margin-bottom: 0.5rem;
+}
+.policy-rte table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+}
+.policy-rte th,
+.policy-rte td {
+  border: 1px solid #d8ceb9;
+  padding: 0.75rem;
+}
+.policy-rte th {
+  background: #f7f1e6;
+  color: #24352d;
+  font-weight: 600;
+}
+@media (max-width: 768px) {
+  .policy-title {
+    font-size: 2rem;
+    max-width: none;
+  }
+  .policy-card {
+    padding: 2rem 1.5rem;
+  }
+}
+</style>

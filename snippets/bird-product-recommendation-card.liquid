@@ -1,0 +1,89 @@
+{% liquid
+  assign recommended_product = recommended_product_input
+  assign recommended_image = recommended_product.featured_image | default: recommended_product.featured_media.preview_image | default: recommended_product.media.first.preview_image
+  assign recommended_hover_image = recommended_product.images[1]
+  assign has_recommended_hover_image = false
+  if recommended_hover_image != blank and recommended_image != blank and recommended_hover_image.id != recommended_image.id
+    assign has_recommended_hover_image = true
+  endif
+  assign recommended_image_width = 900
+  if recommended_image != blank and recommended_image.width < recommended_image_width
+    assign recommended_image_width = recommended_image.width
+  endif
+  assign recommended_image_height = recommended_image_width
+  if recommended_image != blank
+    assign recommended_image_height = recommended_image_width | divided_by: recommended_image.aspect_ratio | round
+  endif
+  assign recommended_hover_image_width = 900
+  if recommended_hover_image != blank and recommended_hover_image.width < recommended_hover_image_width
+    assign recommended_hover_image_width = recommended_hover_image.width
+  endif
+  assign recommended_hover_image_height = recommended_hover_image_width
+  if recommended_hover_image != blank
+    assign recommended_hover_image_height = recommended_hover_image_width | divided_by: recommended_hover_image.aspect_ratio | round
+  endif
+
+  assign recommended_price = recommended_product.price_min
+  assign recommended_compare_price = recommended_product.compare_at_price_min
+  assign recommended_on_sale = false
+  assign recommended_sale_percent = 0
+  if recommended_compare_price > recommended_price
+    assign recommended_on_sale = true
+    assign recommended_sale_percent = recommended_compare_price | minus: recommended_price | times: 100 | divided_by: recommended_compare_price | round
+  endif
+
+  assign card_aria_prefix = recommendation_card_aria_prefix_input | default: 'View'
+  assign sold_out_label = sold_out_label_input | default: 'Sold out'
+  assign save_label = save_label_input | default: 'Save'
+%}
+
+{% if recommended_product != blank %}
+  <article class="bird-product-recommendation-card{% if has_recommended_hover_image %} has-hover-image{% endif %}">
+    <a class="bird-product-recommendation-card__media" href="{{ recommended_product.url }}" aria-label="{{ card_aria_prefix | escape }} {{ recommended_product.title | escape }}">
+      {% if recommended_image != blank %}
+        <img
+          class="bird-product-recommendation-card__image bird-product-recommendation-card__image--primary"
+          src="{{ recommended_image | image_url: width: 900 }}"
+          alt="{{ recommended_image.alt | default: recommended_product.title | escape }}"
+          width="{{ recommended_image_width }}"
+          height="{{ recommended_image_height }}"
+          loading="lazy"
+        >
+        {% if has_recommended_hover_image %}
+          <img
+            class="bird-product-recommendation-card__image bird-product-recommendation-card__image--secondary"
+            src="{{ recommended_hover_image | image_url: width: 900 }}"
+            alt="{{ recommended_hover_image.alt | default: recommended_product.title | escape }}"
+            width="{{ recommended_hover_image_width }}"
+            height="{{ recommended_hover_image_height }}"
+            loading="lazy"
+          >
+        {% endif %}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'bird-product-recommendation-card__placeholder' }}
+      {% endif %}
+
+      {% unless recommended_product.available %}
+        <span class="bird-product-recommendation-card__badge bird-product-recommendation-card__badge--soldout">{{ sold_out_label }}</span>
+      {% elsif recommended_on_sale %}
+        <span class="bird-product-recommendation-card__badge">{{ save_label }} {{ recommended_sale_percent }}%</span>
+      {% endunless %}
+    </a>
+
+    <div class="bird-product-recommendation-card__body">
+      <h3><a href="{{ recommended_product.url }}">{{ recommended_product.title }}</a></h3>
+      <div class="bird-product-recommendation-card__price-row">
+        <span class="bird-product-recommendation-card__price">
+          {% if recommended_product.price_varies %}
+            {{ recommended_price | money }}
+          {% else %}
+            {{ recommended_price | money }}
+          {% endif %}
+        </span>
+        {% if recommended_on_sale %}
+          <span class="bird-product-recommendation-card__compare">{{ recommended_compare_price | money }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+{% endif %}

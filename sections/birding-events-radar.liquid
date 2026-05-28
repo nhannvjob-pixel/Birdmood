@@ -1,0 +1,262 @@
+{% liquid
+  assign all_products_url = routes.all_products_collection_url
+  assign seen_types = '|'
+%}
+
+<section class="bird-events-radar" data-events-radar>
+  <div class="fashion-container">
+    <div class="fashion-section-head bird-events-radar__head">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 class="fashion-heading fashion-section-title">{{ section.settings.title }}</h2>
+      </div>
+
+      <div class="bird-events-radar__search-shell">
+        {% if section.settings.description != blank %}
+          <p class="bird-events-radar__description">{{ section.settings.description }}</p>
+        {% endif %}
+
+        <label class="visually-hidden" for="EventsSearch-{{ section.id }}">Search events</label>
+        <input
+          id="EventsSearch-{{ section.id }}"
+          class="bird-events-radar__search"
+          type="search"
+          placeholder="{{ section.settings.search_placeholder | escape }}"
+          data-events-search
+        >
+        <p class="bird-events-radar__results" data-events-results></p>
+      </div>
+    </div>
+
+    <div class="bird-events-radar__filters" role="toolbar" aria-label="Filter events">
+      <button type="button" class="bird-events-radar__filter is-active" data-events-filter="all" aria-pressed="true">All events</button>
+      {% for block in section.blocks %}
+        {% liquid
+          assign event_type = block.settings.event_type
+          assign type_key = event_type | handleize
+          capture type_token
+            echo '|'
+            echo type_key
+            echo '|'
+          endcapture
+        %}
+        {% unless event_type == blank or seen_types contains type_token %}
+          {% assign seen_types = seen_types | append: type_key | append: '|' %}
+          <button type="button" class="bird-events-radar__filter" data-events-filter="{{ type_key }}" aria-pressed="false">{{ event_type }}</button>
+        {% endunless %}
+      {% endfor %}
+    </div>
+
+    <div class="bird-events-radar__grid">
+      {% for block in section.blocks %}
+        {% liquid
+          assign card_link = block.settings.link
+          if card_link == blank
+            assign card_link = all_products_url
+          endif
+
+          assign image_width = 720
+          assign image_height = 540
+          if block.settings.image != blank
+            if block.settings.image.width < image_width
+              assign image_width = block.settings.image.width
+            endif
+            assign image_height = image_width | divided_by: block.settings.image.aspect_ratio | round
+          endif
+
+          capture search_text
+            echo block.settings.title
+            echo ' '
+            echo block.settings.text
+            echo ' '
+            echo block.settings.city
+            echo ' '
+            echo block.settings.event_type
+            echo ' '
+            echo block.settings.timing
+            echo ' '
+            echo block.settings.highlights
+          endcapture
+        %}
+
+        <article
+          class="bird-events-radar__card"
+          data-events-card
+          data-events-type="{{ block.settings.event_type | handleize }}"
+          data-events-search-text="{{ search_text | strip | escape }}"
+          {{ block.shopify_attributes }}
+        >
+          <div class="bird-events-radar__media-shell">
+            <a class="bird-events-radar__media" href="{{ card_link }}">
+              {% if block.settings.image != blank %}
+                <img
+                  src="{{ block.settings.image | image_url: width: 720 }}"
+                  alt="{{ block.settings.title | escape }}"
+                  loading="lazy"
+                  width="{{ image_width }}"
+                  height="{{ image_height }}"
+                  class="bird-events-radar__image"
+                >
+              {% else %}
+                {{ 'lifestyle-2' | placeholder_svg_tag: 'bird-events-radar__placeholder' }}
+              {% endif %}
+            </a>
+
+            <div class="bird-events-radar__date">
+              {% if block.settings.month != blank %}
+                <span>{{ block.settings.month }}</span>
+              {% endif %}
+              {% if block.settings.day != blank %}
+                <strong>{{ block.settings.day }}</strong>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="bird-events-radar__body">
+            <div class="bird-events-radar__card-top">
+              {% if block.settings.event_type != blank %}
+                <span class="bird-events-radar__type">{{ block.settings.event_type }}</span>
+              {% endif %}
+              {% if block.settings.city != blank %}
+                <span class="bird-events-radar__city">{{ block.settings.city }}</span>
+              {% endif %}
+            </div>
+
+            <h3>{{ block.settings.title }}</h3>
+
+            {% if block.settings.text != blank %}
+              <p>{{ block.settings.text }}</p>
+            {% endif %}
+
+            <div class="bird-events-radar__meta">
+              {% if block.settings.timing != blank %}
+                <span>{{ block.settings.timing }}</span>
+              {% endif %}
+              {% if block.settings.status != blank %}
+                <span>{{ block.settings.status }}</span>
+              {% endif %}
+            </div>
+
+            {% if block.settings.highlights != blank %}
+              <div class="bird-events-radar__pills">
+                {% assign event_pills = block.settings.highlights | split: ',' %}
+                {% for pill in event_pills %}
+                  {% assign clean_pill = pill | strip %}
+                  {% if clean_pill != blank %}
+                    <span>{{ clean_pill }}</span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <a class="bird-events-radar__link" href="{{ card_link }}">{{ block.settings.link_label }}</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="bird-events-radar__empty" data-events-empty hidden>
+      <h3>No event matched that search.</h3>
+      <p>Try a city, event type, or season like market, festival, migration, or bird walk.</p>
+      <a class="fashion-button fashion-button--primary" href="{{ all_products_url }}">Browse all products</a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding events radar",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Events, markets, and trips" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Make birding events and field trips feel like part of the brand" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Use this as the living events board for markets, festival weekends, guided walks, or destination birding trips. Even when the catalog is the main job, event energy makes the brand feel active and real." },
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search Austin, festival, migration, market..." }
+  ],
+  "blocks": [
+    {
+      "type": "event",
+      "name": "Event card",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "month", "label": "Month", "default": "APR" },
+        { "type": "text", "id": "day", "label": "Day", "default": "26" },
+        { "type": "text", "id": "event_type", "label": "Event type", "default": "Market" },
+        { "type": "text", "id": "city", "label": "City", "default": "Austin, TX" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Weekend birding market pop-up" },
+        { "type": "textarea", "id": "text", "label": "Description", "default": "Use this for bird-festival tables, local market weekends, guided patch walks, or trip-style merch moments." },
+        { "type": "text", "id": "timing", "label": "Timing", "default": "9am to 2pm" },
+        { "type": "text", "id": "status", "label": "Status", "default": "Open signup" },
+        { "type": "text", "id": "highlights", "label": "Highlights", "default": "Merch table,Patch walk,Gift picks" },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Open details" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Birding events radar",
+      "blocks": [
+        {
+          "type": "event",
+          "settings": {
+            "month": "APR",
+            "day": "26",
+            "event_type": "Market",
+            "city": "Austin, TX",
+            "title": "Weekend birding market pop-up",
+            "text": "A local merch-table moment for feeder people, gift buyers, and anyone who wants to meet the brand in person.",
+            "timing": "9am to 2pm",
+            "status": "Open signup",
+            "highlights": "Merch table,Patch walk,Gift picks"
+          }
+        },
+        {
+          "type": "event",
+          "settings": {
+            "month": "MAY",
+            "day": "11",
+            "event_type": "Festival",
+            "city": "South Texas",
+            "title": "Migration festival field weekend",
+            "text": "Use this lane for event-driven merch, quick planning info, and the kind of seasonal trip that gets people excited to shop.",
+            "timing": "All weekend",
+            "status": "Limited spots",
+            "highlights": "Festival merch,Rare-bird energy,Weekend route"
+          }
+        },
+        {
+          "type": "event",
+          "settings": {
+            "month": "JUN",
+            "day": "08",
+            "event_type": "Bird walk",
+            "city": "Local patch",
+            "title": "Sunrise patch walk + coffee stop",
+            "text": "A smaller community route that makes the brand feel close to actual birding life rather than only ecommerce.",
+            "timing": "6:30am start",
+            "status": "Free RSVP",
+            "highlights": "Local patch,Coffee stop,Beginner friendly"
+          }
+        },
+        {
+          "type": "event",
+          "settings": {
+            "month": "SEP",
+            "day": "19",
+            "event_type": "Trip",
+            "city": "Pacific Coast",
+            "title": "Coastal birding road-trip pack",
+            "text": "A trip-style card you can use for destination merch, travel notes, or a bigger seasonal moment around shorebirds and migration.",
+            "timing": "3-day route",
+            "status": "Planning now",
+            "highlights": "Shorebirds,Road trip,Destination merch"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

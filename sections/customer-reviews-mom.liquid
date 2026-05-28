@@ -1,0 +1,129 @@
+{% comment %}
+  Customer Reviews Section - Falcons Theme
+  3 reviews with customer photos and ratings
+{% endcomment %}
+
+<section id="happy-customers" style="max-width: 1280px; margin: 0 auto; padding: 4rem 1rem;">
+  {%- comment -%} Section Header {%- endcomment -%}
+  <div style="text-align: center; margin-bottom: 2rem;">
+    <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fashion-text-muted); margin-bottom: 0.25rem;">{{ section.settings.eyebrow }}</p>
+    <h2 style="font-family: 'DM Serif Text', serif; font-size: 2.25rem; color: var(--fashion-text); margin: 0 0 0.5rem 0;">
+      {{ section.settings.title }}
+    </h2>
+    <div style="display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.5rem;">
+      {%- for i in (1..5) -%}
+        <svg style="width: 1rem; height: 1rem; color: var(--fashion-warning); fill: var(--fashion-warning);" viewBox="0 0 20 20">
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+        </svg>
+      {%- endfor -%}
+      <span style="margin-left: 0.5rem; font-size: 0.875rem; color: var(--fashion-text-muted);">{{ section.settings.rating_summary }}</span>
+    </div>
+  </div>
+
+  {%- comment -%} Reviews Grid {%- endcomment -%}
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+    {%- comment -%} Review 1 {%- endcomment -%}
+    <article style="border-radius: 1rem; border: 1px solid var(--fashion-border); background: var(--fashion-surface); overflow: hidden;">
+      <div style="aspect-ratio: 1; background: var(--fashion-surface-alt); overflow: hidden;">
+        {% if section.settings.review_1_image != blank %}
+          <img src="{{ section.settings.review_1_image | image_url: width: 600 }}" alt="{{ section.settings.review_image_alt | escape }}" loading="lazy" width="600" height="600" style="width: 100%; height: 100%; object-fit: cover;">
+        {% else %}
+          {{ 'image' | placeholder_svg_tag }}
+        {% endif %}
+      </div>
+      <div style="padding: 1.5rem;">
+        <div style="display: flex; gap: 0.25rem; margin-bottom: 1rem;">
+          {%- for i in (1..5) -%}
+            <svg style="width: 1rem; height: 1rem; color: var(--fashion-warning); fill: var(--fashion-warning);" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+          {%- endfor -%}
+        </div>
+        <p style="font-size: 0.875rem; line-height: 1.6; color: var(--fashion-text); margin: 0 0 1rem 0;">
+          {{ section.settings.review_1_text }}
+        </p>
+        <p style="font-size: 0.875rem; font-weight: 600; color: var(--fashion-text); margin: 0;">{{ section.settings.review_1_name }}</p>
+        <p style="font-size: 0.75rem; color: var(--fashion-text-muted); margin: 0;">{{ section.settings.review_1_meta }}</p>
+      </div>
+    </article>
+
+    {%- comment -%} Review 2 {%- endcomment -%}
+    <article style="border-radius: 1rem; border: 1px solid var(--fashion-border); background: var(--fashion-surface); overflow: hidden;">
+      <div style="aspect-ratio: 1; background: var(--fashion-surface-alt); overflow: hidden;">
+        {% if section.settings.review_2_image != blank %}
+          <img src="{{ section.settings.review_2_image | image_url: width: 600 }}" alt="{{ section.settings.review_image_alt | escape }}" loading="lazy" width="600" height="600" style="width: 100%; height: 100%; object-fit: cover;">
+        {% else %}
+          {{ 'image' | placeholder_svg_tag }}
+        {% endif %}
+      </div>
+      <div style="padding: 1.5rem;">
+        <div style="display: flex; gap: 0.25rem; margin-bottom: 1rem;">
+          {%- for i in (1..5) -%}
+            <svg style="width: 1rem; height: 1rem; color: var(--fashion-warning); fill: var(--fashion-warning);" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+          {%- endfor -%}
+        </div>
+        <p style="font-size: 0.875rem; line-height: 1.6; color: var(--fashion-text); margin: 0 0 1rem 0;">
+          {{ section.settings.review_2_text }}
+        </p>
+        <p style="font-size: 0.875rem; font-weight: 600; color: var(--fashion-text); margin: 0;">{{ section.settings.review_2_name }}</p>
+        <p style="font-size: 0.75rem; color: var(--fashion-text-muted); margin: 0;">{{ section.settings.review_2_meta }}</p>
+      </div>
+    </article>
+
+    {%- comment -%} Review 3 {%- endcomment -%}
+    <article style="border-radius: 1rem; border: 1px solid var(--fashion-border); background: var(--fashion-surface); overflow: hidden;">
+      <div style="aspect-ratio: 1; background: var(--fashion-surface-alt); overflow: hidden;">
+        {% if section.settings.review_3_image != blank %}
+          <img src="{{ section.settings.review_3_image | image_url: width: 600 }}" alt="{{ section.settings.review_image_alt | escape }}" loading="lazy" width="600" height="600" style="width: 100%; height: 100%; object-fit: cover;">
+        {% else %}
+          {{ 'image' | placeholder_svg_tag }}
+        {% endif %}
+      </div>
+      <div style="padding: 1.5rem;">
+        <div style="display: flex; gap: 0.25rem; margin-bottom: 1rem;">
+          {%- for i in (1..5) -%}
+            <svg style="width: 1rem; height: 1rem; color: var(--fashion-warning); fill: var(--fashion-warning);" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+          {%- endfor -%}
+        </div>
+        <p style="font-size: 0.875rem; line-height: 1.6; color: var(--fashion-text); margin: 0 0 1rem 0;">
+          {{ section.settings.review_3_text }}
+        </p>
+        <p style="font-size: 0.875rem; font-weight: 600; color: var(--fashion-text); margin: 0;">{{ section.settings.review_3_name }}</p>
+        <p style="font-size: 0.75rem; color: var(--fashion-text-muted); margin: 0;">{{ section.settings.review_3_meta }}</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Customer Reviews",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Reviews" },
+    { "type": "text", "id": "title", "label": "Title", "default": "What Customers Say About Us" },
+    { "type": "text", "id": "rating_summary", "label": "Rating summary", "default": "4.9 / 5 from 3,200+ reviews" },
+    { "type": "text", "id": "review_image_alt", "label": "Review image alt text", "default": "Customer photo" },
+    { "type": "image_picker", "id": "review_1_image", "label": "Review 1 image" },
+    { "type": "textarea", "id": "review_1_text", "label": "Review 1 text", "default": "Bought this for our birding group. The personalization and print quality were exactly what we needed." },
+    { "type": "text", "id": "review_1_name", "label": "Review 1 name", "default": "Jennifer M." },
+    { "type": "text", "id": "review_1_meta", "label": "Review 1 meta", "default": "Verified buyer | Birding Life Sweatshirt" },
+    { "type": "image_picker", "id": "review_2_image", "label": "Review 2 image" },
+    { "type": "textarea", "id": "review_2_text", "label": "Review 2 text", "default": "Quality is amazing and the field-inspired design gets comments every time I wear it." },
+    { "type": "text", "id": "review_2_name", "label": "Review 2 name", "default": "Amanda R." },
+    { "type": "text", "id": "review_2_meta", "label": "Review 2 meta", "default": "Verified buyer | Birding Club T-Shirt" },
+    { "type": "image_picker", "id": "review_3_image", "label": "Review 3 image" },
+    { "type": "textarea", "id": "review_3_text", "label": "Review 3 text", "default": "Fast shipping and beautiful packaging. The mug is her favorite now. She uses it every morning with her coffee." },
+    { "type": "text", "id": "review_3_name", "label": "Review 3 name", "default": "Lisa K." },
+    { "type": "text", "id": "review_3_meta", "label": "Review 3 meta", "default": "Verified buyer | Field Notes Mug" }
+  ],
+  "presets": [
+    {
+      "name": "Customer Reviews"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,394 @@
+/* =============================================================
+   _cart-drawer-skin.css
+   FB9: Cart drawer dùng nền trắng, button đen, title uppercase.
+   ============================================================= */
+
+/* Panel: trắng tinh thay cho cream cũ. */
+.falcons-cart-drawer__panel {
+  background: #ffffff !important;
+}
+
+.falcons-cart-drawer__head,
+.falcons-cart-drawer__progress,
+.falcons-cart-drawer__tiers,
+.falcons-cart-drawer__body,
+.falcons-cart-drawer__foot {
+  background: #ffffff !important;
+}
+
+/* Title YOUR CART (n) — uppercase, weight cao, count nhẹ hơn. */
+.falcons-cart-drawer__head h2 {
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 0.45rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.02em !important;
+  font-weight: 800 !important;
+  color: #111111 !important;
+}
+
+.falcons-cart-drawer__count {
+  font-weight: 600 !important;
+  color: rgba(17, 17, 17, 0.65) !important;
+  font-size: 0.85em !important;
+}
+
+/* Footer: subtotal label/value đen. */
+.falcons-cart-drawer__subtotal {
+  color: #111111 !important;
+}
+
+.falcons-cart-drawer__subtotal span,
+.falcons-cart-drawer__subtotal strong {
+  color: #111111 !important;
+}
+
+/* Checkout button: đen, chữ trắng. */
+.falcons-cart-drawer__checkout,
+button.falcons-cart-drawer__checkout {
+  background: #111111 !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+}
+
+.falcons-cart-drawer__checkout:hover {
+  background: #2a2a2a !important;
+}
+
+/* =============================================================
+   FB10 — compact pass for the cart drawer.
+   The drawer head/progress/items/foot inherited generous padding
+   from birding-sections.css. On a 720px viewport that pushes the
+   item list below the fold, hiding the second cart line and the
+   tier card. Tighten vertical spacing here so title + progress +
+   tier card + 2 cart items + promo + Subtotal + Checkout fit
+   above the fold.
+
+   We use !important because the legacy rules in birding-sections
+   .css do NOT use !important on these properties, but other
+   stylesheet experiments (and overrides earlier in this file)
+   already pin some of these via !important — keeping it
+   consistent so the cascade resolves predictably.
+   ============================================================= */
+
+.falcons-cart-drawer__head {
+  padding: 0.7rem 0.95rem !important;       /* override 0.95rem 1rem */
+}
+
+.falcons-cart-drawer__progress {
+  padding: 0.55rem 0.95rem !important;      /* override 0.82rem 1rem */
+}
+
+.falcons-cart-drawer__progress-copy {
+  margin-bottom: 0.4rem !important;         /* override 0.55rem */
+  font-size: 0.78rem !important;
+}
+
+.falcons-cart-drawer__progress-track {
+  height: 0.32rem !important;               /* override 0.42rem */
+}
+
+.falcons-cart-drawer__items {
+  gap: 0.55rem !important;                  /* override 0.85rem */
+}
+
+.falcons-cart-drawer__item {
+  padding: 0.55rem 0.7rem !important;       /* override 0.68rem */
+}
+
+.falcons-cart-drawer__upsells {
+  margin-top: 0.55rem !important;           /* override 0.95rem */
+  padding: 0.6rem !important;               /* override 0.85rem */
+}
+
+.falcons-cart-drawer__upsells-grid {
+  gap: 0.5rem !important;                   /* override 0.68rem */
+}
+
+.falcons-cart-drawer__foot {
+  padding: 0.7rem 0.95rem !important;       /* override 0.95rem 1rem */
+  gap: 0.55rem !important;
+}
+
+/* Promo chip — override _cart-drawer-promo.css margin/padding/font. */
+.falcons-cart-drawer__promo {
+  margin: 0 0 0.45rem !important;           /* override 0 0 0.6rem */
+  padding: 0.45rem 0.7rem !important;       /* override 0.6rem 0.85rem */
+  font-size: 0.78rem !important;            /* override 0.82rem */
+}
+
+/* =============================================================
+   FB10b — follow-up to FB10 compact pass.
+   Scope (do NOT touch tier card or promo chip selectors):
+     A. Fix shipping-protection card top-clip.
+     B. Compact the upsell card so it stops eating regular cart
+        line-item space on ~600px viewports.
+     C. Tiny extra nudge on regular cart item rows + qty pill.
+   All overrides use !important to win the cascade against
+   birding-sections.css which uses !important on most of these
+   selectors (see lines ~3815–3995, 10275–10350 of that file).
+   ============================================================= */
+
+/* --- A. Shipping protection top-clip -------------------------
+   The protection card title was rendered with overflow:hidden
+   (birding-sections.css:10311) inside a 1-column grid track
+   without min-height:0, so when the parent item padding
+   shrank in FB10 the first text line got clipped. Switch the
+   inner block to flex-column with min-height/min-width 0,
+   reserve a stable line-height on the title, and shrink the
+   media circle a touch so the row also gets denser. */
+.falcons-cart-drawer__item--shipping-protection {
+  align-items: stretch !important; /* override centred align so grid sizes to content */
+  padding: 0.55rem 0.7rem !important; /* match FB10 item padding */
+}
+.falcons-cart-drawer__item--shipping-protection .falcons-cart-drawer__item-media {
+  width: 52px !important; /* override 64px circle from birding-sections.css:10283 */
+  height: 52px !important;
+}
+.falcons-cart-drawer__item--shipping-protection .falcons-cart-drawer__item-media img {
+  width: 70% !important; /* override 76% from birding-sections.css:10291 */
+  height: 70% !important;
+}
+.falcons-cart-drawer__protection-row {
+  align-items: flex-start !important; /* override center so title can wrap without center-cut */
+  gap: 0.55rem !important;
+}
+.falcons-cart-drawer__protection-row > div:first-child {
+  display: flex !important; /* override grid so the column tracks size to content */
+  flex-direction: column !important;
+  gap: 0.18rem !important;
+  min-width: 0 !important;
+  min-height: 0 !important; /* the actual fix — let title reserve its line-height */
+}
+.falcons-cart-drawer__protection-title {
+  display: block !important;
+  overflow: visible !important; /* override overflow:hidden that was causing the clip */
+  line-height: 1.2 !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+  white-space: normal !important;
+}
+.falcons-cart-drawer__protection-note {
+  font-size: 0.74rem !important;
+  line-height: 1.25 !important;
+}
+
+/* --- B. Upsell card compact layout --------------------------
+   Goal: drop ~30–40% of vertical footprint so main cart items
+   don't get pushed out of view. Strategy:
+     • shrink media to 56×56 (was 68px column)
+     • collapse copy gap
+     • put Add button on the same baseline as the price (right)
+     • shrink title to 2-line clamp at 0.84rem
+     • shrink select height
+   If the product is single-variant the snippet doesn't render
+   the select, the `select` grid-area row collapses and the
+   card becomes 2 rows: title / price+add. */
+.falcons-cart-drawer__upsells {
+  margin-top: 0.45rem !important; /* override FB10 0.55rem */
+  padding: 0.5rem 0.55rem !important; /* override FB10 0.6rem */
+}
+.falcons-cart-drawer__upsells-head {
+  margin-bottom: 0.4rem !important;
+}
+.falcons-cart-drawer__upsells-head span {
+  font-size: 0.7rem !important;
+}
+.falcons-cart-drawer__upsells-head strong {
+  font-size: 0.78rem !important; /* override 0.82rem from birding-sections.css:3892 */
+}
+.falcons-cart-drawer__upsell {
+  grid-template-columns: 56px minmax(0, 1fr) !important; /* override 68px col */
+  gap: 0.55rem !important;
+  padding: 0.5rem 0.55rem !important;
+}
+.falcons-cart-drawer__upsell-media {
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 8px !important;
+}
+.falcons-cart-drawer__upsell-copy {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-areas:
+    "title    title"
+    "price    add"
+    "select   select" !important;
+  column-gap: 0.5rem !important;
+  row-gap: 0.32rem !important; /* override 0.36rem from birding-sections.css:3935 */
+  align-items: center !important;
+}
+.falcons-cart-drawer__upsell-copy h3 {
+  grid-area: title !important;
+  font-size: 0.84rem !important;
+  line-height: 1.22 !important;
+  -webkit-line-clamp: 2 !important; /* baseline rule already sets -webkit-box + overflow:hidden */
+  margin: 0 !important;
+}
+.falcons-cart-drawer__upsell-price-row {
+  grid-area: price !important;
+  gap: 0.4rem !important;
+  align-items: baseline !important;
+}
+.falcons-cart-drawer__upsell-price-row strong {
+  font-size: 0.92rem !important; /* override 1rem from birding-sections.css:3957 */
+}
+.falcons-cart-drawer__upsell-compare {
+  font-size: 0.78rem !important; /* override 0.92rem from birding-sections.css:3962 */
+}
+.falcons-cart-drawer__upsell-select-wrap {
+  grid-area: select !important;
+}
+.falcons-cart-drawer__upsell-select {
+  min-height: 1.85rem !important; /* override 2.2rem from birding-sections.css:3972 */
+  font-size: 0.78rem !important;
+  padding: 0.18rem 1.6rem 0.18rem 0.55rem !important;
+}
+.falcons-cart-drawer__upsell-copy button {
+  grid-area: add !important;
+  justify-self: end !important; /* override justify-self:start from birding-sections.css:3982 */
+  min-height: 1.85rem !important; /* override 2.12rem */
+  padding: 0.32rem 0.85rem !important;
+  font-size: 0.78rem !important;
+}
+
+/* --- C. Regular cart item small nudge ------------------------
+   FB10 already shrank padding. This shaves the media tile from
+   64px → 60px, tightens copy gap, and slims the qty pill. */
+.falcons-cart-drawer__item:not(.falcons-cart-drawer__item--shipping-protection) {
+  grid-template-columns: 60px minmax(0, 1fr) !important;
+  gap: 0.65rem !important;
+}
+.falcons-cart-drawer__item:not(.falcons-cart-drawer__item--shipping-protection) .falcons-cart-drawer__item-media {
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 8px !important;
+}
+.falcons-cart-drawer__item-copy {
+  gap: 0.32rem !important; /* override 0.45rem from birding-sections.css:3777 */
+}
+.falcons-cart-drawer__item-bottom strong {
+  font-size: 0.92rem !important;
+}
+.falcons-cart-drawer__qty {
+  min-height: 1.75rem !important;
+}
+.falcons-cart-drawer__qty button {
+  min-width: 1.5rem !important;
+  height: 1.55rem !important;
+  font-size: 0.85rem !important;
+}
+
+
+/* =============================================================
+   FB12 — cart drawer line item price stack + trash button.
+
+   When an item has a Shopify Function discount applied, render:
+     final_line_price     (red, bold, top — emphasises the saving)
+     original_line_price  (gray strikethrough, below)
+   The JS in falcons-commerce.js renders <s> with class
+   __price-compare so screen readers also announce the strikethrough.
+
+   When there is no discount (originalLinePrice == finalLinePrice)
+   the JS keeps the legacy single-<strong> markup, so this block
+   doesn't apply — no visual regression on full-price items.
+   ============================================================= */
+
+.falcons-cart-drawer__price-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.06rem;
+  text-align: right;
+  line-height: 1.1;
+}
+
+.falcons-cart-drawer__price-final {
+  color: #d92e2e !important;     /* sale red, matches FB3 bundle card spec */
+  font-weight: 800 !important;
+  font-size: 0.96rem !important;
+  letter-spacing: 0.005em;
+}
+
+.falcons-cart-drawer__price-compare {
+  color: rgba(17, 17, 17, 0.45);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: line-through;
+}
+
+/* FB12 — trash icon button replaces the &times; on each line.
+   The legacy birding-sections.css rule at .falcons-cart-drawer__item-top button
+   already removes border + sets background:transparent + cursor:pointer,
+   so we only normalise icon size + color here. */
+.falcons-cart-drawer__item-top .falcons-cart-drawer__item-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+  border-radius: 8px;
+  color: rgba(17, 17, 17, 0.55);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.falcons-cart-drawer__item-top .falcons-cart-drawer__item-remove:hover,
+.falcons-cart-drawer__item-top .falcons-cart-drawer__item-remove:focus-visible {
+  color: #d92e2e;
+  background: rgba(217, 46, 46, 0.08);
+}
+
+.falcons-cart-drawer__item-top .falcons-cart-drawer__item-remove svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+
+/* =============================================================
+   FB — Cart drawer item card uniformity.
+   1. Product title: single line with ellipsis overflow.
+   2. Fixed card height so all items look the same regardless of
+      title length or variant text.
+   3. Product thumbnail: 3:4 aspect ratio to match the product
+      page imagery.
+   ============================================================= */
+
+/* Title: 1-line with ellipsis */
+.falcons-cart-drawer__item-top a {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  max-width: calc(100% - 2rem) !important; /* leave room for trash icon */
+}
+
+/* Thumbnail: 3:4 portrait ratio, fixed width drives height */
+.falcons-cart-drawer__item:not(.falcons-cart-drawer__item--shipping-protection) .falcons-cart-drawer__item-media {
+  aspect-ratio: 3 / 4 !important;
+  width: 60px !important;
+  height: auto !important;
+  overflow: hidden !important;
+  border-radius: 8px !important;
+  flex: none !important;
+}
+
+.falcons-cart-drawer__item:not(.falcons-cart-drawer__item--shipping-protection) .falcons-cart-drawer__item-media img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+/* Variant text: also clamp to 1 line */
+.falcons-cart-drawer__item-copy > span {
+  display: block !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}

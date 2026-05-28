@@ -1,0 +1,148 @@
+{% liquid
+  assign all_products_url = routes.all_products_collection_url
+  assign fallback_product = blank
+  assign fallback_product_collection = settings.fallback_product_collection
+  if fallback_product_collection == blank and settings.fallback_product_collection_handle != blank
+    assign fallback_product_collection = collections[settings.fallback_product_collection_handle]
+  endif
+  if fallback_product_collection != blank
+    assign fallback_product = fallback_product_collection.products.first
+  endif
+%}
+
+<section class="bird-collection-showcase bird-collection-showcase--{{ section.id }}">
+  <div class="fashion-container">
+    <div class="bird-section-title-bar bird-section-title-bar--collections" data-file-label="{{ section.settings.section_file_label | escape }}">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="bird-section-eyebrow">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2>{{ section.settings.title }}</h2>
+      </div>
+      <span class="bird-title-binocular" aria-hidden="true"><span></span></span>
+    </div>
+
+    <div class="bird-collection-showcase__grid bird-collection-showcase__grid--{{ section.settings.columns_desktop }}">
+      {% for block in section.blocks %}
+        {% liquid
+          assign linked_collection = blank
+          if block.settings.collection != blank
+            assign linked_collection = collections[block.settings.collection]
+          endif
+
+          assign card_title = block.settings.title
+          if card_title == blank and linked_collection != blank
+            assign card_title = linked_collection.title
+          endif
+          if card_title == blank
+            assign card_title = section.settings.fallback_card_title
+          endif
+
+          assign card_text = block.settings.text
+          assign card_image = block.settings.image
+          if card_image == blank and linked_collection != blank
+            assign card_image = linked_collection.featured_image
+          endif
+          if card_image == blank and linked_collection != blank and linked_collection.products.first != blank
+            assign card_image = linked_collection.products.first.featured_image
+          endif
+          if card_image == blank and fallback_product != blank
+            assign card_image = fallback_product.images[forloop.index0] | default: fallback_product.featured_image
+          endif
+
+          assign card_link = block.settings.link
+          if card_link == blank and linked_collection != blank
+            assign card_link = linked_collection.url
+          endif
+          if card_link == blank
+            assign card_link = all_products_url
+          endif
+
+          assign card_button = block.settings.button_label | default: section.settings.fallback_card_button_label
+          assign card_badge = block.settings.badge_label | default: section.settings.card_badge_label
+          assign tone_number = forloop.index
+          assign image_width = 1200
+          assign image_height = 900
+          if card_image != blank
+            if card_image.width < image_width
+              assign image_width = card_image.width
+            endif
+            assign image_height = image_width | divided_by: card_image.aspect_ratio | round
+          endif
+        %}
+
+        <article class="bird-collection-showcase__card bird-collection-showcase__card--tone-{{ tone_number }}" {{ block.shopify_attributes }}>
+          <a class="bird-collection-showcase__link" href="{{ card_link }}" aria-label="{{ card_button | escape }}: {{ card_title | escape }}">
+            {% if card_image != blank %}
+              <img src="{{ card_image | image_url: width: 1200 }}" alt="{{ card_title | escape }}" loading="lazy" width="{{ image_width }}" height="{{ image_height }}" class="bird-collection-showcase__image">
+            {% else %}
+              <div class="bird-collection-showcase__fallback" aria-hidden="true"></div>
+            {% endif %}
+            <div class="bird-collection-showcase__shade"></div>
+            <div class="bird-collection-showcase__content bird-collection-showcase__content--{{ block.settings.text_position }}" data-badge="{{ card_badge | escape }}">
+              {% if block.settings.kicker != blank %}
+                <span class="bird-collection-showcase__kicker">{{ block.settings.kicker }}</span>
+              {% endif %}
+              <h3>{{ card_title }}</h3>
+              {% if card_text != blank %}
+                <p>{{ card_text }}</p>
+              {% endif %}
+              <span class="bird-collection-showcase__button">{{ card_button }}</span>
+            </div>
+          </a>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bird collection cards",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Trending Collections" },
+    { "type": "text", "id": "section_file_label", "label": "Section file label", "default": "Field file" },
+    { "type": "text", "id": "card_badge_label", "label": "Default card badge label", "default": "Habitat route" },
+    { "type": "text", "id": "fallback_card_title", "label": "Fallback card title", "default": "Birding collection" },
+    { "type": "text", "id": "fallback_card_button_label", "label": "Fallback card button label", "default": "Shop the collection" },
+    { "type": "select", "id": "columns_desktop", "label": "Desktop columns", "default": "2", "options": [
+      { "value": "2", "label": "2 columns" },
+      { "value": "3", "label": "3 columns" }
+    ] }
+  ],
+  "blocks": [
+    {
+      "type": "collection_card",
+      "name": "Collection card",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Image override" },
+        { "type": "text", "id": "kicker", "label": "Kicker" },
+        { "type": "text", "id": "badge_label", "label": "Badge label override" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Migration essentials" },
+        { "type": "textarea", "id": "text", "label": "Short text" },
+        { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the collection" },
+        { "type": "url", "id": "link", "label": "Link" },
+        { "type": "select", "id": "text_position", "label": "Text position", "default": "bottom", "options": [
+          { "value": "bottom", "label": "Bottom" },
+          { "value": "center", "label": "Center" },
+          { "value": "top", "label": "Top" }
+        ] }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Bird collection cards",
+      "blocks": [
+        { "type": "collection_card", "settings": { "title": "Migration is an earth right", "button_label": "Shop the collection" } },
+        { "type": "collection_card", "settings": { "title": "Corduroy hats", "button_label": "Shop hats" } },
+        { "type": "collection_card", "settings": { "title": "Loons", "button_label": "Shop the collection" } },
+        { "type": "collection_card", "settings": { "title": "Owls of North America", "button_label": "Shop owls" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

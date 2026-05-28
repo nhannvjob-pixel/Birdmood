@@ -1,0 +1,26 @@
+/* ============================================================
+   _cart-drawer-fix.css
+   Scope: snippets/falcons-cart-drawer.liquid
+
+   The tier strip (.falcons-cart-drawer__tiers) was previously
+   pinned outside the scroll body so it stayed visible at all
+   times. Per user feedback (FB compact) it now lives INSIDE
+   .falcons-cart-drawer__body so it scrolls naturally with the
+   cart items — giving more visible space to the item list.
+
+   The tier was moved into __body in the Liquid snippet, so the
+   :has() flex-column layout that kept it pinned is no longer
+   needed. The original grid layout in birding-sections.css
+   (grid-template-rows: auto auto minmax(0,1fr) auto) now has
+   exactly 4 children again (head | progress | body | foot) and
+   the body's overflow-y: auto works correctly.
+
+   This file is kept as a placeholder so the <link> tag in
+   layout/theme.liquid doesn't 404.
+   ============================================================ */
+
+/* Tier strip inside the body — add a small bottom margin so it
+   doesn't sit flush against the first cart item. */
+.falcons-cart-drawer__body > .falcons-cart-drawer__tiers {
+  margin: 0 0 0.65rem;
+}

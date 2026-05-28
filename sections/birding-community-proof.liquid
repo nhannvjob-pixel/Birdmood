@@ -1,0 +1,129 @@
+<section class="bird-community-proof">
+  <div class="fashion-container">
+    <div class="bird-community-proof__shell">
+      <div class="bird-community-proof__intro">
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+
+        <h2 class="fashion-heading bird-community-proof__title">{{ section.settings.title }}</h2>
+
+        {% if section.settings.description != blank %}
+          <p class="bird-community-proof__description">{{ section.settings.description }}</p>
+        {% endif %}
+
+        <div class="bird-community-proof__stats">
+          <div>
+            <strong>{{ section.settings.stat_one_value }}</strong>
+            <span>{{ section.settings.stat_one_label }}</span>
+          </div>
+          <div>
+            <strong>{{ section.settings.stat_two_value }}</strong>
+            <span>{{ section.settings.stat_two_label }}</span>
+          </div>
+          <div>
+            <strong>{{ section.settings.stat_three_value }}</strong>
+            <span>{{ section.settings.stat_three_label }}</span>
+          </div>
+        </div>
+
+        <div class="bird-community-proof__actions">
+          {% if section.settings.primary_label != blank and section.settings.primary_link != blank %}
+            <a class="fashion-button fashion-button--primary" href="{{ section.settings.primary_link }}">{{ section.settings.primary_label }}</a>
+          {% endif %}
+
+          {% if section.settings.secondary_label != blank and section.settings.secondary_link != blank %}
+            <a class="fashion-button fashion-button--ghost" href="{{ section.settings.secondary_link }}">{{ section.settings.secondary_label }}</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="bird-community-proof__quotes">
+        {% for block in section.blocks %}
+          <article class="bird-community-proof__quote" {{ block.shopify_attributes }}>
+            {% if block.settings.kicker != blank %}
+              <span class="bird-community-proof__quote-kicker">{{ block.settings.kicker }}</span>
+            {% endif %}
+
+            <p class="bird-community-proof__quote-text">{{ block.settings.quote }}</p>
+
+            <div class="bird-community-proof__quote-meta">
+              <strong>{{ block.settings.author }}</strong>
+              {% if block.settings.meta != blank %}
+                <span>{{ block.settings.meta }}</span>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding community proof",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Community trust and conversion" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Animal-first apparel brands convert better when the store feels trusted by a real niche" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Mix social proof, quick operational trust, and birding-community specificity so shoppers feel like the store is made for people like them, not for everyone at once." },
+    { "type": "text", "id": "stat_one_value", "label": "Stat one value", "default": "4.8/5" },
+    { "type": "text", "id": "stat_one_label", "label": "Stat one label", "default": "Customer rating direction" },
+    { "type": "text", "id": "stat_two_value", "label": "Stat two value", "default": "48h" },
+    { "type": "text", "id": "stat_two_label", "label": "Stat two label", "default": "Support response target" },
+    { "type": "text", "id": "stat_three_value", "label": "Stat three value", "default": "Club" },
+    { "type": "text", "id": "stat_three_label", "label": "Stat three label", "default": "Bulk-order ready" },
+    { "type": "text", "id": "primary_label", "label": "Primary CTA label", "default": "Read support routes" },
+    { "type": "url", "id": "primary_link", "label": "Primary CTA link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary CTA label", "default": "Plan a group order" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary CTA link" }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "name": "Quote card",
+      "settings": [
+        { "type": "text", "id": "kicker", "label": "Kicker", "default": "Field note" },
+        { "type": "textarea", "id": "quote", "label": "Quote", "default": "The shirt felt like it was made by people who actually know the difference between a backyard birder and a migration-weekend obsessive." },
+        { "type": "text", "id": "author", "label": "Author", "default": "Name or audience" },
+        { "type": "text", "id": "meta", "label": "Meta", "default": "Chapter member, festival shopper, or gift buyer" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Birding community proof",
+      "blocks": [
+        {
+          "type": "quote",
+          "settings": {
+            "kicker": "Backyard birder",
+            "quote": "It feels niche in the right way. The references are specific enough for bird people but still wearable outside the trail.",
+            "author": "Gift buyer",
+            "meta": "Bought for a daily birder"
+          }
+        },
+        {
+          "type": "quote",
+          "settings": {
+            "kicker": "Festival shopper",
+            "quote": "The product mix reads like an actual birding brand, not a random POD catalog with birds pasted on top.",
+            "author": "Event customer",
+            "meta": "Weekend migration trip"
+          }
+        },
+        {
+          "type": "quote",
+          "settings": {
+            "kicker": "Club order",
+            "quote": "The group-order angle is clear, which matters when people are buying for chapters, counts, and local events.",
+            "author": "Chapter organizer",
+            "meta": "Planning a bulk run"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

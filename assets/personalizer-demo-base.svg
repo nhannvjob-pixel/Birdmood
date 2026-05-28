@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 900" fill="none">
+  <defs>
+    <linearGradient id="bagBase" x1="550" y1="180" x2="550" y2="710" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6F1EA"/>
+      <stop offset="1" stop-color="#EAE3DA"/>
+    </linearGradient>
+    <radialGradient id="windowGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(347 444) rotate(90) scale(176)">
+      <stop stop-color="#F9FBFC"/>
+      <stop offset="1" stop-color="#D6DFE3"/>
+    </radialGradient>
+    <filter id="shadow" x="76" y="123" width="948" height="650" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#221C28" flood-opacity=".18"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="550" cy="730" rx="338" ry="34" fill="#D8D1C8" opacity=".55"/>
+
+  <g filter="url(#shadow)">
+    <rect x="140" y="180" width="820" height="520" rx="30" fill="url(#bagBase)"/>
+    <rect x="140" y="180" width="820" height="520" rx="30" stroke="#262834" stroke-width="8"/>
+    <path d="M260 180V84c0-10.493 8.507-19 19-19h14c10.493 0 19 8.507 19 19v96" stroke="#202330" stroke-width="18" stroke-linecap="round"/>
+    <path d="M782 180V84c0-10.493 8.507-19 19-19h14c10.493 0 19 8.507 19 19v96" stroke="#202330" stroke-width="18" stroke-linecap="round"/>
+    <path d="M278 180L304 84" stroke="#2D3140" stroke-width="12" stroke-linecap="round"/>
+    <path d="M802 180L826 84" stroke="#2D3140" stroke-width="12" stroke-linecap="round"/>
+    <path d="M346 282c-97.755 0-177 79.245-177 177s79.245 177 177 177c67.557 0 126.278-37.88 156.22-93.54V375.54C472.278 319.88 413.557 282 346 282Z" fill="url(#windowGlow)" stroke="#D6D0C8" stroke-width="10"/>
+    <circle cx="346" cy="444" r="118" stroke="#F8F5F1" stroke-width="7" opacity=".75" stroke-dasharray="10 10"/>
+    <rect x="468" y="230" width="178" height="54" rx="16" fill="#353A49" fill-opacity=".18" stroke="#F9F5EF" stroke-width="4"/>
+    <path d="M628 515h148" stroke="#F6F1EA" stroke-width="6" stroke-linecap="round" opacity=".95"/>
+    <path d="M628 492l20 10 18-28 24 52 22-37 22 18 18-34 16 20 16-6" stroke="#F6F1EA" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+    <path d="M847 248l32 28-14 18-18-16v52h-28v-52l-18 16-14-18 32-28 14-54h14l14 54Z" fill="#D7D2CC" stroke="#5B5E69" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M847 238v94" stroke="#5B5E69" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

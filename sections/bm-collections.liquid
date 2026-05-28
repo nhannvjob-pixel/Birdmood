@@ -1,0 +1,135 @@
+<div class="bm-home">
+  <section class="bm-section bm-section--white">
+    <div class="bm-container">
+      <header class="bm-section__header bm-section__header--center bm-section__header--spaced">
+        <h2>{{ section.settings.collections_heading }}</h2>
+        <p>{{ section.settings.collections_text }}</p>
+      </header>
+      <div class="bm-collection-grid">
+        {% for block in section.blocks %}
+          {% assign collection = block.settings.collection %}
+          {% assign card_modifier = '' %}
+          {% assign card_shade_modifier = '' %}
+          
+          {% if block.settings.layout == 'tall' %}
+            {% assign card_modifier = ' bm-collection-card--tall' %}
+          {% elsif block.settings.layout == 'wide' %}
+            {% assign card_modifier = ' bm-collection-card--wide' %}
+            {% assign card_shade_modifier = ' bm-collection-card__shade--side' %}
+          {% endif %}
+          
+          {% assign url = collection.url | default: block.settings.url | default: routes.collections_url %}
+          {% assign title = block.settings.title | default: collection.title | default: 'Collection title' %}
+          
+          <a class="bm-collection-card{{ card_modifier }}" href="{{ url }}" {{ block.shopify_attributes }}>
+            {% assign bg_style = '' %}
+            {% if block.settings.image != blank %}
+              {% assign bg_url = block.settings.image | image_url: width: 800 %}
+              {% assign bg_style = 'background-image: url(' | append: bg_url | append: ');' %}
+            {% elsif collection.featured_image != blank %}
+              {% assign bg_url = collection.featured_image | image_url: width: 800 %}
+              {% assign bg_style = 'background-image: url(' | append: bg_url | append: ');' %}
+            {% endif %}
+            
+            <span class="bm-layout-image bm-layout-image--collection" {% if bg_style != blank %}style="{{ bg_style }}"{% endif %} aria-hidden="true"></span>
+            <span class="bm-collection-card__shade{{ card_shade_modifier }}"></span>
+            <span class="bm-collection-card__content">
+              {% if block.settings.eyebrow != blank %}<small>{{ block.settings.eyebrow }}</small>{% endif %}
+              <strong>{{ title }}</strong>
+              {% if block.settings.description != blank %}<em>{{ block.settings.description }}</em>{% endif %}
+              <span>
+                {% if block.settings.count_label != blank %}<i>{{ block.settings.count_label }}</i>{% endif %}
+                {% if block.settings.cta_label != blank %}<b>{{ block.settings.cta_label }}</b>{% endif %}
+              </span>
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "BM - Collections",
+  "settings": [
+    { "type": "text", "id": "collections_heading", "label": "Heading", "default": "Our Collections" },
+    { "type": "textarea", "id": "collections_text", "label": "Text", "default": "Each collection is a journey through a different corner of the natural world - find yours" }
+  ],
+  "blocks": [
+    {
+      "type": "collection_card",
+      "name": "Collection card",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        {
+          "type": "select",
+          "id": "layout",
+          "label": "Card layout",
+          "options": [
+            { "value": "normal", "label": "Normal" },
+            { "value": "tall", "label": "Tall" },
+            { "value": "wide", "label": "Wide" }
+          ],
+          "default": "normal"
+        },
+        { "type": "image_picker", "id": "image", "label": "Custom image" },
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow text" },
+        { "type": "text", "id": "title", "label": "Custom title", "info": "Overrides collection title if set." },
+        { "type": "textarea", "id": "description", "label": "Description" },
+        { "type": "text", "id": "count_label", "label": "Product count label", "info": "E.g., 24 styles" },
+        { "type": "text", "id": "cta_label", "label": "Button label", "default": "Shop Now" },
+        { "type": "url", "id": "url", "label": "Custom URL", "info": "Overrides collection URL if set." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "BM - Collections",
+      "blocks": [
+        {
+          "type": "collection_card",
+          "settings": {
+            "layout": "tall",
+            "eyebrow": "Old-Growth Forest Series",
+            "title": "Pacific Northwest",
+            "description": "Inspired by the ancient forests of the PNW - towering Douglas firs, morning mist, and the birds that call them home.",
+            "count_label": "24 styles",
+            "cta_label": "Shop Collection"
+          }
+        },
+        {
+          "type": "collection_card",
+          "settings": {
+            "layout": "normal",
+            "eyebrow": "Meadow & Field Edition",
+            "title": "Golden Songbird",
+            "count_label": "18 styles",
+            "cta_label": "Shop Now"
+          }
+        },
+        {
+          "type": "collection_card",
+          "settings": {
+            "layout": "normal",
+            "eyebrow": "Raptor Edition",
+            "title": "Wild Eagle",
+            "count_label": "15 styles",
+            "cta_label": "Shop Now"
+          }
+        },
+        {
+          "type": "collection_card",
+          "settings": {
+            "layout": "wide",
+            "eyebrow": "Tropical Escape Series",
+            "title": "Parrot Paradise",
+            "count_label": "22 styles",
+            "cta_label": "Shop Collection"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,19 @@
+{% if paginate.parts.size > 0 %}
+  <nav class="fashion-pagination" aria-label="Pagination">
+    {% if paginate.previous %}
+      <a class="fashion-pagination-link" href="{{ paginate.previous.url }}">Previous</a>
+    {% endif %}
+
+    {% for part in paginate.parts %}
+      {% if part.is_link %}
+        <a class="fashion-pagination-link" href="{{ part.url }}">{{ part.title }}</a>
+      {% else %}
+        <span class="fashion-pagination-link is-current">{{ part.title }}</span>
+      {% endif %}
+    {% endfor %}
+
+    {% if paginate.next %}
+      <a class="fashion-pagination-link" href="{{ paginate.next.url }}">Next</a>
+    {% endif %}
+  </nav>
+{% endif %}

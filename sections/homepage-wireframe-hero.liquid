@@ -1,0 +1,553 @@
+{% liquid
+  assign all_products_url = routes.all_products_collection_url
+  assign primary_label = section.settings.primary_label
+  assign primary_link = section.settings.primary_link
+  if primary_link == blank
+    assign primary_link = all_products_url
+  endif
+  assign secondary_label = section.settings.secondary_label
+  assign secondary_link = section.settings.secondary_link
+%}
+
+{% liquid
+  assign hero_background_image = section.settings.hero_background_image
+  assign page_background_image = section.settings.page_background_image
+  assign full_bleed_hero_image = page_background_image | default: hero_background_image
+  assign hero_visual_mode = section.settings.hero_visual_mode | default: 'uploaded_image'
+  assign use_uploaded_banner_image = false
+  if hero_background_image != blank and hero_visual_mode == 'uploaded_image'
+    assign use_uploaded_banner_image = true
+  endif
+  assign show_generated_banner_art = true
+  if hero_visual_mode == 'none' or use_uploaded_banner_image
+    assign show_generated_banner_art = false
+  endif
+  assign banner_cta_label = section.settings.banner_cta_label | default: primary_label
+  assign banner_image_alt = section.settings.banner_image_alt | default: section.settings.banner_title | default: shop.name
+%}
+
+<section
+  class="fashion-home-hero-shell bird-home-hero-shell bird-home-hero-shell--editorial"
+  style="--bird-home-page-bg: {{ section.settings.page_background_color | default: '#ffffff' }}; --bird-home-banner-bg: {{ section.settings.banner_background_color | default: '#e7efe7' }}; --bird-home-copy-bg: {{ section.settings.hero_card_background_color | default: '#ffffff' }}; --bird-home-panel-bg: {{ section.settings.panel_background_color | default: '#ffffff' }}; --bird-home-grid-color: {{ section.settings.grid_line_color | default: '#dbe6dd' }};{% if page_background_image != blank %} --bird-home-bg-image: url('{{ page_background_image | image_url: width: 2200 }}');{% endif %}"
+>
+  <div class="bird-club-banner falcons-station-banner{% if use_uploaded_banner_image %} falcons-station-banner--has-image{% endif %}{% if full_bleed_hero_image != blank %} falcons-station-banner--photo{% endif %}" aria-labelledby="BirdClubBannerTitle-{{ section.id }}">
+    {% if full_bleed_hero_image != blank %}
+      <div class="falcons-station-banner__background" aria-hidden="true">
+        {{ full_bleed_hero_image | image_url: width: 2400 | image_tag: loading: 'eager', widths: '960, 1400, 1800, 2400', sizes: '100vw', alt: '' }}
+      </div>
+    {% endif %}
+    <div class="fashion-container bird-club-banner__inner">
+      <div class="bird-club-banner__art{% if use_uploaded_banner_image %} falcons-station-banner__art--image{% endif %}">
+        {% if use_uploaded_banner_image %}
+          <div class="falcons-station-banner__image-wrap">
+            {{ hero_background_image | image_url: width: 1600 | image_tag: class: 'falcons-station-banner__image', loading: 'eager', widths: '480, 720, 960, 1200, 1600', sizes: '(min-width: 990px) 760px, 92vw', alt: banner_image_alt }}
+          </div>
+        {% elsif show_generated_banner_art %}
+          <div class="bird-club-banner__flock falcons-station-banner__device" aria-hidden="true">
+            <span class="falcons-station-banner__scope"></span>
+            <span class="falcons-station-banner__wing falcons-station-banner__wing--left"></span>
+            <span class="falcons-station-banner__wing falcons-station-banner__wing--right"></span>
+            <span class="falcons-station-banner__route falcons-station-banner__route--one"></span>
+            <span class="falcons-station-banner__route falcons-station-banner__route--two"></span>
+          </div>
+        {% endif %}
+        {% if section.settings.banner_brand_label != blank %}
+          <span class="bird-club-banner__brand">{{ section.settings.banner_brand_label }}</span>
+        {% endif %}
+        {% if section.settings.banner_code != blank %}
+          <span class="falcons-station-banner__code">{{ section.settings.banner_code }}</span>
+        {% endif %}
+        {% if section.settings.banner_title != blank %}
+          <h2 id="BirdClubBannerTitle-{{ section.id }}" class="bird-club-banner__title">{{ section.settings.banner_title }}</h2>
+        {% endif %}
+        {% if section.settings.banner_subtitle != blank %}
+          <p class="bird-club-banner__subtitle">{{ section.settings.banner_subtitle }}</p>
+        {% endif %}
+        {% if section.settings.banner_seal != blank %}
+          <span class="bird-club-banner__seal">{{ section.settings.banner_seal }}</span>
+        {% endif %}
+      </div>
+      {% if banner_cta_label != blank and primary_link != blank %}
+        <a class="fashion-button fashion-button--dark bird-club-banner__cta" href="{{ primary_link }}">{{ banner_cta_label }}</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="fashion-container fashion-home-hero-grid bird-home-hero-grid">
+    <div class="fashion-home-hero-copy bird-home-hero-copy">
+      <div class="bird-hero-eyebrow-row">
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag bird-home-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        {% if section.settings.season_pill_text != blank %}
+          <span class="bird-hero-season-pill">{{ section.settings.season_pill_text }}</span>
+        {% endif %}
+      </div>
+
+      <h1 class="fashion-heading fashion-home-hero-title bird-home-title">{{ section.settings.title }}</h1>
+      <p class="fashion-home-hero-text bird-home-text">{{ section.settings.description }}</p>
+
+      <div class="fashion-home-hero-actions bird-home-actions">
+        {% if primary_label != blank and primary_link != blank %}
+          <a class="fashion-button fashion-button--primary" href="{{ primary_link }}">{{ primary_label }}</a>
+        {% endif %}
+        {% if secondary_label != blank and secondary_link != blank %}
+          <a class="fashion-button fashion-button--ghost" href="{{ secondary_link }}">{{ secondary_label }}</a>
+        {% endif %}
+      </div>
+
+      <div class="fashion-home-hero-metrics bird-home-metrics" aria-label="{{ section.settings.metrics_aria_label | escape }}">
+        {% for block in section.blocks %}
+          {% if block.type == 'metric' %}
+            <div class="fashion-home-hero-metric bird-home-metric" {{ block.shopify_attributes }}>
+              <strong>{{ block.settings.value }}</strong>
+              <span>{{ block.settings.label }}</span>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="fashion-home-hero-panel bird-home-panel bird-home-visual" aria-label="{{ section.settings.panel_aria_label | escape }}">
+      <div class="bird-home-visual__masthead">
+        <span>{{ section.settings.panel_eyebrow }}</span>
+        <strong>{{ section.settings.panel_title }}</strong>
+      </div>
+
+      <div class="bird-home-visual__art" aria-hidden="true">
+        <span class="bird-home-visual__sun"></span>
+        <span class="bird-home-visual__flight bird-home-visual__flight--one"></span>
+        <span class="bird-home-visual__flight bird-home-visual__flight--two"></span>
+
+        <div class="bird-home-visual__tee">
+          <span class="bird-home-visual__collar"></span>
+          <span class="bird-home-visual__bird"></span>
+          {% if section.settings.panel_visual_caption != blank %}
+            <span class="bird-home-visual__caption">{{ section.settings.panel_visual_caption }}</span>
+          {% endif %}
+        </div>
+
+        {% if section.settings.panel_note_top != blank %}
+          <div class="bird-home-visual__note bird-home-visual__note--top">{{ section.settings.panel_note_top }}</div>
+        {% endif %}
+        {% if section.settings.panel_note_bottom != blank %}
+          <div class="bird-home-visual__note bird-home-visual__note--bottom">{{ section.settings.panel_note_bottom }}</div>
+        {% endif %}
+      </div>
+
+      <div class="fashion-home-hero-panel-grid bird-home-panel-grid">
+        {% assign panel_number = 0 %}
+        {% for block in section.blocks %}
+          {% if block.type == 'panel_card' %}
+            {% liquid
+              assign panel_link = block.settings.link
+              if panel_link == blank
+                assign panel_link = all_products_url
+              endif
+            %}
+            {% assign panel_number = panel_number | plus: 1 %}
+            <article class="fashion-home-hero-linkcard bird-home-linkcard" {{ block.shopify_attributes }}>
+              <span class="bird-home-linkcard__index">0{{ panel_number }}</span>
+              <div>
+                <h3>{{ block.settings.title }}</h3>
+                <p>{{ block.settings.text }}</p>
+              </div>
+              <a href="{{ panel_link }}">{{ block.settings.link_label | default: section.settings.panel_card_link_label }}</a>
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  /* Theme editor visual controls for Falcons Field Hero */
+  #shopify-section-{{ section.id }} .bird-home-hero-shell--editorial {
+    background-color: var(--bird-home-page-bg, #ffffff);
+    {% if page_background_image != blank %}
+      background-image: var(--bird-home-bg-image);
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: cover;
+    {% endif %}
+  }
+
+  #shopify-section-{{ section.id }} .bird-club-banner {
+    background: var(--bird-home-banner-bg, #e7efe7) !important;
+  }
+
+  #shopify-section-{{ section.id }} .falcons-station-banner--has-image .bird-club-banner__art {
+    isolation: isolate;
+  }
+
+  #shopify-section-{{ section.id }} .falcons-station-banner__image-wrap {
+    position: absolute;
+    left: 50%;
+    top: clamp(4.3rem, 7vw, 6.2rem);
+    z-index: 0;
+    width: min(92vw, 760px);
+    height: clamp(230px, 27vw, 365px);
+    border: 1px solid rgba(23, 20, 18, 0.14);
+    border-radius: clamp(1.2rem, 2.4vw, 2rem);
+    background: #ffffff;
+    overflow: hidden;
+    transform: translateX(-50%);
+  }
+
+  #shopify-section-{{ section.id }} .falcons-station-banner__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  #shopify-section-{{ section.id }} .falcons-station-banner--has-image .bird-club-banner__brand,
+  #shopify-section-{{ section.id }} .falcons-station-banner--has-image .falcons-station-banner__code,
+  #shopify-section-{{ section.id }} .falcons-station-banner--has-image .bird-club-banner__title,
+  #shopify-section-{{ section.id }} .falcons-station-banner--has-image .bird-club-banner__subtitle,
+  #shopify-section-{{ section.id }} .falcons-station-banner--has-image .bird-club-banner__seal {
+    position: relative;
+    z-index: 2;
+  }
+
+  #shopify-section-{{ section.id }} .falcons-station-banner--has-image .bird-club-banner__brand {
+    left: auto;
+    top: auto;
+    transform: none;
+  }
+
+  #shopify-section-{{ section.id }} .bird-home-hero-copy {
+    background:
+      {% if section.settings.show_grid_background %}
+        linear-gradient(90deg, var(--bird-home-grid-color, #dbe6dd) 1px, transparent 1px) 0 0 / 42px 42px,
+      {% endif %}
+      var(--bird-home-copy-bg, #ffffff) !important;
+  }
+
+  #shopify-section-{{ section.id }} .bird-home-visual {
+    background: var(--bird-home-panel-bg, #ffffff) !important;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Falcons Field Hero",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Top graphic content"
+    },
+    {
+      "type": "text",
+      "id": "banner_brand_label",
+      "label": "Top graphic brand label",
+      "default": "Falcons Field Station"
+    },
+    {
+      "type": "text",
+      "id": "banner_code",
+      "label": "Top graphic code pill",
+      "default": "FS-01 / 38.9N 77.0W / DROP LOG ACTIVE"
+    },
+    {
+      "type": "textarea",
+      "id": "banner_title",
+      "label": "Top graphic title",
+      "default": "Field Station 01"
+    },
+    {
+      "type": "text",
+      "id": "banner_subtitle",
+      "label": "Top graphic subtitle",
+      "default": "Gear for the next sighting"
+    },
+    {
+      "type": "text",
+      "id": "banner_seal",
+      "label": "Top graphic seal",
+      "default": "FALCONS DEPT."
+    },
+    {
+      "type": "text",
+      "id": "banner_cta_label",
+      "label": "Top graphic CTA label",
+      "default": "Open the field kit"
+    },
+    {
+      "type": "header",
+      "content": "Main text content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Falcons Birding Dept. / Field Station 01"
+    },
+    {
+      "type": "text",
+      "id": "season_pill_text",
+      "label": "Small pill text",
+      "default": "Drop log: field-ready"
+    },
+    {
+      "type": "textarea",
+      "id": "title",
+      "label": "Title",
+      "default": "Outfit the next sighting."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Habitat-coded tees, field gifts, and club-run apparel built around the birds, places, and rituals that make a sighting feel personal."
+    },
+    {
+      "type": "text",
+      "id": "primary_label",
+      "label": "Primary CTA label",
+      "default": "Open field kit"
+    },
+    {
+      "type": "url",
+      "id": "primary_link",
+      "label": "Primary CTA link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_label",
+      "label": "Secondary CTA label",
+      "default": "Start club run"
+    },
+    {
+      "type": "url",
+      "id": "secondary_link",
+      "label": "Secondary CTA link"
+    },
+    {
+      "type": "text",
+      "id": "panel_eyebrow",
+      "label": "Panel eyebrow",
+      "default": "Station board"
+    },
+    {
+      "type": "text",
+      "id": "panel_title",
+      "label": "Panel title",
+      "default": "Choose your route"
+    },
+    {
+      "type": "text",
+      "id": "metrics_aria_label",
+      "label": "Metrics accessibility label",
+      "default": "Store highlights"
+    },
+    {
+      "type": "text",
+      "id": "panel_aria_label",
+      "label": "Panel accessibility label",
+      "default": "Featured shopping routes"
+    },
+    {
+      "type": "text",
+      "id": "panel_card_link_label",
+      "label": "Default panel card link label",
+      "default": "Explore"
+    },
+    {
+      "type": "text",
+      "id": "panel_visual_caption",
+      "label": "Panel visual caption",
+      "default": "Field issue tee"
+    },
+    {
+      "type": "text",
+      "id": "panel_note_top",
+      "label": "Panel note top",
+      "default": "Habitat coded"
+    },
+    {
+      "type": "text",
+      "id": "panel_note_bottom",
+      "label": "Panel note bottom",
+      "default": "Issue No. 01"
+    },
+    {
+      "type": "header",
+      "content": "Low-tech visual controls"
+    },
+    {
+      "type": "select",
+      "id": "hero_visual_mode",
+      "label": "Top graphic visual source",
+      "default": "uploaded_image",
+      "options": [
+        {
+          "value": "uploaded_image",
+          "label": "Use uploaded image when set"
+        },
+        {
+          "value": "generated",
+          "label": "Use coded Falcons illustration"
+        },
+        {
+          "value": "none",
+          "label": "No illustration"
+        }
+      ]
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_background_image",
+      "label": "Top graphic image / artwork"
+    },
+    {
+      "type": "text",
+      "id": "banner_image_alt",
+      "label": "Top graphic image alt text",
+      "default": "Falcons hero artwork"
+    },
+    {
+      "type": "image_picker",
+      "id": "page_background_image",
+      "label": "Whole hero background image"
+    },
+    {
+      "type": "color",
+      "id": "page_background_color",
+      "label": "Whole hero background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "banner_background_color",
+      "label": "Top graphic background color",
+      "default": "#e7efe7"
+    },
+    {
+      "type": "color",
+      "id": "hero_card_background_color",
+      "label": "Main text card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "panel_background_color",
+      "label": "Right panel background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_grid_background",
+      "label": "Show subtle grid on main card",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "grid_line_color",
+      "label": "Grid line color",
+      "default": "#dbe6dd"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "metric",
+      "name": "Metric",
+      "settings": [
+        {
+          "type": "text",
+          "id": "value",
+          "label": "Value",
+          "default": "FS-01"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Field-station issue system"
+        }
+      ]
+    },
+    {
+      "type": "panel_card",
+      "name": "Panel card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "New arrivals"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Habitat-coded graphics and easy-wearing field shirts for the current drop."
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link label",
+          "default": "Explore"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Falcons Field Hero",
+      "blocks": [
+        {
+          "type": "metric",
+          "settings": {
+            "value": "FS-01",
+            "label": "First field-station issue"
+          }
+        },
+        {
+          "type": "metric",
+          "settings": {
+            "value": "Route",
+            "label": "Shop by habitat or species"
+          }
+        },
+        {
+          "type": "metric",
+          "settings": {
+            "value": "Crew",
+            "label": "Club-run order friendly"
+          }
+        },
+        {
+          "type": "panel_card",
+          "settings": {
+            "title": "Field kit",
+            "text": "Start with the tees, hats, and small gear logged for this station issue."
+          }
+        },
+        {
+          "type": "panel_card",
+          "settings": {
+            "title": "Species map",
+            "text": "Browse backyard birds, raptors, shorebirds, and migration routes like a field map."
+          }
+        },
+        {
+          "type": "panel_card",
+          "settings": {
+            "title": "Club run desk",
+            "text": "Plan shirts, patches, and giftable merch for chapters, walks, festivals, and field trips.",
+            "link": ""
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

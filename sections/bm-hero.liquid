@@ -1,0 +1,99 @@
+<div class="bm-home">
+  <section class="bm-hero">
+    <div class="bm-hero__bg" aria-hidden="true"></div>
+    <svg class="bm-hero__birds bm-hero__birds--one" width="80" height="50" viewBox="0 0 80 50" fill="none" aria-hidden="true">
+      <path d="M0 25 Q20 5 40 20 Q60 5 80 15" stroke="currentColor" stroke-width="2"/>
+      <path d="M10 30 Q25 10 40 25 Q55 10 70 20" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+    <svg class="bm-hero__birds bm-hero__birds--two" width="50" height="30" viewBox="0 0 50 30" fill="none" aria-hidden="true">
+      <path d="M0 15 Q12 3 25 12 Q38 3 50 9" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+
+    <div class="bm-container bm-hero__inner">
+      <div class="bm-hero__grid">
+        <div class="bm-hero__copy">
+          <div class="bm-hero__pill">
+            <span></span>
+            {{ section.settings.hero_badge_text }}
+          </div>
+          <h1>
+            {{ section.settings.hero_heading_line_1 }}
+            <span>{{ section.settings.hero_heading_accent }}</span>
+            {{ section.settings.hero_heading_line_2 }}
+          </h1>
+          <p>{{ section.settings.hero_text }}</p>
+          <div class="bm-hero__actions">
+            <a class="bm-button bm-button--gold" href="{{ section.settings.hero_primary_link | default: '#bestsellers' }}">
+              {{ section.settings.hero_primary_label }}
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </a>
+            <a class="bm-button bm-button--outline" href="{{ section.settings.hero_secondary_link | default: routes.all_products_collection_url }}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              {{ section.settings.hero_secondary_label }}
+            </a>
+          </div>
+          <div class="bm-hero__stats">
+            <div><strong>{{ section.settings.hero_stat_1_value }}</strong><span>{{ section.settings.hero_stat_1_label }}</span></div>
+            <div><strong>{{ section.settings.hero_stat_2_value }}</strong><span>{{ section.settings.hero_stat_2_label }}</span></div>
+            <div><strong>{{ section.settings.hero_stat_3_value }}</strong><span>{{ section.settings.hero_stat_3_label }}</span></div>
+          </div>
+        </div>
+
+        <div class="bm-hero__visual">
+          <div class="bm-hero__photo">
+            {% if section.settings.hero_image != blank %}
+              <img src="{{ section.settings.hero_image | image_url: width: 900 }}" alt="{{ section.settings.hero_image_alt | escape }}" width="{{ section.settings.hero_image.width }}" height="{{ section.settings.hero_image.height }}" loading="lazy">
+            {% else %}
+              <span class="bm-layout-image bm-layout-image--hero-photo" aria-hidden="true"></span>
+            {% endif %}
+          </div>
+          <div class="bm-hero__drop-card">
+            <strong>{{ section.settings.hero_card_title }}</strong>
+            <span>{{ section.settings.hero_card_text }}</span>
+            <small>{{ section.settings.hero_card_rating }} <em>{{ section.settings.hero_card_meta }}</em></small>
+          </div>
+          <div class="bm-hero__save-card">
+            <span>{{ section.settings.hero_save_label }}</span>
+            <strong>{{ section.settings.hero_save_value }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "BM - Hero",
+  "settings": [
+    { "type": "text", "id": "hero_badge_text", "label": "Badge text", "default": "New Drop - Summer 2025 Collection" },
+    { "type": "text", "id": "hero_heading_line_1", "label": "Heading line 1", "default": "Wear Your" },
+    { "type": "text", "id": "hero_heading_accent", "label": "Heading accent", "default": "Wild Side" },
+    { "type": "text", "id": "hero_heading_line_2", "label": "Heading line 2", "default": "Every Day" },
+    { "type": "textarea", "id": "hero_text", "label": "Hero text", "default": "Premium tees and hoodies for the birding community. Designed by bird lovers, worn in the field - featuring 50+ North American species." },
+    { "type": "text", "id": "hero_primary_label", "label": "Primary button label", "default": "Shop Now" },
+    { "type": "url", "id": "hero_primary_link", "label": "Primary button link" },
+    { "type": "text", "id": "hero_secondary_label", "label": "Secondary button label", "default": "Watch Our Story" },
+    { "type": "url", "id": "hero_secondary_link", "label": "Secondary button link" },
+    { "type": "image_picker", "id": "hero_image", "label": "Hero image" },
+    { "type": "text", "id": "hero_image_alt", "label": "Hero image alt text", "default": "Bird Mood hero image" },
+    { "type": "text", "id": "hero_card_title", "label": "Hero floating card title", "default": "🐦 Just Dropped" },
+    { "type": "text", "id": "hero_card_text", "label": "Hero floating card text", "default": "Forest Series 2025" },
+    { "type": "text", "id": "hero_card_rating", "label": "Floating card rating (optional)" },
+    { "type": "text", "id": "hero_card_meta", "label": "Floating card meta (optional)" },
+    { "type": "text", "id": "hero_save_label", "label": "Hero save label", "default": "SAVE" },
+    { "type": "text", "id": "hero_save_value", "label": "Hero save value", "default": "20%" },
+    { "type": "text", "id": "hero_stat_1_value", "label": "Stat 1 value", "default": "Bird-led" },
+    { "type": "text", "id": "hero_stat_1_label", "label": "Stat 1 label", "default": "Designs by birders" },
+    { "type": "text", "id": "hero_stat_2_value", "label": "Stat 2 value", "default": "Premium" },
+    { "type": "text", "id": "hero_stat_2_label", "label": "Stat 2 label", "default": "Heavyweight cotton" },
+    { "type": "text", "id": "hero_stat_3_value", "label": "Stat 3 value", "default": "Field-ready" },
+    { "type": "text", "id": "hero_stat_3_label", "label": "Stat 3 label", "default": "Daily wear, all seasons" }
+  ],
+  "presets": [
+    {
+      "name": "BM - Hero"
+    }
+  ]
+}
+{% endschema %}

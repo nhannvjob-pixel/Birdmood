@@ -1,0 +1,66 @@
+<section class="bm-search-page">
+  <div class="bm-container">
+    <header class="bm-search-page__header">
+      <h1>Search products</h1>
+      <form class="bm-search-page__form" action="{{ routes.search_url }}" method="get" role="search">
+        <label class="visually-hidden" for="SearchPageInput">Search products</label>
+        <input
+          id="SearchPageInput"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="Search tees, birds, gifts, and club orders"
+          autocomplete="off"
+        >
+        <input type="hidden" name="type" value="product">
+        <input type="hidden" name="options[prefix]" value="last">
+        <button type="submit">Search</button>
+      </form>
+    </header>
+
+    {%- if search.performed -%}
+      {%- paginate search.results by 48 -%}
+        {%- assign rendered_products = 0 -%}
+
+        <div class="bm-product-grid bm-search-page__grid">
+          {%- for item in search.results -%}
+            {%- if item.object_type == 'product' -%}
+              {%- assign rendered_products = rendered_products | plus: 1 -%}
+              {%- render 'birdmood-reference-product-card', product: item -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        {%- if rendered_products == 0 -%}
+          <p class="bm-search-page__empty">No products matched "{{ search.terms | escape }}".</p>
+        {%- endif -%}
+
+        {%- if paginate.pages > 1 -%}
+          <nav class="bird-collection-pagination bm-search-page__pagination" aria-label="Search results pagination">
+            {%- if paginate.previous -%}
+              <a href="{{ paginate.previous.url }}" rel="prev" aria-label="Previous page">‹</a>
+            {%- else -%}
+              <span class="is-disabled" aria-hidden="true">‹</span>
+            {%- endif -%}
+
+            {%- for part in paginate.parts -%}
+              {%- if part.is_link -%}
+                <a href="{{ part.url }}">{{ part.title }}</a>
+              {%- elsif part.title == '…' or part.title == '...' -%}
+                <span class="is-gap" aria-hidden="true">…</span>
+              {%- else -%}
+                <span class="is-current" aria-current="page">{{ part.title }}</span>
+              {%- endif -%}
+            {%- endfor -%}
+
+            {%- if paginate.next -%}
+              <a href="{{ paginate.next.url }}" rel="next" aria-label="Next page">›</a>
+            {%- else -%}
+              <span class="is-disabled" aria-hidden="true">›</span>
+            {%- endif -%}
+          </nav>
+        {%- endif -%}
+      {%- endpaginate -%}
+    {%- endif -%}
+  </div>
+</section>

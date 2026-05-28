@@ -1,0 +1,103 @@
+/* =============================================================
+   _cart-drawer-promo.css
+   FB9: Auto-applied promotion tag chip rendered above Subtotal
+   inside the cart drawer footer. Driven by
+   `data-cart-drawer-promo` toggled in assets/falcons-commerce.js
+   based on non-protection item count + newsletter subscription.
+
+   Token strategy: re-use the existing `--falcons-secondary`
+   forest token declared inside palette A/B in
+   _palette-experiments.css. Fallback hex `#1f3329` mirrors the
+   pattern already used by _bundle-card-fix.css so the chip still
+   renders when no palette is active.
+   ============================================================= */
+
+.falcons-cart-drawer__promo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.6rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 8px;
+  background: var(--falcons-secondary, #1f3329); /* token-first, hex fallback */
+  color: #ffffff;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.falcons-cart-drawer__promo[hidden] {
+  display: none;
+}
+
+.falcons-cart-drawer__promo-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.falcons-cart-drawer__promo-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.falcons-cart-drawer__promo-copy strong {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.falcons-cart-drawer__promo-copy span {
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 500;
+}
+
+/* If the promo copy ends up with empty subtitle (e.g. realCount===1
+   "add 1 more" hint where we deliberately blank the sub line),
+   collapse the gap so the chip stays a single visual line. */
+.falcons-cart-drawer__promo-copy span:empty {
+  display: none;
+}
+
+
+/* =============================================================
+   FB compact — promo chip single-row layout.
+   JS now merges title + subtitle into one string separated by " · "
+   so we only need the title node. The chip becomes a single flex
+   row: [★ icon] [text] — no stacked copy block needed.
+   ============================================================= */
+
+/* Override the column-stack layout from the original block above. */
+.falcons-cart-drawer__promo {
+  flex-direction: row !important;
+  align-items: center !important;
+  padding: 0.42rem 0.75rem !important;
+  gap: 0.5rem !important;
+  font-size: 0.76rem !important;
+}
+
+/* The copy block no longer needs to stack — just show inline. */
+.falcons-cart-drawer__promo-copy {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+.falcons-cart-drawer__promo-copy strong {
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Sub-line is now always empty (JS sets it to ''), keep hidden. */
+.falcons-cart-drawer__promo-copy span:empty {
+  display: none !important;
+}
+
+.falcons-cart-drawer__promo-icon {
+  font-size: 0.82rem !important;
+  flex: none !important;
+}

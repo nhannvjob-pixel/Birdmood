@@ -1,0 +1,484 @@
+{%- liquid
+  assign ga4_measurement_id = settings.google_analytics_id | default: settings.ga4_measurement_id
+  assign meta_pixel_id = settings.facebook_pixel_id | default: settings.meta_pixel_id
+  assign tiktok_pixel_id = settings.tiktok_pixel_id
+  assign google_ads_conversion_id = settings.google_ads_conversion_id
+  assign google_ads_conversion_label = settings.google_ads_conversion_label
+  assign gtag_loader_id = ga4_measurement_id
+  if gtag_loader_id == blank
+    assign gtag_loader_id = google_ads_conversion_id
+  endif
+  assign currency_code = cart.currency.iso_code | default: shop.currency
+  assign current_variant = blank
+  if product != blank
+    assign current_variant = product.selected_or_first_available_variant
+  endif
+-%}
+
+{%- if gtag_loader_id != blank -%}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ gtag_loader_id | escape }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    {%- if ga4_measurement_id != blank -%}
+      gtag('config', '{{ ga4_measurement_id | escape }}');
+    {%- endif -%}
+    {%- if google_ads_conversion_id != blank -%}
+      gtag('config', '{{ google_ads_conversion_id | escape }}');
+    {%- endif -%}
+  </script>
+{%- endif -%}
+
+{%- if meta_pixel_id != blank -%}
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '{{ meta_pixel_id | escape }}');
+    fbq('track', 'PageView');
+  </script>
+  <noscript>
+    <img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id={{ meta_pixel_id | escape }}&ev=PageView&noscript=1"
+    >
+  </noscript>
+{%- endif -%}
+
+{%- if tiktok_pixel_id != blank -%}
+  <script>
+    !function (w, d, t) {
+      w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
+      ttq.load('{{ tiktok_pixel_id | escape }}');
+      ttq.page();
+    }(window, document, 'ttq');
+  </script>
+{%- endif -%}
+
+<script>
+  window.falconsTracking = window.falconsTracking || {};
+  window.falconsTracking.pageType = {{ request.page_type | json }};
+  window.falconsTracking.currency = {{ currency_code | json }};
+  window.falconsTracking.shopName = {{ shop.name | json }};
+  window.falconsTracking.googleAdsConversionId = {{ google_ads_conversion_id | json }};
+  window.falconsTracking.googleAdsConversionLabel = {{ google_ads_conversion_label | json }};
+  window.falconsTracking.product = {% if product != blank and current_variant != blank %}
+    {
+      id: {{ product.id | json }},
+      title: {{ product.title | json }},
+      vendor: {{ product.vendor | json }},
+      type: {{ product.type | json }},
+      currentVariantId: {{ current_variant.id | json }},
+      currentVariantTitle: {{ current_variant.title | json }},
+      currentVariantPrice: {{ current_variant.price | divided_by: 100.0 }},
+      variants: {
+        {% for variant in product.variants %}
+          {{ variant.id | json }}: {
+            id: {{ variant.id | json }},
+            title: {{ variant.title | json }},
+            price: {{ variant.price | divided_by: 100.0 }},
+            sku: {{ variant.sku | json }},
+            available: {{ variant.available | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      }
+    }
+  {% else %}
+    null
+  {% endif %};
+  window.falconsTracking.cart = {% if cart.item_count > 0 %}
+    {
+      itemCount: {{ cart.item_count | json }},
+      total: {{ cart.total_price | divided_by: 100.0 }},
+      items: [
+        {% for item in cart.items %}
+          {
+            id: {{ item.variant_id | json }},
+            productId: {{ item.product_id | json }},
+            title: {{ item.product.title | json }},
+            variant: {{ item.variant.title | json }},
+            brand: {{ item.product.vendor | json }},
+            category: {{ item.product.type | json }},
+            price: {{ item.final_price | divided_by: 100.0 }},
+            quantity: {{ item.quantity | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ]
+    }
+  {% else %}
+    null
+  {% endif %};
+  window.falconsTracking.purchase = {% if order != blank %}
+    {
+      id: {{ order.order_number | json }},
+      currency: {{ order.currency | json }},
+      value: {{ order.total_price | divided_by: 100.0 }},
+      tax: {{ order.tax_price | divided_by: 100.0 }},
+      shipping: {{ order.shipping_price | divided_by: 100.0 }},
+      coupon: {% if order.discount_applications.size > 0 %}{{ order.discount_applications[0].title | json }}{% else %}null{% endif %},
+      items: [
+        {% for line_item in order.line_items %}
+          {
+            id: {{ line_item.variant_id | default: line_item.product_id | json }},
+            productId: {{ line_item.product_id | json }},
+            title: {{ line_item.title | json }},
+            variant: {{ line_item.variant.title | json }},
+            brand: {{ line_item.vendor | default: line_item.product.vendor | json }},
+            category: {{ line_item.product.type | json }},
+            price: {{ line_item.final_price | divided_by: 100.0 }},
+            quantity: {{ line_item.quantity | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ]
+    }
+  {% else %}
+    null
+  {% endif %};
+</script>
+
+<script>
+  (function () {
+    var tracking = window.falconsTracking || {};
+
+    function toNumber(value) {
+      var number = Number(value);
+      return Number.isFinite(number) ? number : 0;
+    }
+
+    function parseMoney(value) {
+      var parsed = parseFloat(String(value || '').replace(/[^0-9.-]+/g, ''));
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function ga4(eventName, params) {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', eventName, params);
+      }
+    }
+
+    function meta(eventName, params) {
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', eventName, params);
+      }
+    }
+
+    function tiktok(eventName, params) {
+      if (window.ttq && typeof window.ttq.track === 'function') {
+        window.ttq.track(eventName, params);
+      }
+    }
+
+    function buildGa4Item(item, index) {
+      return {
+        item_id: String(item.id || ''),
+        item_name: item.title || '',
+        item_brand: item.brand || tracking.shopName || '',
+        item_category: item.category || '',
+        item_variant: item.variant || '',
+        price: toNumber(item.price),
+        quantity: Math.max(1, parseInt(item.quantity || 1, 10)),
+        index: index
+      };
+    }
+
+    function buildMetaContentItem(item) {
+      return {
+        id: String(item.id || ''),
+        quantity: Math.max(1, parseInt(item.quantity || 1, 10)),
+        item_price: toNumber(item.price)
+      };
+    }
+
+    function buildViewItemPayload(item) {
+      var quantity = Math.max(1, parseInt(item.quantity || 1, 10));
+      var value = toNumber(item.price) * quantity;
+      return {
+        id: String(item.id || ''),
+        title: item.title || '',
+        variant: item.variant || '',
+        brand: item.brand || tracking.shopName || '',
+        category: item.category || '',
+        price: toNumber(item.price),
+        quantity: quantity,
+        value: value
+      };
+    }
+
+    function normalizeCart(cart) {
+      if (!cart) return null;
+      var items = Array.isArray(cart.items) ? cart.items : [];
+      return {
+        itemCount: Number(cart.item_count || cart.itemCount || items.length || 0),
+        total: toNumber(cart.total_price || cart.total || 0) / 100,
+        currency: cart.currency || tracking.currency,
+        items: items.map(function (item) {
+          return {
+            id: item.variant_id || item.id || item.product_id,
+            productId: item.product_id || '',
+            title: item.product_title || item.title || '',
+            variant: item.variant_title || item.variant || '',
+            brand: item.vendor || '',
+            category: item.product_type || item.category || '',
+            price: toNumber(item.final_price || item.price || 0) / 100,
+            quantity: Math.max(1, parseInt(item.quantity || 1, 10))
+          };
+        })
+      };
+    }
+
+    function resolveProductItem(variantId, form) {
+      var product = tracking.product || {};
+      var variant = product.variants && product.variants[String(variantId)] ? product.variants[String(variantId)] : null;
+      var datasetPrice = form ? parseMoney(form.dataset.price) : 0;
+      var datasetName = form ? form.dataset.productName : '';
+      var datasetType = form ? form.dataset.productType : '';
+      var datasetBrand = form ? form.dataset.productVendor : '';
+      var item = {
+        id: variantId,
+        title: product.title || datasetName || '',
+        variant: '',
+        brand: product.vendor || datasetBrand || tracking.shopName || '',
+        category: product.type || datasetType || '',
+        price: datasetPrice
+      };
+
+      if (variant) {
+        item.title = product.title || datasetName || '';
+        item.variant = variant.title || '';
+        item.price = toNumber(variant.price);
+      }
+
+      return item;
+    }
+
+    function resolveDrawerItem(addButton) {
+      var card = addButton ? addButton.closest('[data-cart-upsell-product-id]') : null;
+      var select = card ? card.querySelector('[data-cart-drawer-variant-select]') : null;
+      var option = select ? select.options[select.selectedIndex] : null;
+      var titleNode = card ? card.querySelector('h3 a, h3') : null;
+      var priceNode = card ? card.querySelector('[data-cart-drawer-upsell-price]') : null;
+      return {
+        id: addButton ? addButton.dataset.cartDrawerAdd : '',
+        title: titleNode ? titleNode.textContent.trim() : '',
+        variant: option ? option.textContent.trim() : '',
+        brand: tracking.shopName || '',
+        category: '',
+        price: option ? parseMoney(option.dataset.price) : parseMoney(priceNode ? priceNode.textContent : '')
+      };
+    }
+
+    function sendViewItem(item) {
+      var payload = buildViewItemPayload(item);
+      ga4('view_item', {
+        currency: tracking.currency,
+        value: payload.value,
+        items: [buildGa4Item(payload, 1)]
+      });
+      meta('ViewContent', {
+        content_ids: [payload.id],
+        content_type: 'product',
+        content_name: payload.title,
+        content_category: payload.category,
+        value: payload.value,
+        currency: tracking.currency
+      });
+      tiktok('ViewContent', {
+        content_id: payload.id,
+        content_type: 'product',
+        content_name: payload.title,
+        value: payload.value,
+        currency: tracking.currency
+      });
+    }
+
+    function sendCartView(cart) {
+      if (!cart || !cart.items || !cart.items.length) return;
+      var ids = cart.items.map(function (item) { return String(item.id || ''); });
+      ga4('view_cart', {
+        currency: cart.currency || tracking.currency,
+        value: toNumber(cart.total),
+        items: cart.items.map(buildGa4Item)
+      });
+      meta('ViewContent', {
+        content_ids: ids,
+        content_type: 'product',
+        content_name: 'Cart',
+        contents: cart.items.map(buildMetaContentItem),
+        value: toNumber(cart.total),
+        currency: cart.currency || tracking.currency,
+        num_items: cart.itemCount || cart.items.length
+      });
+      tiktok('ViewContent', {
+        content_id: ids.join(','),
+        content_type: 'product',
+        content_name: 'Cart',
+        value: toNumber(cart.total),
+        currency: cart.currency || tracking.currency,
+        quantity: cart.itemCount || cart.items.length
+      });
+    }
+
+    function sendAddToCart(item, quantity) {
+      var count = Math.max(1, parseInt(quantity || 1, 10));
+      var value = toNumber(item.price) * count;
+      var payload = {
+        id: item.id,
+        title: item.title,
+        variant: item.variant,
+        brand: item.brand || tracking.shopName || '',
+        category: item.category || '',
+        price: toNumber(item.price),
+        quantity: count
+      };
+
+      ga4('add_to_cart', {
+        currency: tracking.currency,
+        value: value,
+        items: [buildGa4Item(payload, 1)]
+      });
+      meta('AddToCart', {
+        content_ids: [String(payload.id || '')],
+        content_type: 'product',
+        contents: [buildMetaContentItem(payload)],
+        value: value,
+        currency: tracking.currency
+      });
+      tiktok('AddToCart', {
+        content_id: String(payload.id || ''),
+        content_type: 'product',
+        quantity: count,
+        value: value,
+        currency: tracking.currency
+      });
+    }
+
+    function sendBeginCheckout(cart) {
+      if (!cart || !cart.items || !cart.items.length) return;
+      var ids = cart.items.map(function (item) { return String(item.id || ''); });
+      ga4('begin_checkout', {
+        currency: cart.currency || tracking.currency,
+        value: toNumber(cart.total),
+        items: cart.items.map(buildGa4Item)
+      });
+      meta('InitiateCheckout', {
+        content_ids: ids,
+        content_type: 'product',
+        contents: cart.items.map(buildMetaContentItem),
+        value: toNumber(cart.total),
+        currency: cart.currency || tracking.currency,
+        num_items: cart.itemCount || cart.items.length
+      });
+      tiktok('InitiateCheckout', {
+        content_id: ids.join(','),
+        content_type: 'product',
+        quantity: cart.itemCount || cart.items.length,
+        value: toNumber(cart.total),
+        currency: cart.currency || tracking.currency
+      });
+    }
+
+    function sendPurchase(purchase) {
+      if (!purchase || !purchase.id) return;
+
+      try {
+        if (window.sessionStorage) {
+          var purchaseKey = 'falcons-purchase-' + purchase.id;
+          if (window.sessionStorage.getItem(purchaseKey)) return;
+          window.sessionStorage.setItem(purchaseKey, '1');
+        }
+      } catch (error) {
+        // Ignore storage errors.
+      }
+
+      ga4('purchase', {
+        transaction_id: String(purchase.id),
+        value: toNumber(purchase.value),
+        tax: toNumber(purchase.tax),
+        shipping: toNumber(purchase.shipping),
+        currency: purchase.currency || tracking.currency,
+        coupon: purchase.coupon || undefined,
+        items: (purchase.items || []).map(buildGa4Item)
+      });
+      meta('Purchase', {
+        content_ids: (purchase.items || []).map(function (item) { return String(item.id || ''); }),
+        content_type: 'product',
+        contents: (purchase.items || []).map(buildMetaContentItem),
+        value: toNumber(purchase.value),
+        currency: purchase.currency || tracking.currency,
+        num_items: (purchase.items || []).length
+      });
+      tiktok('CompletePayment', {
+        content_id: String(purchase.id),
+        content_type: 'product',
+        quantity: (purchase.items || []).length,
+        value: toNumber(purchase.value),
+        currency: purchase.currency || tracking.currency
+      });
+
+      if (tracking.googleAdsConversionId && tracking.googleAdsConversionLabel && typeof window.gtag === 'function') {
+        window.gtag('event', 'conversion', {
+          send_to: tracking.googleAdsConversionId + '/' + tracking.googleAdsConversionLabel,
+          value: toNumber(purchase.value),
+          currency: purchase.currency || tracking.currency,
+          transaction_id: String(purchase.id)
+        });
+      }
+    }
+
+    if (tracking.product && tracking.product.currentVariantId) {
+      sendViewItem({
+        id: tracking.product.currentVariantId,
+        title: tracking.product.title,
+        variant: tracking.product.currentVariantTitle,
+        brand: tracking.product.vendor || tracking.shopName || '',
+        category: tracking.product.type || '',
+        price: tracking.product.currentVariantPrice,
+        quantity: 1
+      });
+    }
+
+    if (tracking.cart && tracking.cart.itemCount > 0) {
+      sendCartView(tracking.cart);
+    }
+
+    if (tracking.purchase) {
+      sendPurchase(tracking.purchase);
+    }
+
+    window.addEventListener('lbSECartUpdated', function (event) {
+      if (!event.detail || !event.detail.cart) return;
+      tracking.cart = normalizeCart(event.detail.cart);
+    });
+
+    document.addEventListener('submit', function (event) {
+      var form = event.target.closest('form[action*="/cart/add"]');
+      if (!form || form.dataset.cartDrawerIgnore === 'true') return;
+      var quantityNode = form.querySelector('[name="quantity"]');
+      var variantNode = form.querySelector('[name="id"]');
+      var quantity = quantityNode ? Math.max(1, parseInt(quantityNode.value || '1', 10)) : 1;
+      var variantId = variantNode ? String(variantNode.value || '') : '';
+      var item = resolveProductItem(variantId, form);
+      if (!item.id) return;
+      sendAddToCart(item, quantity);
+    }, true);
+
+    document.addEventListener('click', function (event) {
+      var checkoutButton = event.target.closest('[data-checkout-button]');
+      if (checkoutButton) {
+        sendBeginCheckout(tracking.cart || null);
+        return;
+      }
+
+      var addButton = event.target.closest('[data-cart-drawer-add]');
+      if (addButton) {
+        var item = resolveDrawerItem(addButton);
+        if (item.id) sendAddToCart(item, 1);
+      }
+    }, true);
+  }());
+</script>

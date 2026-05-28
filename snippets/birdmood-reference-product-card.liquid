@@ -1,0 +1,207 @@
+{%- comment -%}
+  Birdmood Reference product card
+  ----------------------------------------------------------------
+  Two render modes (auto-detected):
+
+  1. REAL PRODUCT MODE – pass `product` (a Shopify product object).
+     Everything (title, url, price, compare-at, image, color swatches,
+     sold-out / sale badge) is derived from the product itself.
+
+       {% render 'birdmood-reference-product-card', product: my_product %}
+
+  2. MANUAL MODE – pass individual strings. Used by the homepage
+     section's CSV fallback so existing manual content keeps working.
+
+       {% render 'birdmood-reference-product-card',
+            name: 'Tee', price: '$29', colors: '#000,#fff', url: '/foo' %}
+
+  Optional overrides (work in both modes):
+    - swatch_limit (default 6)
+    - reviews / rating (only used in manual mode; real-product mode
+      shows them only when the merchant has populated metafields,
+      otherwise the rating block is hidden)
+{%- endcomment -%}
+
+{%- liquid
+  assign swatch_limit = swatch_limit | default: 6
+
+  comment
+    Some callers pass `card_product` (e.g. birdmood-reference-product-grid wrapper)
+    and other callers pass `product` directly. Normalise here so the rest of the
+    snippet only deals with `product`.
+  endcomment
+  if product == blank and card_product != blank
+    assign product = card_product
+  endif
+
+  comment
+    FB1 follow-up: Package shipping protection là sản phẩm "ảo" — ẩn khỏi mọi
+    product grid (homepage, collection, You May Also Like, species tabs…).
+  endcomment
+  assign sp_handle = settings.shipping_protection_handle
+  if settings.shipping_protection_product != blank
+    assign sp_handle = settings.shipping_protection_product.handle
+  endif
+  assign skip_card = false
+  if product != blank and sp_handle != blank and product.handle == sp_handle
+    assign skip_card = true
+  endif
+-%}
+
+{%- unless skip_card -%}
+{%- liquid
+  if product != blank
+    assign card_url = product.url
+    assign card_name = product.title
+    assign card_id = product.id
+    assign card_handle = product.handle
+
+    assign card_price = product.price | money
+    assign card_compare = ''
+    assign card_discount = ''
+    if product.compare_at_price > product.price
+      assign card_compare = product.compare_at_price | money
+      assign card_discount = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price
+    endif
+
+    assign card_image = product.featured_image | default: product.featured_media.preview_image
+
+    comment
+      Hover swap: grab the second media image if available.
+    endcomment
+    assign card_hover_image = nil
+    if product.media.size > 1
+      assign card_hover_image = product.media[1].preview_image
+    endif
+
+    assign card_rating = ''
+    assign card_reviews = ''
+    if product.metafields.reviews.rating.value != blank
+      assign card_rating = product.metafields.reviews.rating.value.rating | default: product.metafields.reviews.rating.value
+    endif
+    if product.metafields.reviews.rating_count != blank
+      assign card_reviews = product.metafields.reviews.rating_count
+    endif
+
+    assign card_sold_out = false
+    if product.available == false
+      assign card_sold_out = true
+    endif
+
+    assign derived_colors = ''
+    for opt in product.options_with_values
+      assign opt_name_lower = opt.name | downcase
+      if opt_name_lower contains 'color' or opt_name_lower contains 'colour'
+        assign color_count = 0
+        for v in opt.values
+          if color_count < swatch_limit
+            assign hex = v | downcase | replace: ' ', '-'
+            assign derived_colors = derived_colors | append: ',' | append: hex
+            assign color_count = color_count | plus: 1
+          endif
+        endfor
+        break
+      endif
+    endfor
+    assign card_colors = derived_colors | remove_first: ','
+
+  else
+    assign card_url = url | default: routes.all_products_collection_url
+    assign card_name = name
+    assign card_id = card_name | handleize
+    assign card_handle = card_name | handleize
+    assign card_price = price
+    assign card_compare = compare_at
+    assign card_discount = discount
+    assign card_image = blank
+    assign card_hover_image = nil
+    assign card_rating = rating
+    assign card_reviews = reviews
+    assign card_sold_out = false
+    assign card_colors = colors | default: '#1A3009,#2D5016,#F5F0E8'
+  endif
+
+  assign color_values = card_colors | split: ','
+-%}
+
+<article class="bm-product-card" data-wishlist-product data-product-id="{{ card_id }}" data-product-handle="{{ card_handle | escape }}" data-product-title="{{ card_name | escape }}" data-product-url="{{ card_url | escape }}"{% if card_image != blank %} data-product-image="{{ card_image | image_url: width: 180 }}"{% elsif image != blank %} data-product-image="{{ image | escape }}"{% endif %}{% if card_price != blank %} data-product-price="{{ card_price | strip_html | escape }}"{% endif %}>
+  <a class="bm-product-card__image-link" href="{{ card_url }}" aria-label="{{ card_name | escape }}">
+    <span class="bm-product-card__image-wrap{% if card_hover_image != nil %} has-hover-image{% endif %}">
+      {%- if card_image != blank -%}
+        <img
+          class="bm-product-card__img-primary"
+          src="{{ card_image | image_url: width: 600 }}"
+          srcset="{{ card_image | image_url: width: 360 }} 360w, {{ card_image | image_url: width: 600 }} 600w, {{ card_image | image_url: width: 900 }} 900w"
+          sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw"
+          alt="{{ card_name | escape }}"
+          loading="lazy"
+          width="{{ card_image.width | default: 600 }}"
+          height="{{ card_image.height | default: 750 }}"
+        >
+        {%- if card_hover_image != nil -%}
+          <img
+            class="bm-product-card__img-hover"
+            src="{{ card_hover_image | image_url: width: 600 }}"
+            srcset="{{ card_hover_image | image_url: width: 360 }} 360w, {{ card_hover_image | image_url: width: 600 }} 600w, {{ card_hover_image | image_url: width: 900 }} 900w"
+            sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw"
+            alt="{{ card_name | escape }}"
+            loading="lazy"
+            width="{{ card_hover_image.width | default: 600 }}"
+            height="{{ card_hover_image.height | default: 750 }}"
+            aria-hidden="true"
+          >
+        {%- endif -%}
+      {%- elsif image != blank -%}
+        <img src="{{ image }}" alt="{{ card_name | escape }}" loading="lazy" width="500" height="625">
+      {%- else -%}
+        <span class="bm-product-card__placeholder" aria-hidden="true"></span>
+      {%- endif -%}
+
+      {%- if card_sold_out -%}
+        <span class="bm-product-card__discount bm-product-card__discount--soldout">Sold out</span>
+      {%- elsif card_discount != blank and card_discount != '0' -%}
+        <span class="bm-product-card__discount">-{{ card_discount }}%</span>
+      {%- endif -%}
+    </span>
+  </a>
+
+  <div class="bm-product-card__body">
+    <a class="bm-product-card__title" href="{{ card_url }}">{{ card_name }}</a>
+
+    {%- if card_rating != blank or card_reviews != blank -%}
+      <div class="bm-product-card__rating" aria-label="{{ card_rating | default: 5 }} out of 5 stars">
+        <span class="bm-stars" aria-hidden="true">
+          <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+        </span>
+        {%- if card_reviews != blank -%}
+          <span class="bm-product-card__reviews">({{ card_reviews }})</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if color_values.size > 0 and card_colors != blank -%}
+      <div class="bm-product-card__swatches" aria-label="Available colors">
+        {%- for color in color_values limit: swatch_limit -%}
+          <span class="bm-swatch{% if forloop.first %} is-active{% endif %}" style="--bm-swatch: {{ color | strip }};"></span>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="bm-product-card__actions">
+      {%- if card_price != blank -%}
+        <div class="bm-product-card__price">
+          <span>{{ card_price }}</span>
+          {%- if card_compare != blank -%}
+            <s>{{ card_compare }}</s>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      <button class="bm-product-card__wishlist" type="button" aria-label="Add {{ card_name | escape }} to wishlist" data-wishlist-action>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</article>
+{%- endunless -%}

@@ -1,0 +1,257 @@
+{% liquid
+  assign all_products_url = routes.all_products_collection_url
+%}
+
+<section class="bird-gift-finder" data-gift-finder>
+  <div class="fashion-container">
+    <div class="bird-gift-finder__shell">
+      <div class="bird-gift-finder__intro">
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag bird-gift-finder__tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+
+        <h2 class="fashion-heading bird-gift-finder__title">{{ section.settings.title }}</h2>
+
+        {% if section.settings.description != blank %}
+          <p class="bird-gift-finder__description">{{ section.settings.description }}</p>
+        {% endif %}
+
+        <div class="bird-gift-finder__controls">
+          <div class="bird-gift-finder__group">
+            <span>Who is it for?</span>
+            <div class="bird-gift-finder__options">
+              <button type="button" class="bird-gift-finder__option" data-gift-filter data-gift-filter-group="recipient" data-gift-filter-value="gift-buyer" aria-pressed="false">Gift buyer</button>
+              <button type="button" class="bird-gift-finder__option" data-gift-filter data-gift-filter-group="recipient" data-gift-filter-value="new-birder" aria-pressed="false">New birder</button>
+              <button type="button" class="bird-gift-finder__option" data-gift-filter data-gift-filter-group="recipient" data-gift-filter-value="patch-regular" aria-pressed="false">Patch regular</button>
+              <button type="button" class="bird-gift-finder__option" data-gift-filter data-gift-filter-group="recipient" data-gift-filter-value="road-trip" aria-pressed="false">Road-trip birder</button>
+              <button type="button" class="bird-gift-finder__option" data-gift-filter data-gift-filter-group="recipient" data-gift-filter-value="club-organizer" aria-pressed="false">Club organizer</button>
+            </div>
+          </div>
+
+          <div class="bird-gift-finder__group">
+            <span>Budget</span>
+            <div class="bird-gift-finder__options">
+              <button type="button" class="bird-gift-finder__option" data-gift-filter data-gift-filter-group="budget" data-gift-filter-value="under-30" aria-pressed="false">Under $30</button>
+              <button type="button" class="bird-gift-finder__option" data-gift-filter data-gift-filter-group="budget" data-gift-filter-value="30-60" aria-pressed="false">$30-$60</button>
+              <button type="button" class="bird-gift-finder__option" data-gift-filter data-gift-filter-group="budget" data-gift-filter-value="60-plus" aria-pressed="false">$60+</button>
+            </div>
+          </div>
+
+          <div class="bird-gift-finder__group">
+            <span>Vibe</span>
+            <div class="bird-gift-finder__options">
+              <button type="button" class="bird-gift-finder__option" data-gift-filter data-gift-filter-group="vibe" data-gift-filter-value="funny" aria-pressed="false">Funny</button>
+              <button type="button" class="bird-gift-finder__option" data-gift-filter data-gift-filter-group="vibe" data-gift-filter-value="field-guide" aria-pressed="false">Field guide</button>
+              <button type="button" class="bird-gift-finder__option" data-gift-filter data-gift-filter-group="vibe" data-gift-filter-value="bold" aria-pressed="false">Bold</button>
+              <button type="button" class="bird-gift-finder__option" data-gift-filter data-gift-filter-group="vibe" data-gift-filter-value="practical" aria-pressed="false">Practical</button>
+              <button type="button" class="bird-gift-finder__option" data-gift-filter data-gift-filter-group="vibe" data-gift-filter-value="festival" aria-pressed="false">Festival-ready</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bird-gift-finder__footer">
+          <p class="bird-gift-finder__results" data-gift-filter-results>Choose a shopper, budget, and vibe to narrow the best matches.</p>
+          <button type="button" class="fashion-button fashion-button--ghost bird-gift-finder__reset" data-gift-filter-reset>Reset finder</button>
+        </div>
+      </div>
+
+      <div class="bird-gift-finder__results-grid">
+        {% for block in section.blocks %}
+          {% liquid
+            assign linked_collection = blank
+            if block.settings.collection != blank
+              assign linked_collection = collections[block.settings.collection]
+            endif
+
+            assign card_title = block.settings.title
+            if card_title == blank and linked_collection != blank
+              assign card_title = linked_collection.title
+            endif
+
+            assign card_text = block.settings.text
+            assign card_link = block.settings.link
+            if card_link == blank and linked_collection != blank
+              assign card_link = linked_collection.url
+            endif
+            if card_link == blank
+              assign card_link = all_products_url
+            endif
+
+            assign card_link_label = block.settings.link_label
+            if card_link_label == blank
+              assign card_link_label = 'Open recommendation'
+            endif
+
+            assign card_image = block.settings.image
+            if card_image == blank and linked_collection != blank
+              assign card_image = linked_collection.featured_image
+            endif
+
+            assign image_width = 720
+            assign image_height = 720
+            if card_image != blank
+              if card_image.width < image_width
+                assign image_width = card_image.width
+              endif
+              assign image_height = image_width | divided_by: card_image.aspect_ratio | round
+            endif
+          %}
+
+          <article
+            class="bird-gift-finder__card"
+            data-gift-card
+            data-recipient-tags="{{ block.settings.recipient_tags | downcase | strip | escape }}"
+            data-budget-tags="{{ block.settings.budget_tags | downcase | strip | escape }}"
+            data-vibe-tags="{{ block.settings.vibe_tags | downcase | strip | escape }}"
+            {{ block.shopify_attributes }}
+          >
+            <a class="bird-gift-finder__card-media" href="{{ card_link }}">
+              {% if card_image != blank %}
+                <img
+                  src="{{ card_image | image_url: width: 720 }}"
+                  alt="{{ card_title | escape }}"
+                  loading="lazy"
+                  width="{{ image_width }}"
+                  height="{{ image_height }}"
+                  class="bird-gift-finder__card-image"
+                >
+              {% else %}
+                {{ 'product-1' | placeholder_svg_tag: 'bird-gift-finder__card-placeholder' }}
+              {% endif %}
+            </a>
+
+            <div class="bird-gift-finder__card-body">
+              {% if block.settings.recommendation_type != blank %}
+                <span class="bird-gift-finder__card-kicker">{{ block.settings.recommendation_type }}</span>
+              {% endif %}
+
+              <h3>{{ card_title }}</h3>
+
+              {% if card_text != blank %}
+                <p>{{ card_text }}</p>
+              {% endif %}
+
+              <div class="bird-gift-finder__card-tags">
+                {% if block.settings.recipient_label != blank %}
+                  <span>{{ block.settings.recipient_label }}</span>
+                {% endif %}
+                {% if block.settings.budget_label != blank %}
+                  <span>{{ block.settings.budget_label }}</span>
+                {% endif %}
+                {% if block.settings.vibe_label != blank %}
+                  <span>{{ block.settings.vibe_label }}</span>
+                {% endif %}
+              </div>
+
+              <a class="bird-gift-finder__card-link" href="{{ card_link }}">{{ card_link_label }}</a>
+            </div>
+          </article>
+        {% endfor %}
+
+        <div class="bird-gift-finder__empty" data-gift-filter-empty hidden>
+          <h3>No exact match yet.</h3>
+          <p>Broaden one filter or jump straight into the full catalog while we tune the recommendations.</p>
+          <a class="fashion-button fashion-button--primary" href="{{ all_products_url }}">Browse all products</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding gift finder",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Gift finder" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Match the right birding gift without making people guess" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Gift buyers usually know the person's vibe more than the exact species. This finder turns that into a faster path to the right collection, product bundle, or club-order route." }
+  ],
+  "blocks": [
+    {
+      "type": "recommendation",
+      "name": "Recommendation",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Image override" },
+        { "type": "text", "id": "recommendation_type", "label": "Type label", "default": "Gift recommendation" },
+        { "type": "text", "id": "title", "label": "Title override", "default": "Backyard starter gifts" },
+        { "type": "textarea", "id": "text", "label": "Description", "default": "Easy, recognizable, and low-friction. Good for someone getting deeper into birding without needing an ultra-niche species reference." },
+        { "type": "text", "id": "recipient_tags", "label": "Recipient tags", "default": "gift-buyer,new-birder" },
+        { "type": "text", "id": "budget_tags", "label": "Budget tags", "default": "under-30,30-60" },
+        { "type": "text", "id": "vibe_tags", "label": "Vibe tags", "default": "field-guide,practical" },
+        { "type": "text", "id": "recipient_label", "label": "Recipient label", "default": "Gift buyer + New birder" },
+        { "type": "text", "id": "budget_label", "label": "Budget label", "default": "Under $30 to $60" },
+        { "type": "text", "id": "vibe_label", "label": "Vibe label", "default": "Field guide / practical" },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Open recommendation" },
+        { "type": "url", "id": "link", "label": "Link override" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Birding gift finder",
+      "blocks": [
+        {
+          "type": "recommendation",
+          "settings": {
+            "recommendation_type": "Easy starter gift",
+            "title": "Backyard starter gifts",
+            "text": "Recognizable birds, easy everyday blanks, and low-risk picks for someone getting deeper into birding.",
+            "recipient_tags": "gift-buyer,new-birder",
+            "budget_tags": "under-30,30-60",
+            "vibe_tags": "field-guide,practical",
+            "recipient_label": "Gift buyer + New birder",
+            "budget_label": "Under $30 to $60",
+            "vibe_label": "Field guide / practical"
+          }
+        },
+        {
+          "type": "recommendation",
+          "settings": {
+            "recommendation_type": "Patch regular pick",
+            "title": "Field-guide tees for serious local birders",
+            "text": "Best for people who already know the common birds and want something more specific than a generic nature shirt.",
+            "recipient_tags": "patch-regular,road-trip",
+            "budget_tags": "30-60",
+            "vibe_tags": "field-guide,bold",
+            "recipient_label": "Patch regular + Road-trip",
+            "budget_label": "$30 to $60",
+            "vibe_label": "Field guide / bold"
+          }
+        },
+        {
+          "type": "recommendation",
+          "settings": {
+            "recommendation_type": "Funny gift",
+            "title": "Bird-nerd humor that still feels wearable",
+            "text": "For buyers who want something playful and niche enough to feel personal without needing perfect species knowledge.",
+            "recipient_tags": "gift-buyer,new-birder,patch-regular",
+            "budget_tags": "under-30",
+            "vibe_tags": "funny,festival",
+            "recipient_label": "Gift buyer / Patch regular",
+            "budget_label": "Under $30",
+            "vibe_label": "Funny / festival"
+          }
+        },
+        {
+          "type": "recommendation",
+          "settings": {
+            "recommendation_type": "Group order route",
+            "title": "Club and festival order starter",
+            "text": "Point chapter leaders and event planners into the support route when they need a bigger run or a themed merch drop.",
+            "recipient_tags": "club-organizer",
+            "budget_tags": "60-plus",
+            "vibe_tags": "practical,festival",
+            "recipient_label": "Club organizer",
+            "budget_label": "$60+ / multi-item",
+            "vibe_label": "Practical / festival",
+            "link_label": "Start a group order",
+            "link": ""
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

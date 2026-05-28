@@ -1,0 +1,119 @@
+{% assign shipping_protection_handle = settings.shipping_protection_handle %}
+{% if settings.shipping_protection_product != blank %}
+  {% assign shipping_protection_handle = settings.shipping_protection_product.handle %}
+{% endif %}
+{% if product != blank and product.handle != shipping_protection_handle %}
+{% comment %}
+  Product Card Snippet - Birding Theme
+  Reusable product card with badge, hover effect, field-guide colors
+
+  Usage:
+  {% render 'product-card-birding', product: product %}
+{% endcomment %}
+
+{% liquid
+  assign product_url = product.url
+  assign selected_variant = product.selected_or_first_available_variant
+  if selected_variant != blank
+    assign product_url = product_url | append: '?variant=' | append: selected_variant.id
+  endif
+
+  assign product_image = product.featured_image | default: product.featured_media.preview_image
+  assign product_image_hover = product.images[1]
+  assign has_hover_image = false
+  assign badge_text = blank
+  assign badge_modifier = blank
+
+  if product_image_hover != blank and product_image != blank and product_image_hover.id != product_image.id
+    assign has_hover_image = true
+  endif
+
+  assign primary_image_width = 600
+  assign primary_image_height = 600
+  if product_image != blank
+    if product_image.width < primary_image_width
+      assign primary_image_width = product_image.width
+    endif
+    assign primary_image_height = primary_image_width | divided_by: product_image.aspect_ratio | round
+  endif
+
+  assign hover_image_width = 600
+  assign hover_image_height = 600
+  if product_image_hover != blank
+    if product_image_hover.width < hover_image_width
+      assign hover_image_width = product_image_hover.width
+    endif
+    assign hover_image_height = hover_image_width | divided_by: product_image_hover.aspect_ratio | round
+  endif
+
+  if product.available == false
+    assign badge_text = settings.product_card_sold_out_badge | default: 'Sold Out'
+    assign badge_modifier = 'sold-out'
+  elsif product.compare_at_price > product.price
+    assign discount = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price
+    assign sale_suffix = settings.product_card_sale_suffix | default: '% OFF'
+    assign badge_text = discount | append: sale_suffix
+    assign badge_modifier = 'sale'
+  elsif product.tags contains 'bestseller'
+    assign badge_text = settings.product_card_best_seller_badge | default: 'Best seller'
+    assign badge_modifier = 'bestseller'
+  elsif product.tags contains 'new'
+    assign badge_text = settings.product_card_new_badge | default: 'New'
+    assign badge_modifier = 'new'
+  endif
+%}
+
+<article class="bird-product-card">
+  <a class="bird-product-card__media-link" href="{{ product_url }}" aria-label="{{ settings.product_card_view_aria_prefix | default: 'View' | escape }} {{ product.title | escape }}">
+    <div class="bird-product-card__media-frame{% if has_hover_image %} has-secondary{% endif %}">
+      {% if product_image != blank %}
+        <img
+          src="{{ product_image | image_url: width: 600 }}"
+          alt="{{ product.title | escape }}"
+          loading="lazy"
+          width="{{ primary_image_width }}"
+          height="{{ primary_image_height }}"
+          class="bird-product-card__image bird-product-card__image--primary"
+        >
+
+        {% if has_hover_image %}
+          <img
+            src="{{ product_image_hover | image_url: width: 600 }}"
+            alt="{{ product.title | escape }}"
+            loading="lazy"
+            width="{{ hover_image_width }}"
+            height="{{ hover_image_height }}"
+            class="bird-product-card__image bird-product-card__image--secondary"
+          >
+        {% endif %}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'bird-product-card__placeholder' }}
+      {% endif %}
+    </div>
+
+    {% if badge_text != blank %}
+      <span class="bird-product-card__badge bird-product-card__badge--{{ badge_modifier }}">
+        {{ badge_text }}
+      </span>
+    {% endif %}
+  </a>
+
+  <div class="bird-product-card__body">
+    <a class="bird-product-card__title-link" href="{{ product_url }}">
+      <h3 class="bird-product-card__title">{{ product.title }}</h3>
+    </a>
+
+    <div class="bird-product-card__price-row">
+      <span class="bird-product-card__price">{{ product.price | money }}</span>
+      {% if product.compare_at_price > product.price %}
+        <span class="bird-product-card__compare-price">{{ product.compare_at_price | money }}</span>
+      {% endif %}
+    </div>
+
+    <a class="bird-product-card__cta" href="{{ product_url }}">
+      {{ settings.product_card_cta_label | default: 'View shirt' }}
+    </a>
+  </div>
+</article>
+
+{% endif %}

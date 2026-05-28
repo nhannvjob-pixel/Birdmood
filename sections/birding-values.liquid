@@ -1,0 +1,57 @@
+<section class="bird-values-section">
+  <div class="fashion-container">
+    <div class="fashion-section-head bird-values-head">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 class="fashion-heading fashion-section-title">{{ section.settings.title }}</h2>
+      </div>
+      <p class="fashion-directory-helper">{{ section.settings.description }}</p>
+    </div>
+
+    <div class="bird-values-grid">
+      {% for block in section.blocks %}
+        <article class="bird-value-card" {{ block.shopify_attributes }}>
+          <span class="bird-value-icon">{{ block.settings.icon }}</span>
+          <h3>{{ block.settings.title }}</h3>
+          <p>{{ block.settings.text }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding values",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Why birders buy here" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Not generic outdoor merch" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "The goal is simple: shirts that feel like they belong at a festival, a migration lookout, or the local patch — not souvenir-shop filler." }
+  ],
+  "blocks": [
+    {
+      "type": "value",
+      "name": "Value",
+      "settings": [
+        { "type": "text", "id": "icon", "label": "Icon", "default": "01" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Field-guide attitude" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Vintage birding references, species-led graphics, and copy that sounds like actual birders wrote it." }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Birding values",
+      "blocks": [
+        { "type": "value", "settings": { "icon": "01", "title": "Field-guide attitude", "text": "Species-led graphics and club-shirt energy instead of generic outdoors slogans." } },
+        { "type": "value", "settings": { "icon": "02", "title": "Soft everyday blanks", "text": "Comfortable enough for road miles, refuge mornings, and post-birding diner stops." } },
+        { "type": "value", "settings": { "icon": "03", "title": "US birding audience", "text": "Design language tuned for American bird festivals, regional birds, and local-patch culture." } },
+        { "type": "value", "settings": { "icon": "04", "title": "Club-order ready", "text": "Easy support for group orders, event merch, and custom runs for local birding communities." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

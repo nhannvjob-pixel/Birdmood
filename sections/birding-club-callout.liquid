@@ -1,0 +1,70 @@
+<section class="bird-club-callout">
+  <div class="fashion-container">
+    <div class="bird-club-callout__shell">
+      <div class="bird-club-callout__copy">
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag bird-club-callout__tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 class="fashion-heading bird-club-callout__title">{{ section.settings.title }}</h2>
+        <p class="bird-club-callout__text">{{ section.settings.text }}</p>
+
+        <div class="bird-club-callout__actions">
+          {% if section.settings.primary_label != blank and section.settings.primary_link != blank %}
+            <a class="fashion-button fashion-button--primary" href="{{ section.settings.primary_link }}">{{ section.settings.primary_label }}</a>
+          {% endif %}
+          {% if section.settings.secondary_label != blank and section.settings.secondary_link != blank %}
+            <a class="fashion-button fashion-button--ghost bird-club-callout__ghost" href="{{ section.settings.secondary_link }}">{{ section.settings.secondary_label }}</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="bird-club-callout__stats">
+        {% for block in section.blocks %}
+          <article class="bird-club-callout__stat" {{ block.shopify_attributes }}>
+            <strong>{{ block.settings.value }}</strong>
+            <span>{{ block.settings.label }}</span>
+            <p>{{ block.settings.text }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding club callout",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "For chapters, festivals, and group trips" },
+    { "type": "text", "id": "title", "label": "Title", "default": "This brand can carry club merch too" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "If your customer is buying for a bird club, a Christmas Bird Count team, a migration event, or a refuge gift table, the site should make that feel intentional instead of like a hidden side request." },
+    { "type": "text", "id": "primary_label", "label": "Primary CTA label", "default": "Start a group order" },
+    { "type": "url", "id": "primary_link", "label": "Primary CTA link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary CTA label", "default": "Open support center" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary CTA link" }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Stat",
+      "settings": [
+        { "type": "text", "id": "value", "label": "Value", "default": "US" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Primary market" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Messaging tuned for American birding references, club culture, and field-guide language." }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Birding club callout",
+      "blocks": [
+        { "type": "stat", "settings": { "value": "US", "label": "Primary market", "text": "Built for American birding clubs, local patches, and migration-season events." } },
+        { "type": "stat", "settings": { "value": "24", "label": "Small-run friendly", "text": "A good fit for chapter shirts, crew gifts, and limited event merch runs." } },
+        { "type": "stat", "settings": { "value": "Soft", "label": "Everyday blank", "text": "The product mix should feel wearable before, during, and after a day outside." } },
+        { "type": "stat", "settings": { "value": "Fast", "label": "Support flow", "text": "Contact, tracking, policies, and FAQ stay visible so group orders feel low-friction." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

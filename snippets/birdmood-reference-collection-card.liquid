@@ -1,0 +1,38 @@
+{% liquid
+  assign card_index = index | default: 0
+  assign card_modifier = ''
+  assign card_shade_modifier = ''
+  if card_index == 0
+    assign card_modifier = ' bm-collection-card--tall'
+  elsif card_index == 3
+    assign card_modifier = ' bm-collection-card--wide'
+    assign card_shade_modifier = ' bm-collection-card__shade--side'
+  endif
+  assign collection_image = fallback_image | default: card_collection.image | default: card_collection.products.first.featured_image
+  assign card_title = heading | default: card_collection.title
+  assign card_label = label | default: card_collection.title
+  assign card_description = text | default: card_collection.description
+  assign card_cta_label = cta_label | default: 'Shop Collection'
+%}
+
+{% if card_collection != blank %}
+  <a class="bm-collection-card{{ card_modifier }}" href="{{ card_collection.url }}">
+    {% if collection_image != blank %}
+      <img
+        class="bm-collection-card__image"
+        src="{{ collection_image | image_url: width: 720 }}"
+        alt="{{ collection_image.alt | default: card_collection.title | escape }}"
+        width="{{ collection_image.width | default: 720 }}"
+        height="{{ collection_image.height | default: 900 }}"
+        loading="lazy"
+      >
+    {% endif %}
+    <span class="bm-collection-card__shade{{ card_shade_modifier }}"></span>
+    <span class="bm-collection-card__content">
+      {% if card_label != blank %}<small>{{ card_label }}</small>{% endif %}
+      <strong>{{ card_title }}</strong>
+      {% if card_description != blank %}<em>{{ card_description | strip_html | truncatewords: 12 }}</em>{% endif %}
+      <span><i>{{ card_collection.products_count }} products</i><b>{{ card_cta_label }}</b></span>
+    </span>
+  </a>
+{% endif %}

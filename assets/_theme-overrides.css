@@ -1,0 +1,2006 @@
+/* === assets/_layout-tighten.css === */
+/* =============================================================
+   Layout tighten — remove the dead-space gap between the fixed
+   header and the first page content on every template.
+
+   Cause:
+     layout/theme.liquid renders {% section 'promo-marquee' %} at
+     the very top of <body>, then the header section, then
+     <main class="fashion-main">. The promo-marquee is a normal-
+     flow strip (~40px tall, single-line text + 0.6rem vertical
+     padding). The header below it uses position:fixed:
+       - birding-sections.css:8456  body:not(.template-index) .fashion-header
+       - header-unify.css:106       .template-index.header-is-scrolled .fashion-header
+     so it is removed from flow and the layout compensates with
+       .fashion-main { padding-top: var(--fashion-header-height) }
+     declared at:
+       - birding-sections.css:8478  body:not(.template-index) .fashion-main
+       - birding-sections.css:8529  same, @media (max-width:989px)
+       - header-unify.css:117       .template-index.header-is-scrolled .fashion-main
+     That padding equals the header's own height — but it does
+     not subtract the promo-marquee height that is ALREADY
+     pushing .fashion-main down in normal flow. Net result at
+     scrollTop=0: content sits ~promo_height pixels below the
+     header bottom, producing a 16–40px white gap.
+
+   Fix:
+     Subtract --fashion-promo-height from the existing padding
+     compensation. The variable is set per-page via :has() so
+     that when the merchant disables promo-marquee
+     (section.settings.enabled = false → no .promo-marquee node
+     in DOM) the offset auto-resolves to 0 and content does NOT
+     scroll behind the header.
+
+     40px matches the rendered marquee: 0.78rem font * default
+     line-height + 0.6rem * 2 padding + 1px border-bottom.
+
+   Loaded AFTER header-unify.css in layout/theme.liquid so the
+   same-specificity selectors win the cascade with !important.
+   ============================================================= */
+
+:root {
+  --fashion-promo-height: 0px;
+}
+
+body:has(.promo-marquee) {
+  --fashion-promo-height: 40px;
+}
+
+/* Non-index pages: header is fixed from scrollY=0, so the gap
+   exists even at the very top of the page. */
+body:not(.template-index) .fashion-main {
+  padding-top: max(0px, var(--fashion-header-height, 9.4rem) - var(--fashion-promo-height)) !important; /* override birding-sections.css:8478 — strip promo-marquee height from header offset */
+}
+
+@media (max-width: 989px) {
+  body:not(.template-index) .fashion-main {
+    padding-top: max(0px, var(--fashion-header-height, 5.8rem) - var(--fashion-promo-height)) !important; /* override birding-sections.css:8529 — same fix at mobile breakpoint */
+  }
+}
+
+/* Homepage: header is in normal flow at scrollTop=0 (no gap)
+   and only switches to fixed once body.header-is-scrolled is
+   set by fashion-theme.js. The padding gap appears in that
+   scrolled state. */
+.template-index.header-is-scrolled .fashion-main {
+  padding-top: max(0px, var(--fashion-header-height, 64px) - var(--fashion-promo-height)) !important; /* override header-unify.css:117 — same fix once the home header pins */
+}
+
+
+/* === assets/_unify-cards.css === */
+/* =============================================================
+   Unify product cards — scoped overrides
+
+   Context:
+     sections/main-collection.liquid and the You May Also Like
+     block in sections/birdmood-reference-product.liquid were
+     unified to use snippets/birdmood-reference-product-card.liquid
+     (.bm-product-card) inside .bm-product-grid, matching the
+     homepage source of truth.
+
+   Reason for this file:
+     .bm-product-grid (assets/birdmood-reference-home.css:690,1493)
+     is a 2-col / 4-col responsive ladder built for the homepage
+     (full bleed, no sidebar). The collection page keeps a 248px
+     left sidebar at >=901px (assets/collection-redesign.css:145),
+     which compresses the main column at 1024-1199px viewports.
+     A direct 4-col grid there yields ~165px cards.
+
+     Scope an extra 3-col tier for the collection main column at
+     that breakpoint so cards stay readable, without touching the
+     homepage rules.
+
+   Loaded after birdmood-reference-home.css from layout/theme.liquid.
+   ============================================================= */
+
+/* 901-1199px: sidebar is visible but main column is tight.
+   Use 3 columns inside the collection grid only. */
+@media (min-width: 901px) and (max-width: 1199px) {
+  .bird-collection-main .bm-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+
+/* === assets/_cart-drawer-fix.css === */
+/* ============================================================
+   _cart-drawer-fix.css
+   Scope: snippets/falcons-cart-drawer.liquid
+
+   The tier strip (.falcons-cart-drawer__tiers) was previously
+   pinned outside the scroll body so it stayed visible at all
+   times. Per user feedback (FB compact) it now lives INSIDE
+   .falcons-cart-drawer__body so it scrolls naturally with the
+   cart items — giving more visible space to the item list.
+
+   The tier was moved into __body in the Liquid snippet, so the
+   :has() flex-column layout that kept it pinned is no longer
+   needed. The original grid layout in birding-sections.css
+   (grid-template-rows: auto auto minmax(0,1fr) auto) now has
+   exactly 4 children again (head | progress | body | foot) and
+   the body's overflow-y: auto works correctly.
+
+   This file is kept as a placeholder so the <link> tag in
+   layout/theme.liquid doesn't 404.
+   ============================================================ */
+
+/* Tier strip inside the body — add a small bottom margin so it
+   doesn't sit flush against the first cart item. */
+.falcons-cart-drawer__body > .falcons-cart-drawer__tiers {
+  margin: 0 0 0.65rem;
+}
+
+
+/* === assets/_bundle-card-fix.css === */
+/* =============================================================
+   _bundle-card-fix.css
+   Scope: snippets/bird-product-bundle-card.liquid
+
+   Goals:
+   1. Hide every legacy checkbox / select label artifact so the
+      old CSS rules in:
+        - sections/product-page-apparel-pod.liquid
+        - sections/product-page-field-station-selleasy.liquid
+        - assets/birding-sections.css
+        - assets/product-page-reference-clone.css
+      can no longer paint a check mark on a node that is not in
+      the DOM anymore.
+
+   2. Move the card to a 3-column row: media | info | price+CTA.
+      Click "Add" → window.FalconsCartDrawer.addVariant() (wired
+      from _bundle-card-add.js). One click, one /cart/add.js,
+      drawer opens.
+
+   The forest token used here is `var(--falcons-secondary)`
+   declared inside palette A; we fall back to `#1f3329` so the
+   button still renders when no palette is active.
+   ============================================================= */
+
+/* 1. Hide the dead nodes ONLY when the card is rendered by the theme
+      snippet (snippets/bird-product-bundle-card.liquid). The Selleasy
+      app renders its own DOM with the same class names — never hide
+      that one. The theme card always carries `data-bundle-card`, the
+      app card never does. */
+[data-bundle-card] .bird-product-bundle-card__select,
+[data-bundle-card] .bird-product-bundle-card__checkbox,
+[data-bundle-card] .bird-product-bundle-card__check,
+[data-bundle-card] .bird-product-bundle-card__add-label {
+  display: none !important; /* override section-scoped rules in 2x section files */
+}
+
+/* The "is-selected" outline used to be applied via JS toggling
+   the checkbox. With the checkbox gone, treat every available
+   theme card as a normal row again — but only on theme cards, never
+   on Selleasy widget rows. */
+[data-bundle-card].is-selected {
+  border-color: inherit;
+  background: inherit;
+}
+
+/* 2. Layout: media (auto) | info (1fr) | price stack (auto) | Add (auto). */
+.bird-product-bundle-card {
+  display: block;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgba(23, 38, 31, 0.12);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.bird-product-bundle-card__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(0.85rem, 2vw, 1.4rem);
+}
+
+.bird-product-bundle-card__media {
+  width: clamp(64px, 8vw, 88px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f4f1ea;
+}
+
+.bird-product-bundle-card__media img,
+.bird-product-bundle-card__placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bird-product-bundle-card__info {
+  min-width: 0;
+}
+
+.bird-product-bundle-card__head h3 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+  font-weight: 700;
+  color: #17261f;
+  line-height: 1.25;
+}
+
+.bird-product-bundle-card__badge {
+  display: none; /* discount info now lives in the price stack on the right */
+}
+
+.bird-product-bundle-card__options {
+  margin: 0;
+}
+
+.bird-product-bundle-card__option select {
+  width: 100%;
+  max-width: 240px;
+  min-height: 38px;
+  padding: 0.45rem 2rem 0.45rem 0.75rem;
+  border: 1px solid rgba(23, 38, 31, 0.18);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #17261f;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 6l4 4 4-4' fill='none' stroke='%2317261f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 12px;
+}
+
+/* 3. Price stack: final price on top (red, bold), discount % + compare
+      on a smaller line below. Compare row hides itself via [hidden]. */
+.bird-product-bundle-card__price-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.18rem;
+  text-align: right;
+}
+
+.bird-product-bundle-card__price {
+  color: #d92e2e; /* FB3 sale red — kept literal because no token currently maps to this red */
+  font-size: clamp(1rem, 1.4vw, 1.18rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.bird-product-bundle-card__compare-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  line-height: 1.1;
+}
+
+.bird-product-bundle-card__compare-row[hidden] {
+  display: none;
+}
+
+.bird-product-bundle-card__discount {
+  color: #d92e2e; /* match sale red on the discount chip */
+  font-weight: 700;
+}
+
+.bird-product-bundle-card__compare {
+  color: rgba(23, 38, 31, 0.55);
+  text-decoration: line-through;
+}
+
+.bird-product-bundle-card__add {
+  min-width: 84px;
+  padding: 10px 22px; /* FB3 spec */
+  border: 0;
+  border-radius: 8px;
+  background: var(--falcons-secondary, #1f3329); /* token-first, hex fallback */
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.bird-product-bundle-card__add:hover:not(:disabled) {
+  background: #17261f;
+  transform: translateY(-1px);
+}
+
+.bird-product-bundle-card__add:disabled {
+  background: rgba(23, 38, 31, 0.4);
+  cursor: not-allowed;
+}
+
+.bird-product-bundle-card__add[data-state="added"] {
+  background: #2f5b3f;
+}
+
+/* 4. Stack the price column under the info on narrow screens.
+      Media stays at the left; info+price+button stack on the right. */
+@media (max-width: 540px) {
+  .bird-product-bundle-card__body {
+    grid-template-columns: auto 1fr;
+  }
+
+  .bird-product-bundle-card__price-row {
+    grid-column: 2 / 3;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+
+  .bird-product-bundle-card__add {
+    grid-column: 2 / 3;
+    align-self: flex-start;
+    margin-top: 0.55rem;
+  }
+}
+
+
+/* =============================================================
+   FB3 follow-up: hide section-level multi-select bundle UI
+   that became dead after per-row Add button replaced the
+   checkbox flow.
+
+   Affected section: sections/product-page-field-station-selleasy.liquid
+   - [data-bundle-tiers]      "Buy more, save more" strip — tier
+                              counter increments off [data-bundle-checkbox]
+                              which no longer exists, so it would always
+                              read 0 and never highlight a tier.
+   - .bird-product-bundle__footer  "X selected / total" summary —
+                              bundleCountNode + bundleTotalNode are wired
+                              to checkbox state, now permanently empty.
+   - [data-bundle-submit]     "Add bundle to cart" CTA — submits 0
+                              bundle items now that selection state is
+                              gone; redundant with each row's Add button.
+
+   Hidden via CSS only so the section's existing JS keeps running
+   without exceptions (querySelector returns the node, listeners
+   bind, but the user can't see/use them).
+
+   Scoped to [data-bundle-offers] containers so an unrelated DOM
+   accidentally sharing the class names is unaffected.
+   ============================================================= */
+[data-bundle-offers] [data-bundle-tiers],
+[data-bundle-offers] .bird-product-bundle__tiers,
+[data-bundle-offers] .bird-product-bundle__footer,
+[data-bundle-offers] [data-bundle-submit] {
+  display: none !important;
+}
+
+
+/* =============================================================
+   FB3 follow-up #2 — app-rendered bundle cards in
+   sections/birdmood-reference-product.liquid
+
+   The section renders the bundle area as:
+     <div class="bm-product-bundle__slot lb-widget-pal" lb-widget="widget#pal">
+   The LimeBoost / Selleasy widget injects .bird-product-bundle-card
+   nodes at runtime, REUSING the snippet's class names but without
+   the [data-bundle-card] attribute. The earlier fix block above is
+   scoped to [data-bundle-card], so without this scoped overlay the
+   section would keep painting a checkbox column and miss the per-row
+   Add button.
+
+   Companion JS in _bundle-card-add.js shims data-bundle-card onto
+   each app-rendered card and injects the Add button. CSS here is
+   strictly scoped to .bm-product-bundle__slot so no other host
+   reusing the same class names is touched.
+   ============================================================= */
+
+/* Hide every legacy checkbox / select-label artifact the widget may
+   render. We DO NOT hide .bird-product-bundle-card__select or
+   .bird-product-bundle-card__option containers because the variant
+   <select> may live inside one of them and we need to keep it
+   visible. We hide only the visible check chrome and the legacy
+   pseudo-button label. */
+.bm-product-bundle__slot .bird-product-bundle-card__checkbox,
+.bm-product-bundle__slot .bird-product-bundle-card__check,
+.bm-product-bundle__slot .bird-product-bundle-card__add-label,
+.bm-product-bundle__slot .bird-product-bundle-card__toggle,
+.bm-product-bundle__slot .bird-product-bundle-card input[type="checkbox"] {
+  display: none !important; /* override widget inline + legacy section CSS */
+}
+
+/* Re-flow the row to media | info | price stack | Add.
+   Grid is applied directly to the card root because the widget DOM
+   might not wrap children in __body. When __body IS present, we
+   neutralise it with display: contents so its children participate
+   in the same outer grid. */
+.bm-product-bundle__slot .bird-product-bundle-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(0.85rem, 2vw, 1.4rem);
+  padding: 0.95rem 1rem;
+  margin: 0 0 0.6rem;
+  border: 1px solid rgba(23, 38, 31, 0.12);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__body {
+  display: contents;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__media,
+.bm-product-bundle__slot .bird-product-bundle-card__image {
+  width: clamp(64px, 8vw, 88px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f4f1ea;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__media img,
+.bm-product-bundle__slot .bird-product-bundle-card__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__info {
+  min-width: 0;
+}
+
+/* Price stack — final price on top in red bold, discount % + compare
+   strike on a smaller line below. We don't know whether the widget
+   renders compare-then-final or final-then-compare, so we force the
+   final price first via `order:-1` instead of guessing with
+   flex-direction. */
+.bm-product-bundle__slot .bird-product-bundle-card__price-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.18rem;
+  text-align: right;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__price {
+  order: -1;
+  color: #d92e2e; /* FB3 sale red — same literal used in the snippet block above */
+  font-size: clamp(1rem, 1.4vw, 1.18rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__compare-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  line-height: 1.1;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__discount {
+  color: #d92e2e;
+  font-weight: 700;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__compare {
+  color: rgba(23, 38, 31, 0.55);
+  text-decoration: line-through;
+}
+
+/* Add button — covers both selectors: the .__add class (used when
+   the widget injects, or when our JS shim adds the button) and the
+   shim-only [data-bundle-add-app] hook. Visual spec mirrors the
+   snippet button above. */
+.bm-product-bundle__slot .bird-product-bundle-card__add,
+.bm-product-bundle__slot [data-bundle-add-app] {
+  min-width: 84px;
+  padding: 10px 22px; /* FB3 spec */
+  border: 0;
+  border-radius: 8px;
+  background: var(--falcons-secondary, #1f3329); /* token-first, hex fallback */
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__add:hover:not(:disabled),
+.bm-product-bundle__slot [data-bundle-add-app]:hover:not(:disabled) {
+  background: #17261f;
+  transform: translateY(-1px);
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__add:disabled,
+.bm-product-bundle__slot [data-bundle-add-app]:disabled {
+  background: rgba(23, 38, 31, 0.4);
+  cursor: not-allowed;
+}
+
+.bm-product-bundle__slot .bird-product-bundle-card__add[data-state="added"],
+.bm-product-bundle__slot [data-bundle-add-app][data-state="added"] {
+  background: #2f5b3f;
+}
+
+/* Variant select inside the widget DOM — match the snippet style so
+   both card paths look identical. */
+.bm-product-bundle__slot .bird-product-bundle-card__option select,
+.bm-product-bundle__slot .bird-product-bundle-card select {
+  width: 100%;
+  max-width: 240px;
+  min-height: 38px;
+  padding: 0.45rem 2rem 0.45rem 0.75rem;
+  border: 1px solid rgba(23, 38, 31, 0.18);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #17261f;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 6l4 4 4-4' fill='none' stroke='%2317261f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 12px;
+}
+
+/* Mobile: stack info + price + Add below the media, same pattern as
+   the snippet rules above. */
+@media (max-width: 540px) {
+  .bm-product-bundle__slot .bird-product-bundle-card {
+    grid-template-columns: auto 1fr;
+  }
+
+  .bm-product-bundle__slot .bird-product-bundle-card__price-row {
+    grid-column: 2 / 3;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+
+  .bm-product-bundle__slot .bird-product-bundle-card__add,
+  .bm-product-bundle__slot [data-bundle-add-app] {
+    grid-column: 2 / 3;
+    align-self: flex-start;
+    margin-top: 0.55rem;
+  }
+}
+
+
+/* === assets/_protection-box-fix.css === */
+/* =============================================================
+   _protection-box-fix.css
+   Goals (FB4):
+     - Drop the bright pink/red border + pink background on every
+       Package shipping protection block (product page + cart drawer).
+     - Land on a clean light-gray surface with a thin dark border.
+     - Keep the blue truck-shield icon untouched.
+     - Square dark checkbox on the right.
+   ============================================================= */
+
+
+/* ---------------------------------------------------------------
+   1) PRODUCT PAGE — birdmood-reference-product (.bm-product-protection)
+   --------------------------------------------------------------- */
+
+.bm-product-protection {
+  margin-bottom: 1.1rem !important;
+  padding: 0.85rem 0.95rem !important;
+  border: 1px solid rgba(17, 17, 17, 0.18) !important;
+  border-radius: 12px !important;
+  background: #f5f5f5 !important;
+}
+
+.bm-product-protection__row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  cursor: pointer !important;
+}
+
+/* Square dark check on the far right. */
+.bm-product-protection__check {
+  order: 99 !important;
+  margin-left: auto !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 1.85rem !important;
+  height: 1.85rem !important;
+  border-radius: 8px !important;
+  border: 1px solid #1a1a1a !important;
+  background: #1a1a1a !important;
+  color: #ffffff !important;
+  flex: none !important;
+}
+
+.bm-product-protection:has(input:not(:checked)) .bm-product-protection__check {
+  background: #ffffff !important;
+  color: transparent !important;
+  border: 1.5px solid rgba(17, 17, 17, 0.35) !important;
+}
+
+/* Blue truck-shield icon: keep blue, blend the badge into the gray box. */
+.bm-product-protection__icon {
+  width: 2.6rem !important;
+  height: 2.6rem !important;
+  border: 1px solid rgba(17, 17, 17, 0.12) !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  overflow: hidden !important;
+  flex: none !important;
+}
+
+.bm-product-protection__icon img {
+  width: 80% !important;
+  height: 80% !important;
+  object-fit: contain !important;
+}
+
+.bm-product-protection__icon svg {
+  width: 60% !important;
+  height: 60% !important;
+}
+
+.bm-product-protection strong {
+  color: #111111 !important;
+  font-size: 0.92rem !important;
+  font-weight: 700 !important;
+}
+
+.bm-product-protection b {
+  color: #111111 !important;
+  font-size: 0.96rem !important;
+  font-weight: 800 !important;
+  margin-right: 0.4rem !important;
+}
+
+.bm-product-protection__note {
+  color: rgba(17, 17, 17, 0.6) !important;
+  font-size: 0.78rem !important;
+  margin-top: 0.35rem !important;
+}
+
+
+/* ---------------------------------------------------------------
+   2) PRODUCT PAGE — Apparel-POD / Field-Station-Selleasy
+       (.bird-product-shipping-protection)
+   --------------------------------------------------------------- */
+
+.bird-product-shipping-protection {
+  border: 1px solid rgba(17, 17, 17, 0.18) !important;
+  background: #f5f5f5 !important;
+}
+
+.bird-product-shipping-protection__check {
+  background: #1a1a1a !important;
+  border-color: #1a1a1a !important;
+  color: #ffffff !important;
+}
+
+.bird-product-shipping-protection:has(.bird-product-shipping-protection__input:not(:checked)) .bird-product-shipping-protection__check {
+  background: #ffffff !important;
+  color: transparent !important;
+  border: 1.5px solid rgba(17, 17, 17, 0.35) !important;
+}
+
+
+/* ---------------------------------------------------------------
+   3) CART DRAWER — .falcons-cart-drawer__item--shipping-protection
+       Was: pink border rgba(224,91,116) + pink bg rgba(255,236,241).
+       Now: same calm gray treatment as the product page.
+   --------------------------------------------------------------- */
+
+.falcons-cart-drawer__item--shipping-protection {
+  border: 1px solid rgba(17, 17, 17, 0.18) !important;
+  background: #f5f5f5 !important;
+}
+
+.falcons-cart-drawer__item--shipping-protection .falcons-cart-drawer__item-media {
+  border: 1px solid rgba(17, 17, 17, 0.12) !important;
+  background: #ffffff !important;
+}
+
+.falcons-cart-drawer__protection-title {
+  color: #111111 !important;
+}
+
+.falcons-cart-drawer__protection-note {
+  color: rgba(17, 17, 17, 0.6) !important;
+}
+
+.falcons-cart-drawer__protection-side strong {
+  color: #111111 !important;
+}
+
+.falcons-cart-drawer__protection-check {
+  background: #1a1a1a !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+}
+
+
+/* =============================================================
+   FB cart-drawer alignment fix.
+   Cart drawer protection card: center the media (truck icon),
+   the title+note text block, the price, and the check button
+   on the same vertical axis. The legacy item layout has
+   align-items: stretch which makes the center column taller
+   than the icon → everything visually drifts.
+
+   Also: replace the bulky "✓" text-character button with the
+   same crisp polyline SVG checkmark used on the product page
+   protection card so the two views match.
+   ============================================================= */
+
+.falcons-cart-drawer__item--shipping-protection {
+  align-items: center !important;
+}
+
+.falcons-cart-drawer__item--shipping-protection .falcons-cart-drawer__item-media {
+  align-self: center !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.falcons-cart-drawer__item--shipping-protection .falcons-cart-drawer__item-copy {
+  align-self: center !important;
+}
+
+.falcons-cart-drawer__protection-row {
+  align-items: center !important;
+}
+
+/* The text block (title + note) gets centered as a unit. */
+.falcons-cart-drawer__protection-row > div:first-child {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 0.15rem !important;
+}
+
+.falcons-cart-drawer__protection-side {
+  align-items: center !important;
+}
+
+/* Check button — match the product-page protection check style:
+   square dark tile with white SVG checkmark, ~32px so it stays
+   tap-friendly without dominating the row. */
+.falcons-cart-drawer__protection-check {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: #1a1a1a !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+  flex: none !important;
+}
+
+.falcons-cart-drawer__protection-check svg {
+  display: block !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+
+
+/* === assets/_product-layout-fix.css === */
+/* =============================================================
+   _product-layout-fix.css
+   Goal (FB5): khi info column kết thúc sớm hơn ảnh, khoảng dưới
+   ảnh sản phẩm bị bỏ trống nhiều. Mở rộng container + đẩy info
+   column rộng hơn nên gallery thu lại, chiều cao 2 bên cân hơn.
+   ============================================================= */
+
+@media (min-width: 990px) {
+  .bm-product-container {
+    width: min(100%, 1480px) !important;
+    padding: 0 1.5rem !important;
+  }
+
+  /* Đẩy main xuống để ảnh + info không dính sát breadcrumb bar phía trên. */
+  .bm-product-main {
+    padding-top: 2rem !important;
+  }
+
+  .bm-product-layout {
+    /* Product art needs to read as large as the title block. Keep the info
+       column readable, but give desktop gallery the stronger share. */
+    grid-template-columns: minmax(0, 1.08fr) minmax(430px, 0.92fr) !important;
+    gap: 2rem !important;
+  }
+
+  /* Keep desktop apparel frame portrait so collar + hem stay visible. */
+  .bm-product-desktop-media .bm-product-media-frame {
+    aspect-ratio: 4 / 5 !important;
+  }
+}
+
+.bm-product-page .bm-product-media-frame {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  background: #ffffff !important;
+}
+
+.bm-product-page .bm-product-desktop-media .bm-product-media-frame img,
+.bm-product-page .bm-product-desktop-media .bm-product-placeholder {
+  object-fit: contain !important;
+  object-position: center top !important;
+}
+
+@media (min-width: 1200px) {
+  .bm-product-main {
+    padding-top: 2rem !important;
+  }
+
+  .bm-product-layout {
+    /* desktop lớn: ưu tiên ảnh sản phẩm để không bị nhỏ hơn vùng tiêu đề */
+    grid-template-columns: minmax(0, 1.18fr) minmax(500px, 0.82fr) !important;
+    gap: 2rem !important;
+  }
+}
+
+/* FB6 follow-up: user feedback — accordion (Product details / Shipping /
+   Care instructions) hiện trải rộng theo container 1480px ở FB5, nhìn
+   "tràn" so với khối Customer Reviews bên dưới. Yêu cầu: kéo cả accordion
+   và reviews về cùng một max-width hẹp hơn (1200px) để mép trái 2 khối
+   khớp hoàn toàn, trong khi breadcrumb / main 2-col grid / related vẫn
+   giữ 1480px của FB5.
+
+   Selector phải override FB5 .bm-product-container { width: 1480px } nên
+   dùng ancestor .bm-product-page + .bm-product-accordions / .bm-product-reviews
+   để bảo đảm specificity cao hơn và scope đúng vào product page section. */
+@media (min-width: 990px) {
+  .bm-product-page .bm-product-accordions .bm-product-container,
+  .bm-product-page .bm-product-accordions .bm-product-container--narrow,
+  .bm-product-page .bm-product-reviews .bm-product-container {
+    width: min(100%, 1200px) !important; /* override FB5 1480px, giữ accordion + reviews cùng mép */
+    padding: 0 1.5rem !important; /* override FB5 padding để đồng bộ horizontal padding */
+  }
+}
+
+.bm-product-accordions details:last-of-type {
+  border-bottom: 0 !important; /* reviews đã có border-top, tránh đường kẻ đôi */
+}
+
+
+/* === assets/_typography-quicksand.css === */
+/* =============================================================
+   _typography-quicksand.css
+   FB7: dùng Quicksand cho body (sans-serif, friendly), bump size
+   chung lên ~16-17px base. Heading vẫn giữ Bitter (đã set trước).
+   ============================================================= */
+
+:root {
+  --falcons-font-body: "Quicksand", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --falcons-font-base-size: 1.0625rem;     /* ~17px so với 16px mặc định */
+  --falcons-font-base-weight: 500;          /* Quicksand 500 đẹp hơn 400 */
+}
+
+html {
+  font-size: 17px; /* nâng base lên cho toàn bộ rem-based size phình theo */
+}
+
+/* FB12: trên mobile bóp lại 1 tẹo (~6%) cho đỡ tràn. Mọi rem-based
+   size sẽ scale theo, không phải override từng selector. */
+@media (max-width: 640px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body,
+.fashion-body,
+input,
+textarea,
+select,
+button {
+  font-family: var(--falcons-font-body) !important;
+  font-weight: var(--falcons-font-base-weight);
+}
+
+/* Cụ thể vùng product page: body text + accordion + reviews. */
+.bm-product-page p,
+.bm-product-page li,
+.bm-product-page small,
+.bm-product-accordions p,
+.bm-product-accordions li,
+.bm-product-accordions ul,
+.bm-product-info p {
+  font-family: var(--falcons-font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.bm-product-info h1,
+.bm-product-page h1 {
+  font-size: clamp(1.6rem, 2.4vw, 2rem);
+  line-height: 1.18;
+}
+
+.bm-product-accordions summary {
+  font-family: var(--falcons-font-body);
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+/* Card title trên homepage / collection — bump nhẹ. */
+.bm-product-card__title,
+.bird-product-card__title {
+  font-size: 0.95rem !important;
+  line-height: 1.3 !important;
+  font-weight: 600 !important;
+}
+
+/* Cart drawer items đọc rõ hơn. */
+.falcons-cart-drawer__item-top a,
+.falcons-cart-drawer__item-bottom strong {
+  font-family: var(--falcons-font-body);
+  font-size: 0.98rem;
+}
+
+/* Bundle add button + bundle card title. */
+.bird-product-bundle-card__head h3 {
+  font-size: 1rem !important;
+}
+
+.bird-product-bundle-card__add {
+  font-family: var(--falcons-font-body) !important;
+  font-size: 0.92rem !important;
+  font-weight: 700 !important;
+}
+
+/* Heading vẫn Bitter (đã set ở fashion-base.css), không override. */
+
+
+/* === assets/_cart-drawer-skin.css === */
+/* =============================================================
+   _cart-drawer-skin.css
+   FB9: Cart drawer dùng nền trắng, button đen, title uppercase.
+   ============================================================= */
+
+/* Panel: trắng tinh thay cho cream cũ. */
+.falcons-cart-drawer__panel {
+  background: #ffffff !important;
+}
+
+.falcons-cart-drawer__head,
+.falcons-cart-drawer__progress,
+.falcons-cart-drawer__tiers,
+.falcons-cart-drawer__body,
+.falcons-cart-drawer__foot {
+  background: #ffffff !important;
+}
+
+/* Title YOUR CART (n) — uppercase, weight cao, count nhẹ hơn. */
+.falcons-cart-drawer__head h2 {
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 0.45rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.02em !important;
+  font-weight: 800 !important;
+  color: #111111 !important;
+}
+
+.falcons-cart-drawer__count {
+  font-weight: 600 !important;
+  color: rgba(17, 17, 17, 0.65) !important;
+  font-size: 0.85em !important;
+}
+
+/* Footer: subtotal label/value đen. */
+.falcons-cart-drawer__subtotal {
+  color: #111111 !important;
+}
+
+.falcons-cart-drawer__subtotal span,
+.falcons-cart-drawer__subtotal strong {
+  color: #111111 !important;
+}
+
+/* Checkout button: đen, chữ trắng. */
+.falcons-cart-drawer__checkout,
+button.falcons-cart-drawer__checkout {
+  background: #111111 !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+}
+
+.falcons-cart-drawer__checkout:hover {
+  background: #2a2a2a !important;
+}
+
+/* =============================================================
+   FB10 — compact pass for the cart drawer.
+   The drawer head/progress/items/foot inherited generous padding
+   from birding-sections.css. On a 720px viewport that pushes the
+   item list below the fold, hiding the second cart line and the
+   tier card. Tighten vertical spacing here so title + progress +
+   tier card + 2 cart items + promo + Subtotal + Checkout fit
+   above the fold.
+
+   We use !important because the legacy rules in birding-sections
+   .css do NOT use !important on these properties, but other
+   stylesheet experiments (and overrides earlier in this file)
+   already pin some of these via !important — keeping it
+   consistent so the cascade resolves predictably.
+   ============================================================= */
+
+.falcons-cart-drawer__head {
+  padding: 0.7rem 0.95rem !important;       /* override 0.95rem 1rem */
+}
+
+.falcons-cart-drawer__progress {
+  padding: 0.55rem 0.95rem !important;      /* override 0.82rem 1rem */
+}
+
+.falcons-cart-drawer__progress-copy {
+  margin-bottom: 0.4rem !important;         /* override 0.55rem */
+  font-size: 0.78rem !important;
+}
+
+.falcons-cart-drawer__progress-track {
+  height: 0.32rem !important;               /* override 0.42rem */
+}
+
+.falcons-cart-drawer__items {
+  gap: 0.55rem !important;                  /* override 0.85rem */
+}
+
+.falcons-cart-drawer__item {
+  padding: 0.55rem 0.7rem !important;       /* override 0.68rem */
+}
+
+.falcons-cart-drawer__upsells {
+  margin-top: 0.55rem !important;           /* override 0.95rem */
+  padding: 0.6rem !important;               /* override 0.85rem */
+}
+
+.falcons-cart-drawer__upsells-grid {
+  gap: 0.5rem !important;                   /* override 0.68rem */
+}
+
+.falcons-cart-drawer__foot {
+  padding: 0.7rem 0.95rem !important;       /* override 0.95rem 1rem */
+  gap: 0.55rem !important;
+}
+
+/* Promo chip — override _cart-drawer-promo.css margin/padding/font. */
+.falcons-cart-drawer__promo {
+  margin: 0 0 0.45rem !important;           /* override 0 0 0.6rem */
+  padding: 0.45rem 0.7rem !important;       /* override 0.6rem 0.85rem */
+  font-size: 0.78rem !important;            /* override 0.82rem */
+}
+
+/* =============================================================
+   FB10b — follow-up to FB10 compact pass.
+   Scope (do NOT touch tier card or promo chip selectors):
+     A. Fix shipping-protection card top-clip.
+     B. Compact the upsell card so it stops eating regular cart
+        line-item space on ~600px viewports.
+     C. Tiny extra nudge on regular cart item rows + qty pill.
+   All overrides use !important to win the cascade against
+   birding-sections.css which uses !important on most of these
+   selectors (see lines ~3815–3995, 10275–10350 of that file).
+   ============================================================= */
+
+/* --- A. Shipping protection top-clip -------------------------
+   The protection card title was rendered with overflow:hidden
+   (birding-sections.css:10311) inside a 1-column grid track
+   without min-height:0, so when the parent item padding
+   shrank in FB10 the first text line got clipped. Switch the
+   inner block to flex-column with min-height/min-width 0,
+   reserve a stable line-height on the title, and shrink the
+   media circle a touch so the row also gets denser. */
+.falcons-cart-drawer__item--shipping-protection {
+  align-items: stretch !important; /* override centred align so grid sizes to content */
+  padding: 0.55rem 0.7rem !important; /* match FB10 item padding */
+}
+.falcons-cart-drawer__item--shipping-protection .falcons-cart-drawer__item-media {
+  width: 52px !important; /* override 64px circle from birding-sections.css:10283 */
+  height: 52px !important;
+}
+.falcons-cart-drawer__item--shipping-protection .falcons-cart-drawer__item-media img {
+  width: 70% !important; /* override 76% from birding-sections.css:10291 */
+  height: 70% !important;
+}
+.falcons-cart-drawer__protection-row {
+  align-items: flex-start !important; /* override center so title can wrap without center-cut */
+  gap: 0.55rem !important;
+}
+.falcons-cart-drawer__protection-row > div:first-child {
+  display: flex !important; /* override grid so the column tracks size to content */
+  flex-direction: column !important;
+  gap: 0.18rem !important;
+  min-width: 0 !important;
+  min-height: 0 !important; /* the actual fix — let title reserve its line-height */
+}
+.falcons-cart-drawer__protection-title {
+  display: block !important;
+  overflow: visible !important; /* override overflow:hidden that was causing the clip */
+  line-height: 1.2 !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+  white-space: normal !important;
+}
+.falcons-cart-drawer__protection-note {
+  font-size: 0.74rem !important;
+  line-height: 1.25 !important;
+}
+
+/* --- B. Upsell card compact layout --------------------------
+   Goal: drop ~30–40% of vertical footprint so main cart items
+   don't get pushed out of view. Strategy:
+     • shrink media to 56×56 (was 68px column)
+     • collapse copy gap
+     • put Add button on the same baseline as the price (right)
+     • shrink title to 2-line clamp at 0.84rem
+     • shrink select height
+   If the product is single-variant the snippet doesn't render
+   the select, the `select` grid-area row collapses and the
+   card becomes 2 rows: title / price+add. */
+.falcons-cart-drawer__upsells {
+  margin-top: 0.45rem !important; /* override FB10 0.55rem */
+  padding: 0.5rem 0.55rem !important; /* override FB10 0.6rem */
+}
+.falcons-cart-drawer__upsells-head {
+  margin-bottom: 0.4rem !important;
+}
+.falcons-cart-drawer__upsells-head span {
+  font-size: 0.7rem !important;
+}
+.falcons-cart-drawer__upsells-head strong {
+  font-size: 0.78rem !important; /* override 0.82rem from birding-sections.css:3892 */
+}
+.falcons-cart-drawer__upsell {
+  grid-template-columns: 56px minmax(0, 1fr) !important; /* override 68px col */
+  gap: 0.55rem !important;
+  padding: 0.5rem 0.55rem !important;
+}
+.falcons-cart-drawer__upsell-media {
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 8px !important;
+}
+.falcons-cart-drawer__upsell-copy {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-areas:
+    "title    title"
+    "price    add"
+    "select   select" !important;
+  column-gap: 0.5rem !important;
+  row-gap: 0.32rem !important; /* override 0.36rem from birding-sections.css:3935 */
+  align-items: center !important;
+}
+.falcons-cart-drawer__upsell-copy h3 {
+  grid-area: title !important;
+  font-size: 0.84rem !important;
+  line-height: 1.22 !important;
+  -webkit-line-clamp: 2 !important; /* baseline rule already sets -webkit-box + overflow:hidden */
+  margin: 0 !important;
+}
+.falcons-cart-drawer__upsell-price-row {
+  grid-area: price !important;
+  gap: 0.4rem !important;
+  align-items: baseline !important;
+}
+.falcons-cart-drawer__upsell-price-row strong {
+  font-size: 0.92rem !important; /* override 1rem from birding-sections.css:3957 */
+}
+.falcons-cart-drawer__upsell-compare {
+  font-size: 0.78rem !important; /* override 0.92rem from birding-sections.css:3962 */
+}
+.falcons-cart-drawer__upsell-select-wrap {
+  grid-area: select !important;
+}
+.falcons-cart-drawer__upsell-select {
+  min-height: 1.85rem !important; /* override 2.2rem from birding-sections.css:3972 */
+  font-size: 0.78rem !important;
+  padding: 0.18rem 1.6rem 0.18rem 0.55rem !important;
+}
+.falcons-cart-drawer__upsell-copy button {
+  grid-area: add !important;
+  justify-self: end !important; /* override justify-self:start from birding-sections.css:3982 */
+  min-height: 1.85rem !important; /* override 2.12rem */
+  padding: 0.32rem 0.85rem !important;
+  font-size: 0.78rem !important;
+}
+
+/* --- C. Regular cart item small nudge ------------------------
+   FB10 already shrank padding. This shaves the media tile from
+   64px → 60px, tightens copy gap, and slims the qty pill. */
+.falcons-cart-drawer__item:not(.falcons-cart-drawer__item--shipping-protection) {
+  grid-template-columns: 60px minmax(0, 1fr) !important;
+  gap: 0.65rem !important;
+}
+.falcons-cart-drawer__item:not(.falcons-cart-drawer__item--shipping-protection) .falcons-cart-drawer__item-media {
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 8px !important;
+}
+.falcons-cart-drawer__item-copy {
+  gap: 0.32rem !important; /* override 0.45rem from birding-sections.css:3777 */
+}
+.falcons-cart-drawer__item-bottom strong {
+  font-size: 0.92rem !important;
+}
+.falcons-cart-drawer__qty {
+  min-height: 1.75rem !important;
+}
+.falcons-cart-drawer__qty button {
+  min-width: 1.5rem !important;
+  height: 1.55rem !important;
+  font-size: 0.85rem !important;
+}
+
+
+/* =============================================================
+   FB12 — cart drawer line item price stack + trash button.
+
+   When an item has a Shopify Function discount applied, render:
+     final_line_price     (red, bold, top — emphasises the saving)
+     original_line_price  (gray strikethrough, below)
+   The JS in falcons-commerce.js renders <s> with class
+   __price-compare so screen readers also announce the strikethrough.
+
+   When there is no discount (originalLinePrice == finalLinePrice)
+   the JS keeps the legacy single-<strong> markup, so this block
+   doesn't apply — no visual regression on full-price items.
+   ============================================================= */
+
+.falcons-cart-drawer__price-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.06rem;
+  text-align: right;
+  line-height: 1.1;
+}
+
+.falcons-cart-drawer__price-final {
+  color: #d92e2e !important;     /* sale red, matches FB3 bundle card spec */
+  font-weight: 800 !important;
+  font-size: 0.96rem !important;
+  letter-spacing: 0.005em;
+}
+
+.falcons-cart-drawer__price-compare {
+  color: rgba(17, 17, 17, 0.45);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: line-through;
+}
+
+/* FB12 — trash icon button replaces the &times; on each line.
+   The legacy birding-sections.css rule at .falcons-cart-drawer__item-top button
+   already removes border + sets background:transparent + cursor:pointer,
+   so we only normalise icon size + color here. */
+.falcons-cart-drawer__item-top .falcons-cart-drawer__item-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+  border-radius: 8px;
+  color: rgba(17, 17, 17, 0.55);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.falcons-cart-drawer__item-top .falcons-cart-drawer__item-remove:hover,
+.falcons-cart-drawer__item-top .falcons-cart-drawer__item-remove:focus-visible {
+  color: #d92e2e;
+  background: rgba(217, 46, 46, 0.08);
+}
+
+.falcons-cart-drawer__item-top .falcons-cart-drawer__item-remove svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+/* Cart drawer title: keep product names to one line with ellipsis on narrow drawers. */
+.falcons-cart-drawer__item-top a {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  max-width: calc(100% - 2rem) !important;
+}
+
+
+/* === assets/_cart-drawer-promo.css === */
+/* =============================================================
+   _cart-drawer-promo.css
+   FB9: Auto-applied promotion tag chip rendered above Subtotal
+   inside the cart drawer footer. Driven by
+   `data-cart-drawer-promo` toggled in assets/falcons-commerce.js
+   based on non-protection item count + newsletter subscription.
+
+   Token strategy: re-use the existing `--falcons-secondary`
+   forest token declared inside palette A/B in
+   _palette-experiments.css. Fallback hex `#1f3329` mirrors the
+   pattern already used by _bundle-card-fix.css so the chip still
+   renders when no palette is active.
+   ============================================================= */
+
+.falcons-cart-drawer__promo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.6rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 8px;
+  background: var(--falcons-secondary, #1f3329); /* token-first, hex fallback */
+  color: #ffffff;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.falcons-cart-drawer__promo[hidden] {
+  display: none;
+}
+
+.falcons-cart-drawer__promo-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.falcons-cart-drawer__promo-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.falcons-cart-drawer__promo-copy strong {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.falcons-cart-drawer__promo-copy span {
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 500;
+}
+
+/* If the promo copy ends up with empty subtitle (e.g. realCount===1
+   "add 1 more" hint where we deliberately blank the sub line),
+   collapse the gap so the chip stays a single visual line. */
+.falcons-cart-drawer__promo-copy span:empty {
+  display: none;
+}
+
+
+/* =============================================================
+   FB compact — promo chip single-row layout.
+   JS now merges title + subtitle into one string separated by " · "
+   so we only need the title node. The chip becomes a single flex
+   row: [★ icon] [text] — no stacked copy block needed.
+   ============================================================= */
+
+/* Override the column-stack layout from the original block above. */
+.falcons-cart-drawer__promo {
+  flex-direction: row !important;
+  align-items: center !important;
+  padding: 0.42rem 0.75rem !important;
+  gap: 0.5rem !important;
+  font-size: 0.76rem !important;
+}
+
+/* The copy block no longer needs to stack — just show inline. */
+.falcons-cart-drawer__promo-copy {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+.falcons-cart-drawer__promo-copy strong {
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Sub-line is now always empty (JS sets it to ''), keep hidden. */
+.falcons-cart-drawer__promo-copy span:empty {
+  display: none !important;
+}
+
+.falcons-cart-drawer__promo-icon {
+  font-size: 0.82rem !important;
+  flex: none !important;
+}
+
+
+/* === assets/_cart-drawer-tier.css === */
+/* =============================================================
+   _cart-drawer-tier.css
+   FB10 — replace the forest-green dashed chips inside the cart
+   drawer tier strip with the BUY MORE, SAVE MORE card design
+   used on the product page (sections/product-page-field-station-
+   selleasy.liquid + assets/product-page-reference-clone.css).
+
+   Goal: single rounded white card; black header bar with gold
+   "BUY MORE, SAVE MORE"; 3 columns split by hairlines (Buy 2 /
+   Buy 3 / Buy 4 pill, big % OFF value, muted "Save more"
+   caption); compact vertical footprint so the drawer can show
+   more cart items above the fold.
+
+   This file loads AFTER birding-sections.css (which still owns
+   the older chip rules at lines ~4018–4060). We override via
+   cascade order, with !important applied selectively where
+   birding-sections.css' rules need to be neutralised (background,
+   color, outline, font-size on the inner labels) — the legacy
+   chip rules do NOT use !important so cascade alone is enough,
+   but we keep the targeted overrides explicit to defeat any
+   future palette experiments piling on top.
+   ============================================================= */
+
+.falcons-cart-drawer__tiers {
+  display: block;            /* override grid from birding-sections.css */
+  margin: 0.55rem 0.85rem 0.65rem;
+  padding: 0;                /* override 0.75rem 1rem 0.25rem */
+  gap: 0;                    /* override 0.5rem */
+  border: 1px solid rgba(17, 17, 17, 0.18);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+.falcons-cart-drawer__tiers-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0.4rem 0.85rem;
+  background: #111111;
+  color: #f1c84a; /* gold accent matching the screenshot */
+  font-family: var(--falcons-font-body, system-ui, -apple-system, sans-serif);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.falcons-cart-drawer__tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #ffffff;
+}
+
+.falcons-cart-drawer__tier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.55rem 0.5rem 0.6rem;
+  /* override birding-sections.css chip background/outline */
+  background: transparent !important; /* override #173326 dark chip */
+  color: #111111;
+  border: 0;
+  border-left: 1px solid rgba(17, 17, 17, 0.12);
+  border-radius: 0;            /* override 8px chip radius */
+  outline: 0 !important;       /* override dashed outline on chip */
+  text-align: center;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.falcons-cart-drawer__tier:first-child {
+  border-left: 0;
+}
+
+.falcons-cart-drawer__tier-pill {
+  display: inline-block;
+  padding: 0.12rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.08);
+  color: #2a2a2a;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.falcons-cart-drawer__tier-value {
+  color: #111111;
+  font-size: 0.96rem;
+  font-weight: 800;
+  font-style: normal;          /* override italic from birding-sections.css */
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+.falcons-cart-drawer__tier-caption {
+  color: rgba(17, 17, 17, 0.5);
+  font-size: 0.66rem;
+  font-style: normal;          /* <em> default would be italic */
+  letter-spacing: 0.01em;
+}
+
+/* Active state — JS toggles `.is-active` on the matching column
+   based on realCount in falcons-commerce.js renderCart. */
+.falcons-cart-drawer__tier.is-active {
+  background: #f6fbf7 !important; /* override transparent above */
+}
+
+.falcons-cart-drawer__tier.is-active .falcons-cart-drawer__tier-pill {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.falcons-cart-drawer__tier.is-active .falcons-cart-drawer__tier-value {
+  color: #15803d;
+}
+
+
+/* === assets/_footer-fb11.css === */
+/* =============================================================
+   _footer-fb11.css
+   FB11 — Footer adjustments per user feedback:
+     1. White hairline divider between the "Join the Flock"
+        newsletter band and the main footer columns.
+     2. Drop the 4-column grid down to 3 (Shop / Collections /
+        Customer Care) since the Company column was removed.
+
+   Loaded from layout/theme.liquid AFTER birding-sections.css so
+   we override the legacy 4-column grid declaration without using
+   !important. Palette overrides in _palette-experiments.css
+   target other properties (background/color), not grid columns,
+   so cascade order alone resolves cleanly.
+   ============================================================= */
+
+/* 1. White separator line between newsletter band and main.
+      Uses border-top on the main block so the line stays at the
+      exact seam regardless of band padding overrides from the
+      palette experiment files. The newsletter band is dark across
+      every palette, so a soft white-with-alpha line reads on top. */
+.bird-footer__main {
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Light palettes (palette B/C, default light footer): the main
+   block becomes light-on-light so the white-with-alpha separator
+   would disappear. Override with a dark-with-alpha separator when
+   the main block is on a non-dark surface. */
+body[data-palette="b"] .bird-footer__main,
+body[data-palette="c"] .bird-footer__main {
+  border-top-color: rgba(17, 17, 17, 0.12);
+}
+
+/* 2. 3-column link grid (Shop / Collections / Customer Care).
+      Was: repeat(4, minmax(130px, 1fr)) in birding-sections.css.
+      Tablet (max-width: 1180px) keeps repeat(2, ...) which still
+      reads correctly with 3 cards. Mobile (max-width: 720px) keeps
+      single column. */
+.bird-footer__link-grid {
+  grid-template-columns: repeat(3, minmax(150px, 1fr));
+}
+
+@media (max-width: 1180px) {
+  .bird-footer__link-grid {
+    grid-template-columns: repeat(2, minmax(160px, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .bird-footer__link-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =============================================================
+   FB11 follow-up — mobile (≤720px) accordion contrast on the
+   dark forest footer (palette A is the live palette).
+
+   Issues fixed here:
+     1. Shop column was rendered with `open` attribute → user wants
+        all 3 accordions closed by default. Liquid-side fix in
+        sections/fashion-footer.liquid removes the attribute; nothing
+        to do in CSS.
+     2. The chevron caret on each accordion summary uses the default
+        border color from birding-sections.css which lands too dark
+        on the forest background. Force it to white-alpha.
+     3. The hairline between accordion sections (Shop / Collections /
+        Customer Care) inherits the same dark border, also invisible.
+        Lift it to white-alpha as well.
+     4. Contact icons (phone / email / pin) are styled with
+        color: var(--bm-black) by birdmood-reference-home.css:1314 →
+        appear black on the dark footer. Repaint white-alpha both for
+        the icon stroke/fill and the circular badge background.
+   ============================================================= */
+
+@media (max-width: 720px) {
+  .bird-footer__link-grid {
+    gap: 0.55rem !important;
+  }
+
+  /* Chevron — repaint as white-alpha so it reads on dark forest. */
+  .bird-footer .bird-footer__col-chevron {
+    border-color: rgba(255, 255, 255, 0.85) !important;
+  }
+
+  /* Hairline divider between accordion items. The legacy rule lives
+     in birding-sections.css around the .bird-footer__col--accordion
+     selector with a dark border-bottom. Override scoped to mobile. */
+  .bird-footer .bird-footer__col--accordion {
+    border-top: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-bottom: 0 !important;
+  }
+
+  .bird-footer .bird-footer__col--accordion:last-child {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
+  }
+
+  .bird-footer .bird-footer__col--accordion > summary.bird-footer__col-summary {
+    min-height: 2.55rem;
+    padding-block: 0.45rem !important;
+    border-bottom: 0 !important;
+  }
+}
+
+/* Search results: product-only grid. */
+.bm-search-page {
+  background: var(--bm-white, #ffffff);
+  padding: clamp(2rem, 4vw, 4rem) 0 clamp(3rem, 6vw, 5rem);
+}
+
+.bm-search-page__header {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.bm-search-page__header h1 {
+  margin: 0;
+  color: var(--bm-black, #17261f);
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  line-height: 1.1;
+}
+
+.bm-search-page__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  width: min(100%, 860px);
+}
+
+.bm-search-page__form input[type='search'] {
+  min-height: 3rem;
+  border: 1px solid rgba(23, 38, 31, 0.18);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--bm-black, #17261f);
+  padding: 0 1rem;
+  font: inherit;
+}
+
+.bm-search-page__form button {
+  min-height: 3rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bm-black, #17261f);
+  color: #ffffff;
+  padding: 0 1.35rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+
+.bm-search-page__grid:empty {
+  display: none;
+}
+
+.bm-search-page__empty {
+  margin: 1.5rem 0 0;
+  color: var(--bm-soft, #5d6758);
+}
+
+.bm-search-page__pagination {
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+@media (max-width: 640px) {
+  .bm-search-page__form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Contact icons (phone / email / pin) on the brand panel.
+   Show on every breakpoint because they're visible on desktop dark
+   palette too. We repaint the SVG stroke/fill via `color: #fff` and
+   tone down the badge background so the icon stays visible against
+   the forest tone. */
+.bird-footer__contact-item > span {
+  background: rgba(255, 255, 255, 0.1) !important;  /* override #111-alpha tile */
+  color: #ffffff !important;                         /* drives currentColor on the SVG */
+}
+
+.bird-footer__contact-item svg {
+  stroke: currentColor !important;
+  fill: currentColor !important;
+}
+
+/* If a future palette flips the footer to a light surface, restore
+   the previous dark-icon treatment so the icons stay visible. */
+body[data-palette="b"] .bird-footer__contact-item > span,
+body[data-palette="c"] .bird-footer__contact-item > span {
+  background: rgba(17, 17, 17, 0.08) !important;
+  color: #111111 !important;
+}
+
+/* Mobile footer payment icons: keep the row compact instead of
+   wrapping into two lines under the copyright text. */
+@media (max-width: 720px) {
+  .bird-footer__payment-list {
+    display: grid !important;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: center !important;
+    justify-content: stretch !important;
+    gap: 0.22rem !important;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .bird-footer__payment-list svg,
+  .bird-footer__payment-icon {
+    justify-self: center;
+    width: 100% !important;
+    max-width: 2.15rem !important;
+    height: auto !important;
+    border-radius: 0.18rem !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .bird-footer__payment-list {
+    gap: 0.16rem !important;
+  }
+
+  .bird-footer__payment-list svg,
+  .bird-footer__payment-icon {
+    max-width: 1.95rem !important;
+  }
+}
+
+
+/* === assets/_product-mobile-fix.css === */
+/* =============================================================
+   _product-mobile-fix.css
+   FB14 + FB15 — Birdmood reference product page polish.
+
+   Scope: section sections/birdmood-reference-product.liquid
+   (.bm-product-page wrapper, mobile breakpoint ≤749px aligns
+   with the existing CSS where .bm-product-desktop-media kicks
+   in at min-width: 750px).
+
+   FB14 (mobile gallery):
+     - Hide breadcrumb bar (Home › Shop › Title) on mobile.
+     - Hide the 5-thumb grid strip below the main carousel.
+     - Force product image aspect-ratio to 3:4 instead of 1:1.
+
+   FB15 (Package shipping protection box):
+     - Indent the "Protect your order from loss/damage." note so
+       its left edge aligns with the title "Package shipping
+       protection" (i.e. past the truck-shield icon).
+     - Tighten box padding and icon size to shrink overall height.
+     - Cosmetic-only — no markup or section schema changes.
+   ============================================================= */
+
+
+/* ---------- FB14: mobile gallery ----------------------------- */
+
+@media (max-width: 749px) {
+  /* Hide breadcrumb on mobile per user feedback. We hide on the
+     wrapper level so the bottom border + container padding both
+     disappear (otherwise we'd leave a 1px ghost line). */
+  .bm-product-page .bm-product-breadcrumb-bar {
+    display: none !important;
+  }
+
+  /* Drop the strip of 5 small thumbs under the main slider. The
+     slider itself keeps its dots overlay for navigation. */
+  .bm-product-page .bm-product-mobile-thumbs {
+    display: none !important;
+  }
+
+  /* Main media frame: 3:4 portrait instead of square. The desktop
+     version stays 4:5 (set in birdmood-reference-product.css line
+     1176) and won't be affected because that rule lives inside a
+     min-width:750px media query. */
+  .bm-product-page .bm-product-mobile-media .bm-product-media-frame {
+    aspect-ratio: 3 / 4 !important;
+  }
+}
+
+
+/* ---------- FB15: Package shipping protection box ----------- */
+
+/*
+  DOM (from sections/birdmood-reference-product.liquid):
+    <div class="bm-product-protection">
+      <label class="bm-product-protection__row">  ← display: flex
+        <span class="__check">                    ← order:99 (right)
+        <span class="__icon">…truck-shield SVG…</span>  ← left column
+        <strong>Package shipping protection</strong>
+        <b>$1.99</b>
+      </label>
+      <small class="__note">Protect your order from …</small>
+                          ↑ outside .__row, so it width:100%
+                            and starts at container's left padding,
+                            i.e. dính sát mép — không thẳng <strong>.
+    </div>
+
+  Fix: push the note's left edge by exactly icon-width + row-gap
+  (currently icon = 2.2rem after our shrink, gap = 0.7rem → 2.9rem).
+  This is purely a cosmetic indent — no structural change.
+*/
+
+.bm-product-protection {
+  padding: 0.6rem 0.85rem 0.7rem !important; /* was 0.85rem 0.95rem */
+  margin-bottom: 0.85rem !important;          /* was 1.1rem */
+}
+
+.bm-product-protection__row {
+  gap: 0.7rem !important; /* slight pull-in from default 0.75rem */
+}
+
+.bm-product-protection__icon {
+  width: 2.2rem !important;
+  height: 2.2rem !important;
+}
+
+.bm-product-protection strong {
+  font-size: 0.9rem !important; /* was 0.92rem */
+  line-height: 1.2 !important;
+}
+
+.bm-product-protection b {
+  font-size: 0.92rem !important; /* was 0.96rem */
+}
+
+/* Legacy fallback: when the note sits outside the row, indent it
+   past the icon column. The live product markup now keeps the note
+   inside .bm-product-protection__copy; the final polish block below
+   resets this margin for that current structure. */
+.bm-product-protection__note {
+  margin: 0.18rem 0 0 2.9rem !important; /* was 0.35rem 0 0 0 */
+  font-size: 0.78rem !important;          /* unchanged from base */
+  line-height: 1.3 !important;
+}
+
+/* Mobile fallback for the legacy outside-row note structure. */
+@media (max-width: 640px) {
+  .bm-product-protection {
+    padding: 0.55rem 0.75rem 0.65rem !important;
+  }
+  .bm-product-protection__icon {
+    width: 2rem !important;
+    height: 2rem !important;
+  }
+  .bm-product-protection__note {
+    margin-left: 2.7rem !important; /* 2rem icon + 0.7rem gap */
+    font-size: 0.74rem !important;
+  }
+}
+
+
+/* =============================================================
+   Global font unification
+   User request: keep one consistent font across this theme.
+   ============================================================= */
+
+:root {
+  --falcons-font-unified: "Quicksand", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body.fashion-body :where(
+  h1, h2, h3, h4, h5, h6,
+  p, a, span, strong, em, small, li, label, summary,
+  button, input, textarea, select
+) {
+  font-family: var(--falcons-font-unified) !important;
+}
+
+
+/* =============================================================
+   Header menu + protection alignment polish.
+   ============================================================= */
+
+.bm-nav-dropdown--cols-2 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(150px, 1fr)) !important;
+  gap: 1.35rem 1.5rem !important;
+  min-width: 500px !important;
+}
+
+.bm-nav-dropdown--shop {
+  left: 0 !important;
+  transform: translateY(6px) !important;
+}
+
+.bm-nav-item:hover .bm-nav-dropdown--shop,
+.bm-nav-item:focus-within .bm-nav-dropdown--shop {
+  transform: translateY(0) !important;
+}
+
+.bm-mobile-nav-head {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  padding: 0.35rem 0 0.45rem !important;
+}
+
+.bm-mobile-nav-close {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  flex: 0 0 auto !important;
+  border: 1px solid rgba(17, 17, 17, 0.12) !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  color: var(--bm-black, #111111) !important;
+  cursor: pointer !important;
+}
+
+.bm-mobile-nav-close:hover,
+.bm-mobile-nav-close:focus-visible {
+  background: var(--bm-bg, #f6f2e8) !important;
+  color: var(--bm-black, #111111) !important;
+}
+
+.bm-mobile-nav-close:focus-visible {
+  outline: 2px solid rgba(17, 17, 17, 0.18) !important;
+  outline-offset: 2px !important;
+}
+
+.bm-icon--close {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.bm-mobile-submenu--collections.is-open {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.bm-product-protection__copy {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 0.15rem !important;
+}
+
+.bm-product-protection__copy strong {
+  display: block !important;
+  min-width: 0 !important;
+}
+
+.bm-product-protection__copy .bm-product-protection__note {
+  margin: 0 !important;
+}
+
+
+

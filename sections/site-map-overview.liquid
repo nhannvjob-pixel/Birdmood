@@ -1,0 +1,119 @@
+{% liquid
+  assign architecture_menu = section.settings.architecture_menu
+  if architecture_menu == blank
+    assign architecture_menu = linklists['main-menu']
+  endif
+%}
+
+<section class="fashion-sitemap-section">
+  <div class="fashion-container">
+    <div class="fashion-sitemap-shell">
+      {% if section.settings.eyebrow != blank %}
+        <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+      {% endif %}
+      <h1 class="fashion-heading fashion-section-title">{{ section.settings.title }}</h1>
+      {% if section.settings.description != blank %}
+        <p class="fashion-sitemap-description">{{ section.settings.description }}</p>
+      {% endif %}
+
+      <div class="fashion-sitemap-root-wrap">
+        <div class="fashion-sitemap-node fashion-sitemap-root">{{ section.settings.root_label }}</div>
+      </div>
+
+      {% if architecture_menu != blank and architecture_menu.links.size > 0 %}
+        <div class="fashion-sitemap-top-grid">
+          {% for link in architecture_menu.links %}
+            <a class="fashion-sitemap-node" href="{{ link.url }}">{{ link.title }}</a>
+          {% endfor %}
+        </div>
+
+        <div class="fashion-sitemap-branch-grid">
+          {% for link in architecture_menu.links %}
+            {% if link.links != blank %}
+              {% liquid
+                assign has_grandchildren = false
+                for child in link.links
+                  if child.links != blank
+                    assign has_grandchildren = true
+                  endif
+                endfor
+              %}
+              <div class="fashion-sitemap-branch{% if has_grandchildren %} fashion-sitemap-branch--mega{% endif %}">
+                <div class="fashion-sitemap-branch-head">{{ link.title }}</div>
+                {% if has_grandchildren %}
+                  <div class="fashion-sitemap-column-grid">
+                    {% for child in link.links %}
+                      <div class="fashion-sitemap-column">
+                        <a class="fashion-sitemap-column-title" href="{{ child.url }}">{{ child.title }}</a>
+                        {% if child.links != blank %}
+                          <div class="fashion-sitemap-sublist">
+                            {% for grandchild in child.links %}
+                              <a class="fashion-sitemap-subnode" href="{{ grandchild.url }}">{{ grandchild.title }}</a>
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% else %}
+                  <div class="fashion-sitemap-sublist fashion-sitemap-sublist--stacked">
+                    {% for child in link.links %}
+                      <a class="fashion-sitemap-subnode" href="{{ child.url }}">{{ child.title }}</a>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="fashion-sitemap-empty">
+          <p>Assign a nested menu in Theme Editor to mirror the sitemap from your wireframe.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Site map overview",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Store map"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "How the Falcons store is organized"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Keep catalog, tracking, support, story, and field notes in clear top-level routes so the storefront feels simple even as the catalog expands."
+    },
+    {
+      "type": "text",
+      "id": "root_label",
+      "label": "Root label",
+      "default": "Falcons"
+    },
+    {
+      "type": "link_list",
+      "id": "architecture_menu",
+      "label": "Architecture menu",
+      "default": "main-menu"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Site map overview"
+    }
+  ]
+}
+{% endschema %}

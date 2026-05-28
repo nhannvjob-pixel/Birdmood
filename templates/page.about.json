@@ -1,0 +1,81 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page-about",
+      "blocks": {
+        "value_1": {
+          "type": "value",
+          "settings": {
+            "icon": "AH",
+            "title": "Apparel & Hats",
+            "text": "Comfortable, breathable fabrics designed to move with you, featuring subtle, artistic nods to our favorite feathered friends."
+          }
+        },
+        "value_2": {
+          "type": "value",
+          "settings": {
+            "icon": "BT",
+            "title": "Bags & Totes",
+            "text": "Lightweight, durable, and thoughtfully designed to hold your field guides, lenses, and everyday essentials."
+          }
+        },
+        "value_3": {
+          "type": "value",
+          "settings": {
+            "icon": "TB",
+            "title": "Tumblers",
+            "text": "Keeping your coffee steaming hot during chilly dawn choruses or your water ice-cold under the midday sun."
+          }
+        },
+        "value_4": {
+          "type": "value",
+          "settings": {
+            "icon": "TE",
+            "title": "Trail to Everyday",
+            "text": "Every piece is designed to transition seamlessly from a deep-woods trek to your daily routine \u2014 comfort, longevity, and a shared love for the environment."
+          }
+        }
+      },
+      "block_order": [
+        "value_1",
+        "value_2",
+        "value_3",
+        "value_4"
+      ],
+      "settings": {
+        "hero_title": "Our Story: For the Love of Birds, Every Single Day",
+        "hero_subtitle": "It all started with a simple realization: birding isn\u2019t just a weekend hobby. It\u2019s a state of mind.",
+        "story_title": "We call that the Birdmood",
+        "story_paragraph_1": "It\u2019s that quiet peace of an early morning trail, the sudden thrill of spotting a rare lifer, and the joy of watching nature take wing right in your backyard. It\u2019s a feeling that stays with you long after you\u2019ve put your binoculars away.",
+        "story_paragraph_2": "As passionate bird enthusiasts, we noticed a gap. Most birding gear was either purely utilitarian (heavy, technical, and a bit dull) or casual wear that didn\u2019t quite speak our language. We wanted high-quality, stylish lifestyle essentials that look great at your local caf\u00e9, but are durable enough for a rugged day in the field.",
+        "values_title": "What We Do",
+        "stat_1_value": "Birds",
+        "stat_1_label": "At the heart of every design",
+        "stat_2_value": "Trail",
+        "stat_2_label": "Built for everyday wear",
+        "stat_3_value": "Mood",
+        "stat_3_label": "Where style meets nature",
+        "stat_4_value": "Flock",
+        "stat_4_label": "Welcome to the community",
+        "cta_title": "Join the Flock",
+        "cta_text": "Wherever your wanderlust takes you, remember to look up. Bird Mood is here to keep you comfortable, stylish, and connected to the community.",
+        "cta_primary_label": "Shop the collection",
+        "cta_primary_link": "/collections/all",
+        "cta_secondary_label": "Contact us",
+        "cta_secondary_link": "/pages/contact"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

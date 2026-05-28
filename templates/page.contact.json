@@ -1,0 +1,32 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "contact_main": {
+      "type": "main-contact",
+      "settings": {
+        "heading": "Contact Falcons",
+        "subheading": "Questions about sizing, shipping, club orders, event merch, or a specific birding design? Send us a note.",
+        "form_title": "Send a message",
+        "button_label": "Send message",
+        "info_title": "Customer care",
+        "support_email": "",
+        "press_email": "",
+        "phone": "+1 (774) 372-7279",
+        "phone_hours": "Mon-Fri, 9AM-5PM CT",
+        "address": "30 N Gould St Ste N\nSheridan, WY, 82801, US",
+        "business_hours": "Monday - Friday: 9:00 AM - 5:00 PM CT\nSaturday: Event or festival support by appointment\nSunday: Closed"
+      }
+    }
+  },
+  "order": [
+    "contact_main"
+  ]
+}

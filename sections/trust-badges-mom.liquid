@@ -1,0 +1,109 @@
+{% comment %}
+  Trust Badges Section - Falcons Theme
+  4 trust points with icons
+{% endcomment %}
+
+<section style="max-width: 1280px; margin: 0 auto; padding: 0 1rem 4rem;">
+  <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+    <div style="border-radius: 0.75rem; border: 1px solid var(--fashion-border); background: var(--fashion-surface-alt); padding: 1.25rem;">
+      <svg style="width: 1.25rem; height: 1.25rem; color: var(--fashion-accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
+      </svg>
+      <p style="margin-top: 0.75rem; font-size: 0.875rem; color: var(--fashion-text); font-weight: 500; margin-bottom: 0.25rem;">{{ section.settings.badge_1_title }}</p>
+      <p style="font-size: 0.75rem; color: var(--fashion-text-muted); margin: 0;">{{ section.settings.badge_1_text }}</p>
+    </div>
+
+    <div style="border-radius: 0.75rem; border: 1px solid var(--fashion-border); background: var(--fashion-surface-alt); padding: 1.25rem;">
+      <svg style="width: 1.25rem; height: 1.25rem; color: var(--fashion-accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+      </svg>
+      <p style="margin-top: 0.75rem; font-size: 0.875rem; color: var(--fashion-text); font-weight: 500; margin-bottom: 0.25rem;">{{ section.settings.badge_2_title }}</p>
+      <p style="font-size: 0.75rem; color: var(--fashion-text-muted); margin: 0;">{{ section.settings.badge_2_text }}</p>
+    </div>
+
+    <div style="border-radius: 0.75rem; border: 1px solid var(--fashion-border); background: var(--fashion-surface-alt); padding: 1.25rem;">
+      <svg style="width: 1.25rem; height: 1.25rem; color: var(--fashion-accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+      </svg>
+      <p style="margin-top: 0.75rem; font-size: 0.875rem; color: var(--fashion-text); font-weight: 500; margin-bottom: 0.25rem;">{{ section.settings.badge_3_title }}</p>
+      <p style="font-size: 0.75rem; color: var(--fashion-text-muted); margin: 0;">{{ section.settings.badge_3_text }}</p>
+    </div>
+
+    <div style="border-radius: 0.75rem; border: 1px solid var(--fashion-border); background: var(--fashion-surface-alt); padding: 1.25rem;">
+      <svg style="width: 1.25rem; height: 1.25rem; color: var(--fashion-accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <p style="margin-top: 0.75rem; font-size: 0.875rem; color: var(--fashion-text); font-weight: 500; margin-bottom: 0.25rem;">{{ section.settings.badge_4_title }}</p>
+      <p style="font-size: 0.75rem; color: var(--fashion-text-muted); margin: 0;">{{ section.settings.badge_4_text }}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+@media (min-width: 768px) {
+  section > div {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Trust Badges - Falcons",
+  "settings": [
+    {
+      "type": "text",
+      "id": "badge_1_title",
+      "label": "Badge 1 title",
+      "default": "Free Shipping"
+    },
+    {
+      "type": "text",
+      "id": "badge_1_text",
+      "label": "Badge 1 text",
+      "default": "On orders over $75"
+    },
+    {
+      "type": "text",
+      "id": "badge_2_title",
+      "label": "Badge 2 title",
+      "default": "Fast Production"
+    },
+    {
+      "type": "text",
+      "id": "badge_2_text",
+      "label": "Badge 2 text",
+      "default": "Ready in 1-2 business days"
+    },
+    {
+      "type": "text",
+      "id": "badge_3_title",
+      "label": "Badge 3 title",
+      "default": "Secure Checkout"
+    },
+    {
+      "type": "text",
+      "id": "badge_3_text",
+      "label": "Badge 3 text",
+      "default": "SSL encrypted payment"
+    },
+    {
+      "type": "text",
+      "id": "badge_4_title",
+      "label": "Badge 4 title",
+      "default": "99-Day Returns"
+    },
+    {
+      "type": "text",
+      "id": "badge_4_text",
+      "label": "Badge 4 text",
+      "default": "Easy replacement support"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust Badges - Falcons"
+    }
+  ]
+}
+{% endschema %}

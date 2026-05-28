@@ -1,0 +1,70 @@
+<section class="bird-shop-lanes">
+  <div class="fashion-container">
+    <div class="fashion-section-head bird-shop-lanes__head">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 class="fashion-heading fashion-section-title">{{ section.settings.title }}</h2>
+      </div>
+      <p class="bird-shop-lanes__helper">{{ section.settings.description }}</p>
+    </div>
+
+    <div class="bird-shop-lanes__grid">
+      {% for block in section.blocks %}
+        {% liquid
+          assign lane_link = block.settings.link
+          if lane_link == blank
+            assign lane_link = routes.all_products_collection_url
+          endif
+        %}
+        <article class="bird-shop-lanes__card bird-shop-lanes__card--{{ forloop.index }}" {{ block.shopify_attributes }}>
+          {% if block.settings.kicker != blank %}
+            <span class="bird-shop-lanes__kicker">{{ block.settings.kicker }}</span>
+          {% endif %}
+          <h3>{{ block.settings.title }}</h3>
+          <p>{{ block.settings.text }}</p>
+          {% if block.settings.link_label != blank %}
+            <a href="{{ lane_link }}">{{ block.settings.link_label }}</a>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding shop lanes",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop by birding mood" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Different ways birders actually shop" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Some people want an everyday feeder shirt, some want a migration-weekend graphic, and some are buying for an entire chapter or festival booth." }
+  ],
+  "blocks": [
+    {
+      "type": "lane",
+      "name": "Lane",
+      "settings": [
+        { "type": "text", "id": "kicker", "label": "Kicker", "default": "Field lane" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Backyard birding" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Easy shirts for people who know their regular feeder birds by heart." },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Browse lane" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Birding shop lanes",
+      "blocks": [
+        { "type": "lane", "settings": { "kicker": "Daily wear", "title": "Backyard birding", "text": "Easy bird shirts for feeder coffee, patch walks, and people who can ID the regulars without lifting the bins.", "link_label": "Shop everyday favorites" } },
+        { "type": "lane", "settings": { "kicker": "Road trip", "title": "Migration weekends", "text": "Graphics that feel right for refuge stops, hawk watches, and last-minute rare-bird chases.", "link_label": "See seasonal drops" } },
+        { "type": "lane", "settings": { "kicker": "Giftable", "title": "Field-guide energy", "text": "Species-led art and bird-nerd copy that still looks clean enough to wear off the trail.", "link_label": "Find graphic tees" } },
+        { "type": "lane", "settings": { "kicker": "Group orders", "title": "Need shirts for a club, festival, trip, or local chapter?", "text": "We are building for birding groups too. Use the support flow for bulk order questions, event merch, or a run tied to a location, species, or year.", "link_label": "Talk about club orders", "link": "" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

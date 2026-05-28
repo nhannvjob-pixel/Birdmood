@@ -1,0 +1,273 @@
+{% liquid
+  assign all_products_url = routes.all_products_collection_url
+%}
+
+<section class="bird-bird-finder" data-bird-directory>
+  <div class="fashion-container">
+    <div class="fashion-section-head bird-bird-finder__head">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 class="fashion-heading fashion-section-title">{{ section.settings.title }}</h2>
+      </div>
+
+      <div class="bird-bird-finder__search-shell">
+        {% if section.settings.description != blank %}
+          <p class="bird-bird-finder__description">{{ section.settings.description }}</p>
+        {% endif %}
+
+        <label class="visually-hidden" for="BirdSearch-{{ section.id }}">Search birds</label>
+        <input
+          id="BirdSearch-{{ section.id }}"
+          class="bird-bird-finder__search"
+          type="search"
+          placeholder="{{ section.settings.search_placeholder | escape }}"
+          data-bird-directory-search
+        >
+        <p class="bird-bird-finder__results" data-bird-directory-results></p>
+      </div>
+    </div>
+
+    <div class="bird-bird-finder__jumps">
+      {% for block in section.blocks %}
+        {% liquid
+          assign jump_label = block.settings.jump_label
+          if jump_label == blank
+            assign jump_label = block.settings.title
+          endif
+        %}
+        <a
+          class="bird-bird-finder__jump"
+          href="#BirdCard-{{ section.id }}-{{ forloop.index }}"
+        >
+          {{ jump_label }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="bird-bird-finder__grid">
+      {% for block in section.blocks %}
+        {% liquid
+          assign linked_collection = blank
+          if block.settings.collection != blank
+            assign linked_collection = collections[block.settings.collection]
+          endif
+
+          assign card_title = block.settings.title
+          if card_title == blank and linked_collection != blank
+            assign card_title = linked_collection.title
+          endif
+
+          assign card_text = block.settings.text
+          assign card_image = block.settings.image
+          if card_image == blank and linked_collection != blank
+            assign card_image = linked_collection.featured_image
+          endif
+
+          assign card_link = block.settings.link
+          if card_link == blank and linked_collection != blank
+            assign card_link = linked_collection.url
+          endif
+          if card_link == blank
+            assign card_link = all_products_url
+          endif
+
+          assign card_link_label = block.settings.link_label
+          if card_link_label == blank
+            assign card_link_label = 'Shop this bird'
+          endif
+
+          assign card_family = block.settings.family
+          assign card_habitat = block.settings.habitat
+          assign card_best_for = block.settings.best_for
+
+          capture search_text
+            echo card_title
+            echo ' '
+            echo card_text
+            echo ' '
+            echo card_family
+            echo ' '
+            echo card_habitat
+            echo ' '
+            echo card_best_for
+            echo ' '
+            echo block.settings.highlights
+          endcapture
+
+          assign product_count = blank
+          if linked_collection != blank
+            assign product_count = linked_collection.products_count
+          endif
+
+          assign image_width = 900
+          assign image_height = 900
+          if card_image != blank
+            if card_image.width < image_width
+              assign image_width = card_image.width
+            endif
+            assign image_height = image_width | divided_by: card_image.aspect_ratio | round
+          endif
+        %}
+
+        <article
+          id="BirdCard-{{ section.id }}-{{ forloop.index }}"
+          class="bird-bird-finder__card"
+          data-bird-directory-card
+          data-bird-directory-search-text="{{ search_text | strip | escape }}"
+          {{ block.shopify_attributes }}
+        >
+          <a class="bird-bird-finder__media" href="{{ card_link }}">
+            {% if card_image != blank %}
+              <img
+                src="{{ card_image | image_url: width: 900 }}"
+                alt="{{ card_title | escape }}"
+                loading="lazy"
+                width="{{ image_width }}"
+                height="{{ image_height }}"
+                class="bird-bird-finder__image"
+              >
+            {% else %}
+              {{ 'collection-2' | placeholder_svg_tag: 'bird-bird-finder__placeholder' }}
+            {% endif %}
+          </a>
+
+          <div class="bird-bird-finder__body">
+            <div class="bird-bird-finder__card-top">
+              {% if card_family != blank %}
+                <span class="bird-bird-finder__family">{{ card_family }}</span>
+              {% endif %}
+
+              {% if product_count != blank %}
+                <span class="bird-bird-finder__count">{{ product_count }} items</span>
+              {% endif %}
+            </div>
+
+            <h3>{{ card_title }}</h3>
+
+            {% if card_text != blank %}
+              <p>{{ card_text }}</p>
+            {% endif %}
+
+            <div class="bird-bird-finder__meta">
+              {% if card_habitat != blank %}
+                <span>Best in {{ card_habitat }}</span>
+              {% endif %}
+              {% if card_best_for != blank %}
+                <span>{{ card_best_for }}</span>
+              {% endif %}
+            </div>
+
+            {% if block.settings.highlights != blank %}
+              <div class="bird-bird-finder__pills">
+                {% assign pills = block.settings.highlights | split: ',' %}
+                {% for pill in pills %}
+                  {% assign clean_pill = pill | strip %}
+                  {% if clean_pill != blank %}
+                    <span>{{ clean_pill }}</span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <a class="bird-bird-finder__link" href="{{ card_link }}">{{ card_link_label }}</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="bird-bird-finder__empty" data-bird-directory-empty hidden>
+      <h3>No bird matched that search.</h3>
+      <p>Try species families like owls, warblers, shorebirds, or browse the full catalog.</p>
+      <a class="fashion-button fashion-button--primary" href="{{ all_products_url }}">Browse all products</a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding bird finder",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop by bird" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Find the bird family your shopper already cares about" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "This turns the homepage into a quick species-first directory. Search by bird family, vibe, or habitat so people can self-sort faster than scrolling one giant product feed." },
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search owls, shorebirds, warblers, backyard..." }
+  ],
+  "blocks": [
+    {
+      "type": "bird",
+      "name": "Bird card",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Image override" },
+        { "type": "text", "id": "family", "label": "Family label", "default": "Bird family" },
+        { "type": "text", "id": "title", "label": "Title override", "default": "Owls after dark" },
+        { "type": "textarea", "id": "text", "label": "Description", "default": "Big mood, bold silhouettes, and the kind of graphics people buy because they already have a favorite species." },
+        { "type": "text", "id": "habitat", "label": "Habitat", "default": "forest edges" },
+        { "type": "text", "id": "best_for", "label": "Best for", "default": "Gift-friendly and easy to recognize" },
+        { "type": "text", "id": "highlights", "label": "Highlights", "default": "Bold graphics,Easy gift,Year-round" },
+        { "type": "text", "id": "jump_label", "label": "Jump label", "default": "Owls" },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Shop this bird" },
+        { "type": "url", "id": "link", "label": "Link override" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Birding bird finder",
+      "blocks": [
+        {
+          "type": "bird",
+          "settings": {
+            "family": "Backyard favorites",
+            "title": "Cardinals, chickadees, and feeder regulars",
+            "text": "The easiest lane for everyday birders and gift buyers who want something instantly recognizable.",
+            "habitat": "backyards and neighborhood patches",
+            "best_for": "New birders and daily feeder checks",
+            "highlights": "Easy gift,Most recognizable,Daily wear",
+            "jump_label": "Backyard"
+          }
+        },
+        {
+          "type": "bird",
+          "settings": {
+            "family": "Raptors",
+            "title": "Hawks, falcons, and birds with attitude",
+            "text": "Use this lane for stronger silhouettes, bolder graphics, and shoppers who want a little more edge.",
+            "habitat": "open country and migration lookouts",
+            "best_for": "Bold graphics and festival traffic",
+            "highlights": "Statement art,Migration season,High contrast",
+            "jump_label": "Raptors"
+          }
+        },
+        {
+          "type": "bird",
+          "settings": {
+            "family": "Owls",
+            "title": "Owls after dark",
+            "text": "One of the most giftable bird families. Great for shoppers who want something specific but still broadly wearable.",
+            "habitat": "woods, fields, and winter roost stories",
+            "best_for": "Gift buyers and night-bird energy",
+            "highlights": "Giftable,Recognizable,Night shift",
+            "jump_label": "Owls"
+          }
+        },
+        {
+          "type": "bird",
+          "settings": {
+            "family": "Warblers and songbirds",
+            "title": "Tiny birds, serious bird-nerd appeal",
+            "text": "A cleaner lane for field-guide energy, migration-season excitement, and more niche species fandom.",
+            "habitat": "woodlots and migration traps",
+            "best_for": "Patch regulars and field-guide fans",
+            "highlights": "Field guide feel,Spring migration,Conversation starter",
+            "jump_label": "Warblers"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

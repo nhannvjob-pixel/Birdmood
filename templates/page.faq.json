@@ -1,0 +1,108 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page-faq",
+      "blocks": {
+        "faq_1": {
+          "type": "faq",
+          "settings": {
+            "category": "shipping",
+            "question": "How fast do bird shirt orders ship inside the U.S.?",
+            "answer": "<p>Most orders leave our studio within 3-5 business days, then transit time depends on your shipping method and destination.</p>"
+          }
+        },
+        "faq_2": {
+          "type": "faq",
+          "settings": {
+            "category": "shipping",
+            "question": "Do you ship internationally?",
+            "answer": "<p>We focus on the U.S. market first, but can review select international shipments for special orders.</p>"
+          }
+        },
+        "faq_3": {
+          "type": "faq",
+          "settings": {
+            "category": "returns",
+            "question": "What if the size doesn't work?",
+            "answer": "<p>If the item is unworn and within our return window, contact support and we'll walk you through the next step.</p>"
+          }
+        },
+        "faq_4": {
+          "type": "faq",
+          "settings": {
+            "category": "orders",
+            "question": "Can you do club or event orders?",
+            "answer": "<p>Yes. We can support local bird clubs, festivals, and group shirt orders. Use the contact page for bulk inquiries.</p>"
+          }
+        },
+        "faq_5": {
+          "type": "faq",
+          "settings": {
+            "category": "orders",
+            "question": "Can I change an order after checkout?",
+            "answer": "<p>If production hasn't started yet, message us quickly and we'll confirm what can still be updated.</p>"
+          }
+        },
+        "faq_6": {
+          "type": "faq",
+          "settings": {
+            "category": "sizing",
+            "question": "Do these tees fit true to U.S. size?",
+            "answer": "<p>Yes \u2014 the fit is designed around standard U.S. sizing. Check the size guide if you want a roomier or more fitted look.</p>"
+          }
+        },
+        "faq_7": {
+          "type": "faq",
+          "settings": {
+            "category": "payments",
+            "question": "What payment methods do you take?",
+            "answer": "<p>We accept standard Shopify-supported payment methods including major cards and express checkout where enabled.</p>"
+          }
+        },
+        "faq_8": {
+          "type": "faq",
+          "settings": {
+            "category": "products",
+            "question": "Are the designs actually birding-specific?",
+            "answer": "<p>That's the whole point \u2014 the graphics and copy are built for birders, not generic outdoors merch buyers.</p>"
+          }
+        },
+        "faq_9": {
+          "type": "faq",
+          "settings": {
+            "category": "products",
+            "question": "Will you add more species and regional drops?",
+            "answer": "<p>Yes. We'll keep expanding with new birds, migration-season themes, and event-inspired capsules.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_1",
+        "faq_2",
+        "faq_3",
+        "faq_4",
+        "faq_5",
+        "faq_6",
+        "faq_7",
+        "faq_8",
+        "faq_9"
+      ],
+      "settings": {
+        "heading": "Frequently asked questions",
+        "subheading": "Answers about shipping, sizing, club orders, and how this birding apparel brand works."
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

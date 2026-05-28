@@ -1,0 +1,34 @@
+<div class="bm-home">
+  <section class="bm-feature-bar" aria-label="{{ section.settings.feature_bar_aria | escape }}">
+    <div class="bm-container bm-feature-bar__grid">
+      {% assign feature_lines = section.settings.feature_items | newline_to_br | split: '<br />' %}
+      {% for feature_line in feature_lines %}
+        {% assign feature_line = feature_line | strip %}
+        {% if feature_line != blank %}
+          {% assign feature = feature_line | split: '|' %}
+          {% assign feature_icon = feature[0] | strip %}
+          <div class="bm-feature">
+            {% render 'birdmood-benefit-icon', icon: feature_icon %}
+            <strong>{{ feature[1] | strip }}</strong>
+            <span>{{ feature[2] | strip }}</span>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "BM - Feature Bar",
+  "settings": [
+    { "type": "text", "id": "feature_bar_aria", "label": "Feature bar aria label", "default": "Store benefits" },
+    { "type": "textarea", "id": "feature_items", "label": "Feature items", "info": "One per line: icon|title|text. Icons: shipping, cotton, returns, flag.", "default": "shipping|Fast Shipping|Delivered in 3-5 business days\ncotton|100% Cotton|Soft, breathable & bird-approved\nreturns|Free Returns|30-day hassle-free returns\nflag|Made in USA|Proudly designed & printed locally" }
+  ],
+  "presets": [
+    {
+      "name": "BM - Feature Bar"
+    }
+  ]
+}
+{% endschema %}

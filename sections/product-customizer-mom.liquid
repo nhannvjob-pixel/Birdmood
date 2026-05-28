@@ -1,0 +1,485 @@
+{% comment %}
+  Product Customizer Section - Falcons Theme
+  Advanced customization with live preview for personalized products
+{% endcomment %}
+
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+{%- assign preview_image = current_variant.featured_image | default: product.featured_image -%}
+{%- assign preview_image_width = 800 -%}
+{%- assign preview_image_height = 800 -%}
+{%- if preview_image != blank -%}
+  {%- if preview_image.width < preview_image_width -%}
+    {%- assign preview_image_width = preview_image.width -%}
+  {%- endif -%}
+  {%- assign preview_image_height = preview_image_width | divided_by: preview_image.aspect_ratio | round -%}
+{%- endif -%}
+
+<div class="customizer-page">
+  <div class="container">
+    <div class="customizer-layout">
+      
+      {%- comment -%} Left: Live Preview (Sticky) {%- endcomment -%}
+      <div class="customizer-preview">
+        <div class="customizer-preview__sticky">
+          <div class="customizer-preview__canvas" id="preview-canvas">
+            {%- if preview_image != blank -%}
+              <img
+                src="{{ preview_image | image_url: width: 800 }}"
+                alt="{{ product.title }}"
+                class="customizer-preview__image"
+                id="preview-image"
+                width="{{ preview_image_width }}"
+                height="{{ preview_image_height }}"
+              >
+            {%- endif -%}
+            
+            {%- comment -%} Text Overlay {%- endcomment -%}
+            <div class="customizer-preview__text" id="preview-text" style="display: none;">
+              <span id="preview-text-content"></span>
+            </div>
+
+            {%- comment -%} Character Preview {%- endcomment -%}
+            <div class="customizer-preview__character" id="preview-character" style="display: none;">
+              <svg width="200" height="200" viewBox="0 0 200 200" id="character-svg">
+                {%- comment -%} Head {%- endcomment -%}
+                <circle cx="100" cy="80" r="40" fill="#ffd4a3" id="char-head"/>
+                
+                {%- comment -%} Hair {%- endcomment -%}
+                <path d="M60 70 Q60 40 100 40 Q140 40 140 70" fill="#8b4513" id="char-hair"/>
+                
+                {%- comment -%} Eyes {%- endcomment -%}
+                <circle cx="85" cy="75" r="5" fill="#000" id="char-eye-left"/>
+                <circle cx="115" cy="75" r="5" fill="#000" id="char-eye-right"/>
+                
+                {%- comment -%} Smile {%- endcomment -%}
+                <path d="M85 90 Q100 100 115 90" stroke="#000" stroke-width="2" fill="none" id="char-smile"/>
+                
+                {%- comment -%} Body {%- endcomment -%}
+                <rect x="70" y="120" width="60" height="60" rx="10" fill="#f43f5e" id="char-body"/>
+                
+                {%- comment -%} Accessories {%- endcomment -%}
+                <g id="char-accessories"></g>
+              </svg>
+            </div>
+
+            {%- comment -%} Background Color Overlay {%- endcomment -%}
+            <div class="customizer-preview__bg" id="preview-bg"></div>
+          </div>
+
+          <div class="customizer-preview__info">
+            <p class="customizer-preview__note">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                <path d="M12 16v-4M12 8h.01" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Live preview - Final product may vary slightly
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {%- comment -%} Right: Customization Options {%- endcomment -%}
+      <div class="customizer-options">
+        <div class="customizer-header">
+          <h1 class="customizer-title">{{ product.title }}</h1>
+          <div class="customizer-price">
+            <span class="customizer-price__current">{{ current_variant.price | money }}</span>
+            {%- if current_variant.compare_at_price > current_variant.price -%}
+              <span class="customizer-price__compare">{{ current_variant.compare_at_price | money }}</span>
+            {%- endif -%}
+          </div>
+        </div>
+
+        {%- comment -%} Tabs {%- endcomment -%}
+        <div class="customizer-tabs">
+          <button class="customizer-tab active" data-tab="customize">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/>
+            </svg>
+            Customize
+          </button>
+          <button class="customizer-tab" data-tab="details">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-width="2"/>
+            </svg>
+            Details
+          </button>
+          <button class="customizer-tab" data-tab="reviews">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/>
+            </svg>
+            Reviews
+          </button>
+        </div>
+
+        <form action="{{ routes.cart_add_url }}" method="post" id="customizer-form">
+          <input type="hidden" name="id" value="{{ current_variant.id }}">
+
+          {%- comment -%} Tab Content: Customize {%- endcomment -%}
+          <div class="customizer-content active" data-content="customize">
+            
+            {%- comment -%} Background Color {%- endcomment -%}
+            <div class="customizer-section">
+              <label class="customizer-label">
+                Background Color
+                <span class="customizer-label__badge">Popular</span>
+              </label>
+              <div class="customizer-colors">
+                {%- assign bg_colors = "white,#fef2f2,#fef3c7,#dbeafe,#f3e8ff,#fce7f3,#d1fae5,#e5e7eb" | split: "," -%}
+                {%- for color in bg_colors -%}
+                  <button 
+                    type="button" 
+                    class="customizer-color {% if forloop.first %}active{% endif %}" 
+                    data-bg-color="{{ color }}"
+                    style="background-color: {{ color }};"
+                    aria-label="Background color {{ color }}"
+                  >
+                    {%- if forloop.first -%}
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M20 6L9 17l-5-5" stroke-width="3" stroke-linecap="round"/>
+                      </svg>
+                    {%- endif -%}
+                  </button>
+                {%- endfor -%}
+              </div>
+              <input type="hidden" name="properties[Background Color]" value="white" id="bg-color-input">
+            </div>
+
+            {%- comment -%} Size Selection {%- endcomment -%}
+            {%- unless product.has_only_default_variant -%}
+              {%- for option in product.options_with_values -%}
+                {%- if option.name == 'Size' -%}
+                  <div class="customizer-section">
+                    <label class="customizer-label">{{ option.name }}</label>
+                    <div class="customizer-sizes">
+                      {%- for value in option.values -%}
+                        <button 
+                          type="button" 
+                          class="customizer-size {% if forloop.first %}active{% endif %}"
+                          data-size="{{ value | escape }}"
+                        >
+                          {{ value }}
+                        </button>
+                      {%- endfor -%}
+                    </div>
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endunless -%}
+
+            {%- comment -%} Material Selection {%- endcomment -%}
+            <div class="customizer-section">
+              <label class="customizer-label">Material</label>
+              <div class="customizer-materials">
+                {%- assign materials = "Cotton,Polyester,Blend" | split: "," -%}
+                {%- for material in materials -%}
+                  <label class="customizer-radio">
+                    <input 
+                      type="radio" 
+                      name="properties[Material]" 
+                      value="{{ material }}"
+                      {% if forloop.first %}checked{% endif %}
+                    >
+                    <span class="customizer-radio__label">
+                      <span class="customizer-radio__title">{{ material }}</span>
+                      <span class="customizer-radio__desc">
+                        {%- case material -%}
+                          {%- when "Cotton" -%}Soft & breathable
+                          {%- when "Polyester" -%}Durable & wrinkle-free
+                          {%- when "Blend" -%}Best of both worlds
+                        {%- endcase -%}
+                      </span>
+                    </span>
+                  </label>
+                {%- endfor -%}
+              </div>
+            </div>
+
+            {%- comment -%} Custom Text {%- endcomment -%}
+            <div class="customizer-section">
+              <label class="customizer-label">
+                Custom Text
+                <span class="customizer-label__count">
+                  <span id="text-count">0</span>/15
+                </span>
+              </label>
+              <input 
+                type="text" 
+                name="properties[Custom Text]" 
+                class="customizer-input"
+                placeholder="Enter text (max 15 characters)"
+                maxlength="15"
+                id="custom-text-input"
+              >
+            </div>
+
+            {%- comment -%} Character Customization {%- endcomment -%}
+            <div class="customizer-section">
+              <label class="customizer-label">
+                Character Customization
+                <span class="customizer-label__badge">New</span>
+              </label>
+              
+              {%- comment -%} Eye Color {%- endcomment -%}
+              <div class="customizer-subsection">
+                <label class="customizer-sublabel">Eye Color</label>
+                <div class="customizer-colors customizer-colors--small">
+                  {%- assign eye_colors = "#8b4513,#4a90e2,#2ecc71,#95a5a6,#000000,#e74c3c,#9b59b6" | split: "," -%}
+                  {%- for color in eye_colors -%}
+                    <button 
+                      type="button" 
+                      class="customizer-color customizer-color--small {% if forloop.first %}active{% endif %}" 
+                      data-eye-color="{{ color }}"
+                      style="background-color: {{ color }};"
+                    ></button>
+                  {%- endfor -%}
+                </div>
+                <input type="hidden" name="properties[Eye Color]" value="#8b4513" id="eye-color-input">
+              </div>
+
+              {%- comment -%} Hair Color {%- endcomment -%}
+              <div class="customizer-subsection">
+                <label class="customizer-sublabel">Hair Color</label>
+                <div class="customizer-colors customizer-colors--small">
+                  {%- assign hair_colors = "#000000,#8b4513,#daa520,#ff6347,#d2691e,#a0522d,#c0c0c0,#ffd700,#ff69b4" | split: "," -%}
+                  {%- for color in hair_colors -%}
+                    <button 
+                      type="button" 
+                      class="customizer-color customizer-color--small {% if color == '#8b4513' %}active{% endif %}" 
+                      data-hair-color="{{ color }}"
+                      style="background-color: {{ color }};"
+                    ></button>
+                  {%- endfor -%}
+                </div>
+                <input type="hidden" name="properties[Hair Color]" value="#8b4513" id="hair-color-input">
+              </div>
+
+              {%- comment -%} Hair Style {%- endcomment -%}
+              <div class="customizer-subsection">
+                <label class="customizer-sublabel">Hair Style</label>
+                <select name="properties[Hair Style]" class="customizer-select" id="hair-style-select">
+                  <option value="short">Short</option>
+                  <option value="long" selected>Long</option>
+                  <option value="curly">Curly</option>
+                  <option value="wavy">Wavy</option>
+                  <option value="bun">Bun</option>
+                  <option value="ponytail">Ponytail</option>
+                  <option value="braids">Braids</option>
+                  <option value="pixie">Pixie</option>
+                  <option value="bob">Bob</option>
+                  <option value="afro">Afro</option>
+                </select>
+              </div>
+
+              {%- comment -%} Skin Tone {%- endcomment -%}
+              <div class="customizer-subsection">
+                <label class="customizer-sublabel">Skin Tone</label>
+                <div class="customizer-colors customizer-colors--small">
+                  {%- assign skin_tones = "#ffd4a3,#f4c2a0,#d9a066,#c68642,#8d5524,#4a2511" | split: "," -%}
+                  {%- for tone in skin_tones -%}
+                    <button 
+                      type="button" 
+                      class="customizer-color customizer-color--small {% if forloop.first %}active{% endif %}" 
+                      data-skin-tone="{{ tone }}"
+                      style="background-color: {{ tone }};"
+                    ></button>
+                  {%- endfor -%}
+                </div>
+                <input type="hidden" name="properties[Skin Tone]" value="#ffd4a3" id="skin-tone-input">
+              </div>
+
+              {%- comment -%} Accessories {%- endcomment -%}
+              <div class="customizer-subsection">
+                <label class="customizer-sublabel">Accessories</label>
+                <div class="customizer-accessories">
+                  <label class="customizer-checkbox">
+                    <input type="checkbox" name="properties[Glasses]" value="Yes" data-accessory="glasses">
+                    <span>👓 Glasses</span>
+                  </label>
+                  <label class="customizer-checkbox">
+                    <input type="checkbox" name="properties[Hat]" value="Yes" data-accessory="hat">
+                    <span>🎩 Hat</span>
+                  </label>
+                  <label class="customizer-checkbox">
+                    <input type="checkbox" name="properties[Earrings]" value="Yes" data-accessory="earrings">
+                    <span>💎 Earrings</span>
+                  </label>
+                  <label class="customizer-checkbox">
+                    <input type="checkbox" name="properties[Necklace]" value="Yes" data-accessory="necklace">
+                    <span>📿 Necklace</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            {%- comment -%} Add to Cart {%- endcomment -%}
+            <div class="customizer-actions">
+              <button type="submit" class="customizer-btn customizer-btn--primary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" stroke-width="2"/>
+                </svg>
+                Add to Cart - {{ current_variant.price | money }}
+              </button>
+              <button type="button" class="customizer-btn customizer-btn--secondary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke-width="2"/>
+                </svg>
+                Save for Later
+              </button>
+            </div>
+
+            {%- comment -%} Trust Badges {%- endcomment -%}
+            <div class="customizer-trust">
+              <div class="customizer-trust__item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/>
+                </svg>
+                Free personalization
+              </div>
+              <div class="customizer-trust__item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke-width="2"/>
+                </svg>
+                Ships in 2-3 days
+              </div>
+              <div class="customizer-trust__item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-width="2"/>
+                </svg>
+                Quality guaranteed
+              </div>
+            </div>
+          </div>
+
+          {%- comment -%} Tab Content: Details {%- endcomment -%}
+          <div class="customizer-content" data-content="details">
+            <div class="customizer-section">
+              <h3 class="customizer-section__title">Product Details</h3>
+              <div class="customizer-description">
+                {{ product.description }}
+              </div>
+            </div>
+
+            <div class="customizer-section">
+              <h3 class="customizer-section__title">Features</h3>
+              <ul class="customizer-features">
+                <li>Premium quality materials</li>
+                <li>Machine washable</li>
+                <li>Fade-resistant printing</li>
+                <li>Eco-friendly inks</li>
+                <li>Made to order</li>
+              </ul>
+            </div>
+
+            <div class="customizer-section">
+              <h3 class="customizer-section__title">Size Guide</h3>
+              <div class="customizer-size-guide">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Size</th>
+                      <th>Chest (in)</th>
+                      <th>Length (in)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>S</td><td>34-36</td><td>27</td></tr>
+                    <tr><td>M</td><td>38-40</td><td>28</td></tr>
+                    <tr><td>L</td><td>42-44</td><td>29</td></tr>
+                    <tr><td>XL</td><td>46-48</td><td>30</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          {%- comment -%} Tab Content: Reviews {%- endcomment -%}
+          <div class="customizer-content" data-content="reviews">
+            <div class="customizer-section">
+              <h3 class="customizer-section__title">Customer Reviews</h3>
+              <div class="customizer-rating">
+                <div class="customizer-rating__stars">
+                  ★★★★★
+                </div>
+                <p class="customizer-rating__text">4.9 out of 5 stars (1,234 reviews)</p>
+              </div>
+
+              {%- comment -%} Sample Reviews {%- endcomment -%}
+              <div class="customizer-reviews">
+                <div class="customizer-review">
+                  <div class="customizer-review__header">
+                    <strong>Jennifer M.</strong>
+                    <span class="customizer-review__stars">★★★★★</span>
+                  </div>
+                  <p class="customizer-review__text">
+                    "Absolutely love the customization options. The final design feels personal and the quality is excellent."
+                  </p>
+                  <p class="customizer-review__date">2 days ago</p>
+                </div>
+
+                <div class="customizer-review">
+                  <div class="customizer-review__header">
+                    <strong>Amanda R.</strong>
+                    <span class="customizer-review__stars">★★★★★</span>
+                  </div>
+                  <p class="customizer-review__text">
+                    "Perfect gift for our birding trip. The personalization was spot on."
+                  </p>
+                  <p class="customizer-review__date">1 week ago</p>
+                </div>
+
+                <div class="customizer-review">
+                  <div class="customizer-review__header">
+                    <strong>Lisa K.</strong>
+                    <span class="customizer-review__stars">★★★★★</span>
+                  </div>
+                  <p class="customizer-review__text">
+                    "Fast shipping and beautiful quality. The live preview helped me get it perfect!"
+                  </p>
+                  <p class="customizer-review__date">2 weeks ago</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% render 'product-customizer-styles' %}
+{% render 'product-customizer-script' %}
+
+{% schema %}
+{
+  "name": "Product Customizer",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_character",
+      "label": "Enable Character Customization",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_text",
+      "label": "Enable Text Customization",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "max_text_length",
+      "label": "Max Text Length",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "default": 15
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Customizer"
+    }
+  ]
+}
+{% endschema %}

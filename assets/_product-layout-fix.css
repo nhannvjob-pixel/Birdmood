@@ -1,0 +1,65 @@
+/* =============================================================
+   _product-layout-fix.css
+   Goal (FB5): khi info column kết thúc sớm hơn ảnh, khoảng dưới
+   ảnh sản phẩm bị bỏ trống nhiều. Mở rộng container + đẩy info
+   column rộng hơn nên gallery thu lại, chiều cao 2 bên cân hơn.
+   ============================================================= */
+
+@media (min-width: 990px) {
+  .bm-product-container {
+    width: min(100%, 1480px) !important;
+    padding: 0 1.5rem !important;
+  }
+
+  /* Đẩy main xuống để ảnh + info không dính sát breadcrumb bar phía trên. */
+  .bm-product-main {
+    padding-top: 2rem !important;
+  }
+
+  .bm-product-layout {
+    /* gallery 1fr — info 1.06fr (gallery hơi hẹp hơn để thông tin
+       chiếm chỗ trống). Gap chuẩn 2.4rem. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr) !important;
+    gap: 2.4rem !important;
+  }
+
+  /* Gallery dùng aspect-ratio chuẩn 1:1 thay vì 4:5. */
+  .bm-product-desktop-media .bm-product-media-frame {
+    aspect-ratio: 1 / 1 !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  .bm-product-main {
+    padding-top: 2rem !important;
+  }
+
+  .bm-product-layout {
+    /* desktop lớn: tăng nhẹ tỉ lệ info để cân với ảnh sticky */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) !important;
+    gap: 2.6rem !important;
+  }
+}
+
+/* FB6 follow-up: user feedback — accordion (Product details / Shipping /
+   Care instructions) hiện trải rộng theo container 1480px ở FB5, nhìn
+   "tràn" so với khối Customer Reviews bên dưới. Yêu cầu: kéo cả accordion
+   và reviews về cùng một max-width hẹp hơn (1200px) để mép trái 2 khối
+   khớp hoàn toàn, trong khi breadcrumb / main 2-col grid / related vẫn
+   giữ 1480px của FB5.
+
+   Selector phải override FB5 .bm-product-container { width: 1480px } nên
+   dùng ancestor .bm-product-page + .bm-product-accordions / .bm-product-reviews
+   để bảo đảm specificity cao hơn và scope đúng vào product page section. */
+@media (min-width: 990px) {
+  .bm-product-page .bm-product-accordions .bm-product-container,
+  .bm-product-page .bm-product-accordions .bm-product-container--narrow,
+  .bm-product-page .bm-product-reviews .bm-product-container {
+    width: min(100%, 1200px) !important; /* override FB5 1480px, giữ accordion + reviews cùng mép */
+    padding: 0 1.5rem !important; /* override FB5 padding để đồng bộ horizontal padding */
+  }
+}
+
+.bm-product-accordions details:last-of-type {
+  border-bottom: 0 !important; /* reviews đã có border-top, tránh đường kẻ đôi */
+}

@@ -1,0 +1,348 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "current": {
+    "color_primary": "#8f4f2a",
+    "color_text": "#17261f",
+    "color_background": "#ffffff",
+    "color_text_muted": "#5d6758",
+    "color_border": "#d6c7ad",
+    "color_accent_dark": "#5b331c",
+    "color_header_dark": "#17261f",
+    "container_width": 1320,
+    "cart_drawer_enable_theme_upsells": false,
+    "sections": {
+      "fashion-header": {
+        "type": "fashion-header",
+        "blocks": {
+          "nav_new": {
+            "type": "nav_link",
+            "settings": {
+              "label": "New arrivals",
+              "link": ""
+            }
+          },
+          "nav_apparel": {
+            "type": "nav_link",
+            "settings": {
+              "label": "Apparel",
+              "link": ""
+            }
+          },
+          "nav_birds": {
+            "type": "nav_link",
+            "settings": {
+              "label": "Shop by bird",
+              "link": ""
+            }
+          },
+          "nav_gifts": {
+            "type": "nav_link",
+            "settings": {
+              "label": "Gift ideas",
+              "link": ""
+            }
+          },
+          "nav_club": {
+            "type": "nav_link",
+            "settings": {
+              "label": "Club orders",
+              "link": ""
+            }
+          },
+          "nav_story": {
+            "type": "nav_link",
+            "settings": {
+              "label": "Our story",
+              "link": ""
+            }
+          }
+        },
+        "block_order": [
+          "nav_new",
+          "nav_apparel",
+          "nav_birds",
+          "nav_gifts",
+          "nav_club",
+          "nav_story"
+        ],
+        "settings": {
+          "main_menu": "main-menu",
+          "show_search": true,
+          "show_account": true,
+          "brand_label": "Falcons",
+          "logo_badge_label": "Field Station",
+          "show_utility_bar": false,
+          "utility_copy": "Field-guide graphics - conservation-minded drops - free shipping over $75",
+          "utility_prefix_label": "FS-01",
+          "nav_index_label": "01",
+          "mega_panel_label": "Website / Collection routing",
+          "dropdown_panel_label": "Station desk",
+          "support_dropdown_panel_label": "Support desk",
+          "utility_link_one_label": "Track order",
+          "utility_link_one_url": "",
+          "utility_link_two_label": "FAQs",
+          "utility_link_two_url": "",
+          "utility_link_three_label": "Club orders",
+          "utility_link_three_url": "",
+          "lane_one_label": "New arrivals",
+          "lane_one_url": "",
+          "lane_two_label": "Shop by bird",
+          "lane_two_url": "",
+          "lane_three_label": "Gift ideas",
+          "lane_three_url": "",
+          "lane_four_label": "Patch club",
+          "lane_four_url": "",
+          "search_placeholder": "Search tees, birds, gifts, and club orders",
+          "primary_nav_aria_label": "Primary navigation",
+          "mobile_toggle_label": "Toggle navigation",
+          "search_button_label": "Open search",
+          "account_button_label": "Account",
+          "cart_button_label": "Cart",
+          "cta_label": "Shop the drop",
+          "cta_link": ""
+        }
+      },
+      "fashion-footer": {
+        "type": "fashion-footer",
+        "blocks": {
+          "footer_shop_tshirts": {
+            "type": "footer_link",
+            "settings": {
+              "column": "shop",
+              "label": "T-Shirts",
+              "link": "/collections/t-shirts"
+            }
+          },
+          "footer_shop_longsleeves": {
+            "type": "footer_link",
+            "settings": {
+              "column": "shop",
+              "label": "Long-sleeves",
+              "link": "/collections/long-sleeves"
+            }
+          },
+          "footer_shop_sweatshirts": {
+            "type": "footer_link",
+            "settings": {
+              "column": "shop",
+              "label": "Sweatshirt",
+              "link": "/collections/sweatshirts"
+            }
+          },
+          "footer_shop_hoodies": {
+            "type": "footer_link",
+            "settings": {
+              "column": "shop",
+              "label": "Hoodies",
+              "link": "/collections/hoodies"
+            }
+          },
+          "footer_collection_backyard": {
+            "type": "footer_link",
+            "settings": {
+              "column": "collections",
+              "label": "Backyard Birds",
+              "link": "/collections/backyard-birds"
+            }
+          },
+          "footer_collection_predatory": {
+            "type": "footer_link",
+            "settings": {
+              "column": "collections",
+              "label": "Predatory Birds",
+              "link": "/collections/predatory-birds"
+            }
+          },
+          "footer_collection_migratory": {
+            "type": "footer_link",
+            "settings": {
+              "column": "collections",
+              "label": "Migratory Birds",
+              "link": "/collections/migratory-birds"
+            }
+          },
+          "footer_collection_coastal": {
+            "type": "footer_link",
+            "settings": {
+              "column": "collections",
+              "label": "Coastal Birds",
+              "link": "/collections/coastal-birds"
+            }
+          },
+          "footer_collection_warblers": {
+            "type": "footer_link",
+            "settings": {
+              "column": "collections",
+              "label": "Warblers",
+              "link": "/collections/warblers"
+            }
+          },
+          "footer_collection_hummingbirds": {
+            "type": "footer_link",
+            "settings": {
+              "column": "collections",
+              "label": "Hummingbirds",
+              "link": "/collections/hummingbirds"
+            }
+          },
+          "footer_collection_sparrows": {
+            "type": "footer_link",
+            "settings": {
+              "column": "collections",
+              "label": "Sparrows",
+              "link": "/collections/sparrows"
+            }
+          },
+          "footer_care_contact": {
+            "type": "footer_link",
+            "settings": {
+              "column": "support",
+              "label": "Contact Us",
+              "link": "/pages/contact"
+            }
+          },
+          "footer_care_size": {
+            "type": "footer_link",
+            "settings": {
+              "column": "support",
+              "label": "Size Guide",
+              "link": "/pages/size-guide"
+            }
+          },
+          "footer_care_tracking": {
+            "type": "footer_link",
+            "settings": {
+              "column": "support",
+              "label": "Track Your Order",
+              "link": "/pages/track-order"
+            }
+          },
+          "footer_care_refund": {
+            "type": "footer_link",
+            "settings": {
+              "column": "support",
+              "label": "Refund Policy",
+              "link": "/pages/return-policy"
+            }
+          },
+          "footer_care_shipping": {
+            "type": "footer_link",
+            "settings": {
+              "column": "support",
+              "label": "Shipping Policy",
+              "link": "/pages/shipping-policy"
+            }
+          },
+          "footer_care_faq": {
+            "type": "footer_link",
+            "settings": {
+              "column": "support",
+              "label": "FAQ",
+              "link": "/pages/faq"
+            }
+          }
+        },
+        "block_order": [
+          "footer_shop_tshirts",
+          "footer_shop_longsleeves",
+          "footer_shop_sweatshirts",
+          "footer_shop_hoodies",
+          "footer_collection_backyard",
+          "footer_collection_predatory",
+          "footer_collection_migratory",
+          "footer_collection_coastal",
+          "footer_collection_warblers",
+          "footer_collection_hummingbirds",
+          "footer_collection_sparrows",
+          "footer_care_contact",
+          "footer_care_size",
+          "footer_care_tracking",
+          "footer_care_refund",
+          "footer_care_shipping",
+          "footer_care_faq"
+        ],
+        "settings": {
+          "show_newsletter": true,
+          "brand_label": "Bird Mood",
+          "brand_subtitle": "Bird Apparel",
+          "mission_heading": "Our mission",
+          "brand_intro": "Field-guide-inspired apparel for birders, festival regulars, local patch walkers, and anyone who wants their shirt to actually sound like them.",
+          "mission_text": "Premium apparel for the birding community. Designed by birders, worn in the field - from the Pacific Coast to the Appalachian Trail.",
+          "newsletter_heading": "Get the migration drop alerts",
+          "footer_newsletter_heading": "Join the Flock",
+          "newsletter_text": "Get early access to new drops, birding tips, and exclusive deals - straight to your inbox. No spam, just birds.",
+          "newsletter_placeholder": "Your email address",
+          "newsletter_button_label": "Subscribe",
+          "newsletter_success": "Thanks for subscribing. We'll keep you posted.",
+          "contact_phone": "+1 (774) 372-7279",
+          "contact_email": "support.birdmood@gmail.com",
+          "contact_address": "30 N Gould St Ste N, Sheridan, WY 82801, US",
+          "shop_menu": "",
+          "collections_menu": "",
+          "support_menu": "",
+          "company_menu": "",
+          "policy_menu": "",
+          "footer_aria_label": "Footer",
+          "social_nav_aria_label": "Social media",
+          "facebook_aria_label": "Facebook",
+          "instagram_aria_label": "Instagram",
+          "tiktok_aria_label": "TikTok",
+          "youtube_aria_label": "YouTube",
+          "twitter_aria_label": "Twitter",
+          "shop_heading": "Shop",
+          "collections_heading": "Collections",
+          "support_heading": "Customer Care",
+          "company_heading": "Company",
+          "policy_heading": "Policies",
+          "copyright_owner": "FALCONS ECOMMERCE LLC",
+          "show_payment_icons": true,
+          "payment_aria_label": "Accepted payment methods",
+          "bottom_text": "",
+          "bottom_secondary": "",
+          "footer_watermark": "",
+          "social_facebook_url": "#",
+          "social_instagram_url": "#",
+          "social_youtube_url": "#",
+          "social_twitter_url": "#",
+          "social_tiktok_url": ""
+        }
+      },
+      "campaign-bar": {
+        "type": "campaign-bar",
+        "settings": {
+          "enabled": true,
+          "message": "FS-01 drop log is open: habitat-coded tees, gifts, and club-ready birding runs",
+          "code": "",
+          "end_date": "",
+          "cta_label": "Shop now",
+          "cta_link": "",
+          "dismissible": false,
+          "dismiss_label": "Dismiss campaign bar",
+          "countdown_loading_label": "Loading...",
+          "countdown_ended_label": "Ended",
+          "countdown_prefix": "Ends in",
+          "background_color": "#17261f",
+          "text_color": "#f7efdf"
+        }
+      }
+    },
+    "content_for_index": [],
+    "blocks": {
+      "18228966181090706294": {
+        "type": "shopify://apps/selleasy/blocks/app-embed/790c1a03-a71f-4bc1-9869-00dad526d3c2",
+        "disabled": false,
+        "settings": {
+          "storefrontAccessToken": ""
+        }
+      }
+    }
+  }
+}

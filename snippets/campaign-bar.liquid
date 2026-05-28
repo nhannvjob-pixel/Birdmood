@@ -1,0 +1,186 @@
+{% assign message = message | default: 'FS-01 drop log is open: habitat-coded tees, gifts, and club-ready birding runs' %}
+{% assign background_color = background_color | default: '#dc2626' %}
+{% assign text_color = text_color | default: '#ffffff' %}
+{% unless dismissible == false %}
+  {% assign dismissible = true %}
+{% endunless %}
+{% assign dismiss_label = dismiss_label | default: 'Dismiss' %}
+{% assign countdown_loading_label = countdown_loading_label | default: 'Loading...' %}
+{% assign countdown_ended_label = countdown_ended_label | default: 'Ended' %}
+{% assign countdown_prefix = countdown_prefix | default: 'Ends in' %}
+{% assign has_code = false %}
+{% assign has_countdown = false %}
+{% if code != blank %}
+  {% assign has_code = true %}
+{% endif %}
+{% if end_date != blank %}
+  {% assign has_countdown = true %}
+{% endif %}
+
+{%- comment -%}
+  Unified campaign bar — same carousel layout on every page (home, collection, product…)
+  so the top navigation strip is consistent across the site.
+{%- endcomment -%}
+
+{% liquid
+  assign homepage_messages = message
+  unless message contains '||'
+    assign homepage_messages = '🐦 Free shipping on all US orders over $75 - No code needed||🌿 Use code BIRD20 for 20% off your first order!'
+  endunless
+  assign raw_slides = homepage_messages | split: '||'
+  assign filtered_messages = ''
+  for raw_slide in raw_slides
+    assign trimmed = raw_slide | strip
+    assign skip_slide = false
+    if trimmed == blank
+      assign skip_slide = true
+    elsif trimmed contains 'Summer 2025 Collection'
+      assign skip_slide = true
+    endif
+    unless skip_slide
+      if filtered_messages != blank
+        assign filtered_messages = filtered_messages | append: '||'
+      endif
+      assign filtered_messages = filtered_messages | append: raw_slide
+    endunless
+  endfor
+  assign slides = filtered_messages | split: '||'
+  assign multi_slide = false
+  if slides.size > 1
+    assign multi_slide = true
+  endif
+%}
+<div
+  id="campaign-bar"
+  class="campaign-bar bm-campaign-bar"
+  style="background: {{ background_color }}; color: {{ text_color }};"
+>
+  <div class="bm-campaign-bar__inner">
+    <button
+      class="bm-campaign-bar__icon"
+      type="button"
+      aria-label="Previous announcement"
+      data-bm-campaign-prev
+      {% unless multi_slide %}hidden{% endunless %}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="bm-campaign-bar__track">
+      {% for slide in slides %}
+        <span
+          class="bm-campaign-bar__message{% if forloop.first %} is-active{% endif %}"
+          data-bm-campaign-message
+        >
+          {{ slide | strip }}
+        </span>
+      {% endfor %}
+      {% if has_countdown %}
+        <span class="bm-campaign-bar__message bm-campaign-bar__countdown" data-bm-campaign-countdown>{{ countdown_loading_label }}</span>
+      {% endif %}
+    </div>
+
+    <div class="bm-campaign-bar__right">
+      <button
+        class="bm-campaign-bar__icon"
+        type="button"
+        aria-label="Next announcement"
+        data-bm-campaign-next
+        {% unless multi_slide %}hidden{% endunless %}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      {% if dismissible %}
+        <button
+          id="dismiss-campaign-bar"
+          class="bm-campaign-bar__icon"
+          type="button"
+          aria-label="{{ dismiss_label | escape }}"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const campaignBar = document.getElementById('campaign-bar');
+    if (!campaignBar) return;
+    const storageKey = 'campaign-bar-dismissed';
+    const messages = Array.from(campaignBar.querySelectorAll('[data-bm-campaign-message]'));
+    const prev = campaignBar.querySelector('[data-bm-campaign-prev]');
+    const next = campaignBar.querySelector('[data-bm-campaign-next]');
+    const dismissBtn = document.getElementById('dismiss-campaign-bar');
+    const countdownNode = campaignBar.querySelector('[data-bm-campaign-countdown]');
+    let index = 0;
+    let timer = null;
+
+    if (window.localStorage && localStorage.getItem(storageKey) === 'true') {
+      campaignBar.style.display = 'none';
+      return;
+    }
+
+    const render = () => {
+      messages.forEach((node, nodeIndex) => {
+        node.classList.toggle('is-active', nodeIndex === index);
+      });
+    };
+
+    const restartTimer = () => {
+      if (timer) clearInterval(timer);
+      if (messages.length > 1) {
+        timer = setInterval(() => {
+          index = (index + 1) % messages.length;
+          render();
+        }, 4500);
+      }
+    };
+
+    prev?.addEventListener('click', () => {
+      index = (index - 1 + messages.length) % messages.length;
+      render();
+      restartTimer();
+    });
+
+    next?.addEventListener('click', () => {
+      index = (index + 1) % messages.length;
+      render();
+      restartTimer();
+    });
+
+    dismissBtn?.addEventListener('click', () => {
+      campaignBar.style.display = 'none';
+      if (window.localStorage) localStorage.setItem(storageKey, 'true');
+    });
+
+    {% if has_countdown %}
+      const endDate = new Date('{{ end_date }}T23:59:59').getTime();
+      const countdownPrefix = {{ countdown_prefix | json }};
+      const countdownEndedLabel = {{ countdown_ended_label | json }};
+      const updateCountdown = () => {
+        if (!countdownNode || !Number.isFinite(endDate)) {
+          if (countdownNode) countdownNode.textContent = countdownEndedLabel;
+          return;
+        }
+        const now = Date.now();
+        const distance = endDate - now;
+        if (distance < 0) {
+          countdownNode.textContent = countdownEndedLabel;
+          return;
+        }
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        countdownNode.textContent = `${countdownPrefix} ${days}d ${hours}h ${minutes}m ${seconds}s`;
+      };
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    {% endif %}
+
+    render();
+    restartTimer();
+  })();
+</script>

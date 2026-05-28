@@ -1,0 +1,233 @@
+{% liquid
+  assign all_products_url = routes.all_products_collection_url
+  assign seen_habitats = '|'
+%}
+
+<section class="bird-habitat-guide" data-habitat-guide>
+  <div class="fashion-container">
+    <div class="fashion-section-head bird-habitat-guide__head">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 class="fashion-heading fashion-section-title">{{ section.settings.title }}</h2>
+      </div>
+
+      <div class="bird-habitat-guide__intro">
+        {% if section.settings.description != blank %}
+          <p>{{ section.settings.description }}</p>
+        {% endif %}
+        <p class="bird-habitat-guide__results" data-habitat-results></p>
+      </div>
+    </div>
+
+    <div class="bird-habitat-guide__filters" role="toolbar" aria-label="Filter habitats">
+      <button
+        type="button"
+        class="bird-habitat-guide__filter is-active"
+        data-habitat-filter="all"
+        aria-pressed="true"
+      >
+        All habitats
+      </button>
+
+      {% for block in section.blocks %}
+        {% liquid
+          assign habitat_label = block.settings.habitat
+          assign habitat_key = habitat_label | handleize
+          capture habitat_token
+            echo '|'
+            echo habitat_key
+            echo '|'
+          endcapture
+        %}
+
+        {% unless habitat_label == blank or seen_habitats contains habitat_token %}
+          {% assign seen_habitats = seen_habitats | append: habitat_key | append: '|' %}
+          <button
+            type="button"
+            class="bird-habitat-guide__filter"
+            data-habitat-filter="{{ habitat_key }}"
+            aria-pressed="false"
+          >
+            {{ habitat_label }}
+          </button>
+        {% endunless %}
+      {% endfor %}
+    </div>
+
+    <div class="bird-habitat-guide__grid">
+      {% for block in section.blocks %}
+        {% liquid
+          assign linked_collection = blank
+          if block.settings.collection != blank
+            assign linked_collection = collections[block.settings.collection]
+          endif
+
+          assign card_title = block.settings.title
+          if card_title == blank and linked_collection != blank
+            assign card_title = linked_collection.title
+          endif
+
+          assign card_image = block.settings.image
+          if card_image == blank and linked_collection != blank
+            assign card_image = linked_collection.featured_image
+          endif
+
+          assign card_link = block.settings.link
+          if card_link == blank and linked_collection != blank
+            assign card_link = linked_collection.url
+          endif
+          if card_link == blank
+            assign card_link = all_products_url
+          endif
+
+          assign card_link_label = block.settings.link_label
+          if card_link_label == blank
+            assign card_link_label = 'Browse habitat picks'
+          endif
+
+          assign habitat_key = block.settings.habitat | handleize
+
+          assign image_width = 900
+          assign image_height = 720
+          if card_image != blank
+            if card_image.width < image_width
+              assign image_width = card_image.width
+            endif
+            assign image_height = image_width | divided_by: card_image.aspect_ratio | round
+          endif
+        %}
+
+        <article
+          class="bird-habitat-guide__card"
+          data-habitat-card
+          data-habitat-key="{{ habitat_key }}"
+          {{ block.shopify_attributes }}
+        >
+          <a class="bird-habitat-guide__media" href="{{ card_link }}">
+            {% if card_image != blank %}
+              <img
+                src="{{ card_image | image_url: width: 900 }}"
+                alt="{{ card_title | escape }}"
+                loading="lazy"
+                width="{{ image_width }}"
+                height="{{ image_height }}"
+                class="bird-habitat-guide__image"
+              >
+            {% else %}
+              {{ 'collection-3' | placeholder_svg_tag: 'bird-habitat-guide__placeholder' }}
+            {% endif %}
+          </a>
+
+          <div class="bird-habitat-guide__body">
+            {% if block.settings.habitat != blank %}
+              <span class="bird-habitat-guide__kicker">{{ block.settings.habitat }}</span>
+            {% endif %}
+
+            <h3>{{ card_title }}</h3>
+
+            {% if block.settings.text != blank %}
+              <p>{{ block.settings.text }}</p>
+            {% endif %}
+
+            <div class="bird-habitat-guide__stats">
+              {% if block.settings.best_season != blank %}
+                <span>Best in {{ block.settings.best_season }}</span>
+              {% endif %}
+              {% if block.settings.trip_type != blank %}
+                <span>{{ block.settings.trip_type }}</span>
+              {% endif %}
+              {% if block.settings.audience != blank %}
+                <span>{{ block.settings.audience }}</span>
+              {% endif %}
+            </div>
+
+            <a class="bird-habitat-guide__link" href="{{ card_link }}">{{ card_link_label }}</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding habitat guide",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop by habitat" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Let people browse the catalog by where they actually bird" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Backyard birders shop differently than marsh people, migration-trippers, or coastal listers. This filter gives them a faster path into the right collection mood." }
+  ],
+  "blocks": [
+    {
+      "type": "habitat",
+      "name": "Habitat card",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Image override" },
+        { "type": "text", "id": "habitat", "label": "Habitat", "default": "Backyard" },
+        { "type": "text", "id": "title", "label": "Title override", "default": "Backyard feeder classics" },
+        { "type": "textarea", "id": "text", "label": "Description", "default": "Easy everyday merch for people who bird close to home, know their regulars, and want a giftable starting point." },
+        { "type": "text", "id": "best_season", "label": "Best season", "default": "all year" },
+        { "type": "text", "id": "trip_type", "label": "Trip type", "default": "Short local patch walks" },
+        { "type": "text", "id": "audience", "label": "Audience", "default": "Great for new birders" },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Browse habitat picks" },
+        { "type": "url", "id": "link", "label": "Link override" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Birding habitat guide",
+      "blocks": [
+        {
+          "type": "habitat",
+          "settings": {
+            "habitat": "Backyard",
+            "title": "Backyard feeder classics",
+            "text": "Giftable merch and everyday designs for the people who bird close to home and know the neighborhood regulars by sight.",
+            "best_season": "all year",
+            "trip_type": "Daily walks and feeder checks",
+            "audience": "Best for easy gifts"
+          }
+        },
+        {
+          "type": "habitat",
+          "settings": {
+            "habitat": "Wetlands",
+            "title": "Marsh, shore, and waterbird energy",
+            "text": "A lane for herons, egrets, shorebirds, and the birders who always end up standing in mud with a scope.",
+            "best_season": "spring and fall",
+            "trip_type": "Longer refuge days",
+            "audience": "For serious listers"
+          }
+        },
+        {
+          "type": "habitat",
+          "settings": {
+            "habitat": "Forest",
+            "title": "Warblers, woodpeckers, and trail birds",
+            "text": "Use this for field-guide aesthetics, migration woods energy, and shoppers who love detailed bird references.",
+            "best_season": "spring migration",
+            "trip_type": "Forest loops and migrant traps",
+            "audience": "For patch regulars"
+          }
+        },
+        {
+          "type": "habitat",
+          "settings": {
+            "habitat": "Coast",
+            "title": "Beach birds and coastal trip merch",
+            "text": "Perfect for gull people, pelican fans, salt-marsh trips, and giftable vacation-adjacent birding styles.",
+            "best_season": "summer and fall",
+            "trip_type": "Road trips and coastal weekends",
+            "audience": "For destination buyers"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

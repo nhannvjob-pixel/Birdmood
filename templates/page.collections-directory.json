@@ -1,0 +1,27 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "collections_hub": {
+      "type": "collections-directory",
+      "settings": {
+        "root_title": "Collections",
+        "eyebrow": "Catalog paths",
+        "title": "Shop the Falcons catalog",
+        "description": "Use this hub for the fastest catalog routes: best sellers, merch formats, species-led collections, regional series, and seasonal drops.",
+        "root_button_label": "Shop all birding gear",
+        "footer_note": "This page should help shoppers jump straight to the right bird, product format, or campaign without feeling lost."
+      }
+    }
+  },
+  "order": [
+    "collections_hub"
+  ]
+}

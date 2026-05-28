@@ -1,0 +1,439 @@
+{% comment %}
+  Club & event orders Page Template
+  For bulk orders and business partnerships
+{% endcomment %}
+
+<style>
+  .wholesale-page {
+    background: #FEFCF8;
+    min-height: 100vh;
+  }
+  
+  .wholesale-header {
+    background: linear-gradient(135deg, #c7b489 0%, #8c532c 100%);
+    padding: 4rem 0;
+    color: white;
+  }
+  
+  .wholesale-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 1rem;
+  }
+  
+  .wholesale-breadcrumb a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  
+  .wholesale-breadcrumb a:hover {
+    color: white;
+  }
+  
+  .wholesale-title {
+    font-family: 'Bitter', serif;
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+  
+  .wholesale-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+  }
+  
+  .wholesale-card {
+    background: white;
+    border-radius: 1.5rem;
+    border: 1px solid #d8ceb9;
+    padding: 3rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+  
+  .benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+  
+  .benefit-card {
+    text-align: center;
+    padding: 1.5rem;
+    background: #f7f1e6;
+    border: 1px solid #d8ceb9;
+    border-radius: 1rem;
+  }
+  
+  .benefit-icon {
+    width: 40px;
+    height: 40px;
+    color: #9b5a2d;
+    margin: 0 auto 1rem;
+  }
+  
+  .pricing-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2rem 0;
+    font-size: 0.875rem;
+  }
+  
+  .pricing-table thead {
+    background: #f7f1e6;
+  }
+  
+  .pricing-table th,
+  .pricing-table td {
+    border: 1px solid #d8ceb9;
+    padding: 0.75rem 1rem;
+    text-align: left;
+  }
+  
+  .pricing-table th {
+    font-weight: 600;
+    color: #24352d;
+  }
+  
+  .pricing-table td {
+    color: #66715f;
+  }
+  
+  .pricing-table tbody tr:nth-child(even) {
+    background: rgba(254, 242, 242, 0.3);
+  }
+  
+  .pricing-table .discount {
+    color: #9b5a2d;
+    font-weight: 600;
+    text-align: center;
+  }
+  
+  .client-types {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+  
+  .client-card {
+    padding: 1.5rem;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 1rem;
+  }
+  
+  .client-card h3 {
+    font-weight: 600;
+    color: #24352d;
+    margin-bottom: 0.75rem;
+  }
+  
+  .client-card p {
+    font-size: 0.875rem;
+    color: #66715f;
+    margin-bottom: 0.75rem;
+  }
+  
+  .client-card ul {
+    font-size: 0.875rem;
+    color: #66715f;
+    list-style: none;
+    padding: 0;
+  }
+  
+  .client-card li {
+    margin-bottom: 0.25rem;
+  }
+  
+  .process-steps {
+    margin: 2rem 0;
+  }
+  
+  .process-step {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .step-number {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #9b5a2d;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+  }
+  
+  .step-content h3 {
+    font-weight: 600;
+    color: #24352d;
+    margin-bottom: 0.5rem;
+  }
+  
+  .step-content p {
+    color: #66715f;
+  }
+  
+  .inquiry-form {
+    background: linear-gradient(135deg, #f7f1e6 0%, #fff7ed 100%);
+    border: 1px solid #d8ceb9;
+    border-radius: 1.5rem;
+    padding: 2rem;
+    margin-top: 3rem;
+  }
+  
+  .inquiry-form h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #24352d;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  
+  .form-group {
+    margin-bottom: 1rem;
+  }
+  
+  .form-group label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #24352d;
+    margin-bottom: 0.5rem;
+  }
+  
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d8ceb9;
+    border-radius: 0.75rem;
+    font-size: 1rem;
+    transition: all 0.2s;
+  }
+  
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: #9b5a2d;
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.1);
+  }
+  
+  .form-group textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+  
+  .submit-btn {
+    width: 100%;
+    padding: 1rem;
+    background: #9b5a2d;
+    color: white;
+    border: none;
+    border-radius: 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  
+  .submit-btn:hover {
+    background: #e11d48;
+  }
+  
+  .contact-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  
+  .contact-card {
+    padding: 1.5rem;
+    background: #f7f1e6;
+    border: 1px solid #d8ceb9;
+    border-radius: 1rem;
+    display: flex;
+    gap: 1rem;
+  }
+  
+  .contact-icon {
+    color: #9b5a2d;
+    flex-shrink: 0;
+  }
+  
+  .contact-card h3 {
+    font-weight: 600;
+    color: #24352d;
+    margin-bottom: 0.5rem;
+  }
+  
+  .contact-card p {
+    font-size: 0.875rem;
+    color: #66715f;
+    margin-bottom: 0.5rem;
+  }
+  
+  .contact-card a {
+    color: #9b5a2d;
+    text-decoration: none;
+  }
+  
+  .contact-card a:hover {
+    text-decoration: underline;
+  }
+  
+  .back-link {
+    text-align: center;
+    margin-top: 2rem;
+  }
+  
+  .back-link a {
+    color: #9b5a2d;
+    text-decoration: none;
+  }
+  
+  .back-link a:hover {
+    text-decoration: underline;
+  }
+  
+  @media (max-width: 768px) {
+    .wholesale-title {
+      font-size: 2rem;
+    }
+    
+    .wholesale-card {
+      padding: 2rem 1.5rem;
+    }
+    
+    .inquiry-form {
+      padding: 1.5rem;
+    }
+  }
+</style>
+
+<div class="wholesale-page">
+  <div class="wholesale-header">
+    <div class="page-width">
+      <div class="wholesale-breadcrumb">
+        <a href="{{ routes.root_url }}">{{ settings.policy_breadcrumb_home_label | default: 'Home' }}</a>
+        <span>/</span>
+        <span>{{ page.title }}</span>
+      </div>
+      <h1 class="wholesale-title">{{ page.title }}</h1>
+      <p style="font-size: 1.125rem; opacity: 0.9;">{{ settings.wholesale_hero_subtitle | default: 'Bulk orders for bird clubs, festivals, guides, and retail partners' }}</p>
+    </div>
+  </div>
+
+  <div class="wholesale-content">
+    <div class="wholesale-card">
+      {% if page.content != blank %}
+        <div class="wholesale-page__content rte" style="font-size: 1.0625rem; color: #66715f; line-height: 1.7; margin-bottom: 2rem;">
+          {{ page.content }}
+        </div>
+      {% endif %}
+
+      <div class="inquiry-form">
+        <h2>{{ settings.wholesale_form_title | default: 'Request a Wholesale Quote' }}</h2>
+        
+        <form action="/contact" method="post" accept-charset="UTF-8">
+          <input type="hidden" name="form_type" value="contact">
+          <input type="hidden" name="utf8" value="✓">
+          <input type="hidden" name="contact[subject]" value="{{ settings.wholesale_form_subject | default: 'Club & event orders' }}">
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">{{ settings.wholesale_form_name_label | default: 'Your Name *' }}</label>
+              <input type="text" id="name" name="contact[name]" required placeholder="{{ settings.wholesale_form_name_placeholder | default: 'John Smith' }}">
+            </div>
+            <div class="form-group">
+              <label for="company">{{ settings.wholesale_form_company_label | default: 'Company Name *' }}</label>
+              <input type="text" id="company" name="contact[company]" required placeholder="{{ settings.wholesale_form_company_placeholder | default: 'Your Company LLC' }}">
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">{{ settings.wholesale_form_email_label | default: 'Email *' }}</label>
+              <input type="email" id="email" name="contact[email]" required placeholder="{{ settings.wholesale_form_email_placeholder | default: 'you@example.com' }}">
+            </div>
+            <div class="form-group">
+              <label for="phone">{{ settings.wholesale_form_phone_label | default: 'Phone' }}</label>
+              <input type="tel" id="phone" name="contact[phone]" placeholder="{{ settings.wholesale_form_phone_placeholder | default: '(555) 123-4567' }}">
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="business_type">{{ settings.wholesale_form_business_type_label | default: 'Business Type *' }}</label>
+              <input type="text" id="business_type" name="contact[business_type]" required placeholder="{{ settings.wholesale_form_business_type_placeholder | default: 'Retail Store' }}">
+            </div>
+            <div class="form-group">
+              <label for="quantity">{{ settings.wholesale_form_quantity_label | default: 'Estimated Quantity *' }}</label>
+              <input type="text" id="quantity" name="contact[quantity]" required placeholder="{{ settings.wholesale_form_quantity_placeholder | default: '25-49 units' }}">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="message">{{ settings.wholesale_form_message_label | default: 'Project Details *' }}</label>
+            <textarea id="message" name="contact[body]" required placeholder="{{ settings.wholesale_form_message_placeholder | default: 'Tell us about your project: What products are you interested in? When do you need them? Any special requirements?' }}"></textarea>
+          </div>
+          
+          <button type="submit" class="submit-btn">{{ settings.wholesale_form_button_label | default: 'Submit Club & event orders' }}</button>
+        </form>
+      </div>
+
+      <div class="contact-cards">
+        <div class="contact-card">
+          <div class="contact-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h3>{{ settings.wholesale_contact_email_title | default: 'Email Us' }}</h3>
+            <p>{{ settings.wholesale_contact_email_text | default: 'Prefer to email? Send your inquiry to:' }}</p>
+            <a href="mailto:{{ settings.wholesale_email | default: shop.email }}">{{ settings.wholesale_email | default: shop.email }}</a>
+          </div>
+        </div>
+        
+        <div class="contact-card">
+          <div class="contact-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </div>
+          <div>
+            <h3>{{ settings.wholesale_contact_phone_title | default: 'Call Us' }}</h3>
+            <p>{{ settings.wholesale_contact_phone_text | default: 'Speak with our wholesale team:' }}</p>
+            <a href="tel:{{ settings.contact_phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}">{{ settings.contact_phone }}</a>
+            <p style="font-size: 0.75rem; margin-top: 0.25rem;">{{ settings.wholesale_contact_hours | default: 'Monday-Friday, 9am-6pm EST' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="back-link">
+      <a href="{{ routes.root_url }}">{{ settings.policy_back_home_label | default: 'Back to Home' }}</a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,261 @@
+<div class="falcons-cart-drawer" data-cart-drawer hidden>
+  {% liquid
+    assign cart_drawer_threshold = settings.cart_drawer_free_shipping_threshold | default: 75 | times: 100
+    assign cart_drawer_close_label = settings.cart_drawer_close_label | default: 'Close cart'
+    assign shipping_protection_handle = settings.shipping_protection_handle
+    if settings.shipping_protection_product != blank
+      assign shipping_protection_handle = settings.shipping_protection_product.handle
+    endif
+    assign cart_last_resort_upsell_collection = settings.cart_drawer_last_resort_upsell_collection
+    if cart_last_resort_upsell_collection == blank
+      assign cart_last_resort_upsell_collection = settings.fallback_product_collection
+    endif
+    if cart_last_resort_upsell_collection == blank and settings.fallback_product_collection_handle != blank
+      assign cart_last_resort_upsell_collection = collections[settings.fallback_product_collection_handle]
+    endif
+  %}
+  <button class="falcons-cart-drawer__overlay" type="button" aria-label="{{ cart_drawer_close_label | escape }}" data-cart-drawer-close></button>
+  <aside class="falcons-cart-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="falcons-cart-drawer-title" tabindex="-1">
+    <header class="falcons-cart-drawer__head">
+      <div>
+        <h2 id="falcons-cart-drawer-title">
+          <span data-cart-drawer-title-text>{{ settings.cart_drawer_title | default: 'YOUR CART' | upcase }}</span>
+          <span class="falcons-cart-drawer__count" data-cart-drawer-title-count hidden>(<span data-cart-drawer-title-count-value>0</span>)</span>
+        </h2>
+      </div>
+      <button class="falcons-cart-drawer__close" type="button" aria-label="{{ cart_drawer_close_label | escape }}" data-cart-drawer-close>&times;</button>
+    </header>
+
+    <div class="falcons-cart-drawer__progress" data-cart-progress-wrap>
+      <div class="falcons-cart-drawer__progress-copy" data-cart-progress-text>{{ settings.cart_drawer_progress_initial | default: 'Free shipping over $75' }}</div>
+      <div class="falcons-cart-drawer__progress-track" aria-hidden="true">
+        <span data-cart-progress-bar style="width: 0%;"></span>
+      </div>
+    </div>
+
+    <div class="falcons-cart-drawer__body" data-cart-drawer-body>
+      {%- if settings.cart_drawer_show_tier_row -%}
+        {%- assign tier_row_raw = settings.cart_drawer_tier_row | default: 'Buy 2|10% OFF|Buy 3|15% OFF|Buy 4|20% OFF' -%}
+        {%- assign tier_row_parts = tier_row_raw | split: '|' -%}
+        <div class="falcons-cart-drawer__tiers" data-cart-drawer-tiers aria-label="{{ settings.cart_drawer_tier_aria | default: 'Quantity discounts' | escape }}">
+          <strong class="falcons-cart-drawer__tiers-heading">{{ settings.cart_drawer_tier_heading | default: 'Buy more, save more' | upcase }}</strong>
+          <div class="falcons-cart-drawer__tiers-grid">
+            {%- for i in (0..2) -%}
+              {%- assign label_index = i | times: 2 -%}
+              {%- assign value_index = label_index | plus: 1 -%}
+              {%- assign tier_label = tier_row_parts[label_index] | strip -%}
+              {%- assign tier_value = tier_row_parts[value_index] | strip -%}
+              {%- if tier_label != blank and tier_value != blank -%}
+                <div class="falcons-cart-drawer__tier" data-cart-drawer-tier-index="{{ forloop.index }}">
+                  <small class="falcons-cart-drawer__tier-pill">{{ tier_label }}</small>
+                  <b class="falcons-cart-drawer__tier-value">{{ tier_value }}</b>
+                  <em class="falcons-cart-drawer__tier-caption">{{ settings.cart_drawer_tier_caption | default: 'Save more' }}</em>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="falcons-cart-drawer__items" data-cart-drawer-items>
+        <p class="falcons-cart-drawer__loading">{{ settings.cart_drawer_loading_label | default: 'Loading cart...' }}</p>
+      </div>
+
+      <div class="falcons-cart-drawer__selleasy-slot lb-widget-icuc" data-selleasy-drawer-slot lb-widget="widget#icuc"></div>
+
+      {% if settings.cart_drawer_enable_theme_upsells %}
+        {% liquid
+          assign cart_drawer_seed_product = product
+          if cart_drawer_seed_product == blank and cart.item_count > 0
+            assign cart_drawer_seed_product = cart.items.first.product
+          endif
+          assign cart_upsell_source_collection = settings.cart_drawer_upsell_collection
+          if cart_drawer_seed_product != blank
+            assign cart_upsell_source_collection = cart_drawer_seed_product.metafields.custom.cart_drawer_upsell_collection.value
+            if cart_upsell_source_collection == blank
+              assign cart_upsell_source_collection = cart_drawer_seed_product.metafields.custom.recommended_collection.value
+            endif
+            if cart_upsell_source_collection == blank
+              assign cart_upsell_source_collection = cart_drawer_seed_product.metafields.custom.complete_the_field_kit_collection.value
+            endif
+            if cart_upsell_source_collection == blank
+              assign cart_upsell_source_collection = settings.cart_drawer_upsell_collection
+            endif
+          endif
+          if cart_upsell_source_collection == blank and cart_drawer_seed_product != blank
+            for cart_seed_collection in cart_drawer_seed_product.collections
+              if cart_seed_collection.handle != 'all' and cart_seed_collection.products_count > 1
+                assign cart_upsell_source_collection = cart_seed_collection
+                break
+              endif
+            endfor
+          endif
+          if cart_upsell_source_collection == blank
+            assign cart_upsell_source_collection = cart_last_resort_upsell_collection
+          endif
+          assign cart_upsell_limit = settings.cart_drawer_upsell_limit | default: 2
+          assign cart_upsell_excluded_product_ids = '|'
+          if cart_drawer_seed_product != blank
+            assign cart_upsell_excluded_product_ids = cart_upsell_excluded_product_ids | append: cart_drawer_seed_product.id | append: '|'
+          endif
+          for cart_item in cart.items
+            assign cart_upsell_excluded_product_ids = cart_upsell_excluded_product_ids | append: cart_item.product_id | append: '|'
+          endfor
+          assign cart_upsell_rendered_product_ids = '|'
+          assign rendered_cart_upsells = 0
+        %}
+        {% capture cart_upsell_cards %}
+          {% if cart_upsell_source_collection != blank %}
+            {% for upsell_product in cart_upsell_source_collection.products limit: 20 %}
+              {% liquid
+                assign upsell_product_token = '|' | append: upsell_product.id | append: '|'
+                assign upsell_variant = upsell_product.selected_or_first_available_variant
+                assign cart_upsell_can_render = true
+                if cart_upsell_excluded_product_ids contains upsell_product_token
+                  assign cart_upsell_can_render = false
+                endif
+                if cart_upsell_rendered_product_ids contains upsell_product_token
+                  assign cart_upsell_can_render = false
+                endif
+                if upsell_product.handle == shipping_protection_handle
+                  assign cart_upsell_can_render = false
+                endif
+                if upsell_variant == blank or upsell_variant.available == false
+                  assign cart_upsell_can_render = false
+                endif
+              %}
+              {% if rendered_cart_upsells < cart_upsell_limit and cart_upsell_can_render %}
+                {% assign rendered_cart_upsells = rendered_cart_upsells | plus: 1 %}
+                {% assign cart_upsell_rendered_product_ids = cart_upsell_rendered_product_ids | append: upsell_product.id | append: '|' %}
+                {% render 'falcons-cart-upsell-card', cart_upsell_product: upsell_product %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {% if settings.cart_drawer_upsell_collection != blank and rendered_cart_upsells < cart_upsell_limit %}
+            {% for upsell_product in settings.cart_drawer_upsell_collection.products limit: 20 %}
+              {% liquid
+                assign upsell_product_token = '|' | append: upsell_product.id | append: '|'
+                assign upsell_variant = upsell_product.selected_or_first_available_variant
+                assign cart_upsell_can_render = true
+                if cart_upsell_excluded_product_ids contains upsell_product_token
+                  assign cart_upsell_can_render = false
+                endif
+                if cart_upsell_rendered_product_ids contains upsell_product_token
+                  assign cart_upsell_can_render = false
+                endif
+                if upsell_product.handle == shipping_protection_handle
+                  assign cart_upsell_can_render = false
+                endif
+                if upsell_variant == blank or upsell_variant.available == false
+                  assign cart_upsell_can_render = false
+                endif
+              %}
+              {% if rendered_cart_upsells < cart_upsell_limit and cart_upsell_can_render %}
+                {% assign rendered_cart_upsells = rendered_cart_upsells | plus: 1 %}
+                {% assign cart_upsell_rendered_product_ids = cart_upsell_rendered_product_ids | append: upsell_product.id | append: '|' %}
+                {% render 'falcons-cart-upsell-card', cart_upsell_product: upsell_product %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {% if cart_last_resort_upsell_collection != blank and rendered_cart_upsells < cart_upsell_limit %}
+            {% for upsell_product in cart_last_resort_upsell_collection.products limit: 40 %}
+              {% liquid
+                assign upsell_product_token = '|' | append: upsell_product.id | append: '|'
+                assign upsell_variant = upsell_product.selected_or_first_available_variant
+                assign cart_upsell_can_render = true
+                if cart_upsell_excluded_product_ids contains upsell_product_token
+                  assign cart_upsell_can_render = false
+                endif
+                if cart_upsell_rendered_product_ids contains upsell_product_token
+                  assign cart_upsell_can_render = false
+                endif
+                if upsell_product.handle == shipping_protection_handle
+                  assign cart_upsell_can_render = false
+                endif
+                if upsell_variant == blank or upsell_variant.available == false
+                  assign cart_upsell_can_render = false
+                endif
+              %}
+              {% if rendered_cart_upsells < cart_upsell_limit and cart_upsell_can_render %}
+                {% assign rendered_cart_upsells = rendered_cart_upsells | plus: 1 %}
+                {% assign cart_upsell_rendered_product_ids = cart_upsell_rendered_product_ids | append: upsell_product.id | append: '|' %}
+                {% render 'falcons-cart-upsell-card', cart_upsell_product: upsell_product %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        {% endcapture %}
+        {% assign cart_upsell_cards = cart_upsell_cards | strip %}
+        {% if cart_upsell_cards != blank %}
+          <div class="falcons-cart-drawer__upsells" data-cart-drawer-upsells>
+            <div class="falcons-cart-drawer__upsells-head">
+              <span>{{ settings.cart_drawer_upsell_heading | default: 'Bundle add-ons' }}</span>
+              <strong>{{ settings.cart_drawer_upsell_subheading | default: 'Add 2 sale picks' }}</strong>
+            </div>
+            <div class="falcons-cart-drawer__upsells-grid">
+              {{ cart_upsell_cards }}
+            </div>
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <footer class="falcons-cart-drawer__foot">
+      <div class="falcons-cart-drawer__promo" data-cart-drawer-promo hidden>
+        <span class="falcons-cart-drawer__promo-icon" aria-hidden="true">★</span>
+        <div class="falcons-cart-drawer__promo-copy">
+          <strong data-cart-drawer-promo-title></strong>
+          <span data-cart-drawer-promo-sub></span>
+        </div>
+      </div>
+      <div class="falcons-cart-drawer__subtotal">
+        <span>{{ settings.cart_drawer_subtotal_label | default: 'Subtotal' }}</span>
+        <strong data-cart-drawer-subtotal>{{ cart.total_price | money }}</strong>
+      </div>
+      <form action="{{ routes.cart_url }}" method="post" data-cart-drawer-checkout-form>
+        <button type="submit" name="checkout" class="falcons-cart-drawer__checkout" data-checkout-button>{{ settings.cart_drawer_checkout_label | default: 'Checkout' }}</button>
+      </form>
+      {% if shop.enabled_payment_types.size > 0 %}
+        <div class="falcons-cart-drawer__payments" aria-label="{{ settings.cart_drawer_payment_aria_label | default: 'Accepted payment methods' | escape }}">
+          {% for type in shop.enabled_payment_types %}
+            {{ type | payment_type_svg_tag: class: 'falcons-cart-drawer__payment-icon' }}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </footer>
+  </aside>
+
+  <script type="application/json" data-cart-drawer-config>
+    {
+      "threshold": {{ cart_drawer_threshold | json }},
+      "cartUrl": {{ routes.cart_url | json }},
+      "checkoutUrl": "/checkout",
+      "shippingProtectionHandle": {{ shipping_protection_handle | json }},
+      "currency": {{ cart.currency.iso_code | default: shop.currency | json }},
+      "labels": {
+        "freeShippingRemaining": {{ settings.cart_drawer_progress_remaining_suffix | default: 'away from free shipping' | json }},
+        "freeShippingUnlocked": {{ settings.cart_drawer_progress_unlocked | default: 'Free shipping unlocked' | json }},
+        "loadError": {{ settings.cart_drawer_load_error | default: 'Could not load cart. Please refresh and try again.' | json }},
+        "emptyTitle": {{ settings.cart_drawer_empty_title | default: 'Your field kit is empty.' | json }},
+        "emptyText": {{ settings.cart_drawer_empty_text | default: 'Add a tee, tote, or gift pick to get started.' | json }},
+        "emptyButton": {{ settings.cart_drawer_empty_button | default: 'Shop all products' | json }},
+        "emptyButtonUrl": {{ settings.cart_drawer_empty_button_link | default: routes.all_products_collection_url | json }},
+        "removePrefix": {{ settings.cart_drawer_remove_prefix | default: 'Remove' | json }},
+        "quantityControls": {{ settings.cart_drawer_quantity_label | default: 'Quantity controls' | json }},
+        "addingLabel": {{ settings.cart_drawer_adding_label | default: 'Adding...' | json }},
+        "addToCartFallback": {{ settings.cart_drawer_add_to_cart_fallback | default: 'Add to cart' | json }},
+        "addError": {{ settings.cart_drawer_add_error | default: 'Could not add this item. Please try again.' | json }},
+        "updateError": {{ settings.cart_drawer_update_error | default: 'Could not update the cart. Please try again.' | json }},
+        "discountHelp": {{ settings.cart_drawer_discount_help | default: 'Save your code here and it will be applied when you continue to checkout.' | json }},
+        "discountAppliedPrefix": {{ settings.cart_drawer_discount_applied_prefix | default: 'Code ready:' | json }},
+        "discountAppliedSuffix": {{ settings.cart_drawer_discount_applied_suffix | default: 'will be applied at checkout.' | json }},
+        "promoTitlePrefix": {{ settings.cart_drawer_promo_title_prefix | default: 'Promotion applied:' | json }},
+        "promoSubBuy2": {{ settings.cart_drawer_promo_sub_buy2 | default: 'Add 1 more to unlock 15% off.' | json }},
+        "promoSubBuy3": {{ settings.cart_drawer_promo_sub_buy3 | default: 'Add 1 more to unlock 20% off.' | json }},
+        "promoSubBuy4": {{ settings.cart_drawer_promo_sub_buy4 | default: '20% off — best tier reached.' | json }},
+        "promoSubMember": {{ settings.cart_drawer_promo_sub_member | default: 'Newsletter member 10% off applied.' | json }},
+        "promoNeedMore": {{ settings.cart_drawer_promo_need_more | default: 'Add 1 more item to unlock the volume discount.' | json }},
+        "shippingProtectionNote": {{ settings.shipping_protection_note | json }}
+      }
+    }
+  </script>
+</div>

@@ -1,0 +1,142 @@
+{% comment %}
+  FAQ Section - Falcons Theme
+  Expandable FAQ items
+{% endcomment %}
+
+<section style="max-width: 1280px; margin: 0 auto; padding: 4rem 1rem;">
+  <div style="text-align: center; margin-bottom: 3rem;">
+    <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fashion-text-muted); margin-bottom: 0.25rem;">{{ section.settings.eyebrow }}</p>
+    <h2 style="font-family: 'DM Serif Text', serif; font-size: 2.25rem; color: var(--fashion-text); margin: 0;">
+      {{ section.settings.title }}
+    </h2>
+  </div>
+
+  <div style="max-width: 48rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem;">
+    <details style="border-radius: 0.75rem; border: 1px solid var(--fashion-border); background: var(--fashion-surface); padding: 1.5rem;">
+      <summary style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-weight: 600; color: var(--fashion-text);">
+        {{ section.settings.question_1 }}
+        <svg style="width: 1.25rem; height: 1.25rem; color: var(--fashion-accent); transition: transform 0.3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </summary>
+      <p style="margin-top: 1rem; color: var(--fashion-text-muted); line-height: 1.6; margin-bottom: 0;">
+        {{ section.settings.answer_1 }}
+      </p>
+    </details>
+
+    <details style="border-radius: 0.75rem; border: 1px solid var(--fashion-border); background: var(--fashion-surface); padding: 1.5rem;">
+      <summary style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-weight: 600; color: var(--fashion-text);">
+        {{ section.settings.question_2 }}
+        <svg style="width: 1.25rem; height: 1.25rem; color: var(--fashion-accent); transition: transform 0.3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </summary>
+      <p style="margin-top: 1rem; color: var(--fashion-text-muted); line-height: 1.6; margin-bottom: 0;">
+        {{ section.settings.answer_2 }}
+      </p>
+    </details>
+
+    <details style="border-radius: 0.75rem; border: 1px solid var(--fashion-border); background: var(--fashion-surface); padding: 1.5rem;">
+      <summary style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-weight: 600; color: var(--fashion-text);">
+        {{ section.settings.question_3 }}
+        <svg style="width: 1.25rem; height: 1.25rem; color: var(--fashion-accent); transition: transform 0.3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </summary>
+      <p style="margin-top: 1rem; color: var(--fashion-text-muted); line-height: 1.6; margin-bottom: 0;">
+        {{ section.settings.answer_3 }}
+      </p>
+    </details>
+
+    <details style="border-radius: 0.75rem; border: 1px solid var(--fashion-border); background: var(--fashion-surface); padding: 1.5rem;">
+      <summary style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-weight: 600; color: var(--fashion-text);">
+        {{ section.settings.question_4 }}
+        <svg style="width: 1.25rem; height: 1.25rem; color: var(--fashion-accent); transition: transform 0.3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </summary>
+      <p style="margin-top: 1rem; color: var(--fashion-text-muted); line-height: 1.6; margin-bottom: 0;">
+        {{ section.settings.answer_4 }}
+      </p>
+    </details>
+  </div>
+</section>
+
+<style>
+details[open] summary svg {
+  transform: rotate(180deg);
+}
+</style>
+
+{% schema %}
+{
+  "name": "FAQ - Falcons",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "FAQ"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Frequently Asked Questions"
+    },
+    {
+      "type": "text",
+      "id": "question_1",
+      "label": "Question 1",
+      "default": "How long does it take to make my personalized gift?"
+    },
+    {
+      "type": "textarea",
+      "id": "answer_1",
+      "label": "Answer 1",
+      "default": "Most items are ready in 1-2 business days. Shipping takes an additional 5-7 business days."
+    },
+    {
+      "type": "text",
+      "id": "question_2",
+      "label": "Question 2",
+      "default": "Can I see a preview before you make it?"
+    },
+    {
+      "type": "textarea",
+      "id": "answer_2",
+      "label": "Answer 2",
+      "default": "Yes! After you place your order, we'll send you a digital preview within 24 hours for your approval."
+    },
+    {
+      "type": "text",
+      "id": "question_3",
+      "label": "Question 3",
+      "default": "What if there's a mistake in my order?"
+    },
+    {
+      "type": "textarea",
+      "id": "answer_3",
+      "label": "Answer 3",
+      "default": "We offer free replacement for any errors on our part. Please contact us within 7 days of receiving your order."
+    },
+    {
+      "type": "text",
+      "id": "question_4",
+      "label": "Question 4",
+      "default": "Do you offer gift wrapping?"
+    },
+    {
+      "type": "textarea",
+      "id": "answer_4",
+      "label": "Answer 4",
+      "default": "Yes! We offer beautiful gift packaging for an additional $5. Perfect for birthdays, trips, club orders, and special occasions."
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ - Falcons"
+    }
+  ]
+}
+{% endschema %}

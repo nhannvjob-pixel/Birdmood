@@ -1,0 +1,182 @@
+{% liquid
+  assign architecture_menu = section.settings.architecture_menu
+  if architecture_menu == blank
+    assign architecture_menu = linklists['main-menu']
+  endif
+
+  assign support_handle = section.settings.root_title | handleize
+  assign support_found = false
+  assign privacy_policy_link = section.settings.fallback_privacy_link | default: shop.privacy_policy.url
+  assign terms_of_service_link = section.settings.fallback_terms_link | default: shop.terms_of_service.url
+%}
+
+<section class="fashion-support-section bird-support-section">
+  <div class="fashion-container">
+    <div class="fashion-section-head fashion-hub-head">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h1 class="fashion-heading fashion-section-title">{{ section.settings.title }}</h1>
+      </div>
+      {% if section.settings.description != blank %}
+        <p class="fashion-directory-helper">{{ section.settings.description }}</p>
+      {% endif %}
+    </div>
+
+    <div class="fashion-support-layout">
+      <div class="fashion-support-grid">
+        {% if architecture_menu != blank and architecture_menu.links.size > 0 %}
+          {% for link in architecture_menu.links %}
+            {% assign link_handle = link.title | handleize %}
+            {% if link_handle == support_handle %}
+              {% assign support_found = true %}
+              {% for child in link.links %}
+                {% assign child_handle = child.title | handleize %}
+                {% assign child_copy = section.settings.default_card_copy %}
+                {% if child_handle contains 'track' %}
+                  {% assign child_copy = section.settings.track_copy %}
+                {% elsif child_handle contains 'contact' %}
+                  {% assign child_copy = section.settings.contact_copy %}
+                {% elsif child_handle contains 'shipping' %}
+                  {% assign child_copy = section.settings.shipping_copy %}
+                {% elsif child_handle contains 'return' or child_handle contains 'refund' %}
+                  {% assign child_copy = section.settings.refund_copy %}
+                {% elsif child_handle contains 'privacy' %}
+                  {% assign child_copy = section.settings.privacy_copy %}
+                {% elsif child_handle contains 'term' %}
+                  {% assign child_copy = section.settings.terms_copy %}
+                {% elsif child_handle contains 'faq' %}
+                  {% assign child_copy = section.settings.faq_copy %}
+                {% endif %}
+                <a class="fashion-support-card bird-support-card" href="{{ child.url }}">
+                  <span class="fashion-support-card-kicker">{{ section.settings.card_kicker }}</span>
+                  <strong>{{ child.title }}</strong>
+                  <p>{{ child_copy }}</p>
+                </a>
+              {% endfor %}
+              {% break %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+
+        {% unless support_found %}
+          <a class="fashion-support-card bird-support-card" href="{{ section.settings.fallback_contact_link | default: settings.default_support_link }}">
+            <span class="fashion-support-card-kicker">{{ section.settings.card_kicker }}</span>
+            <strong>{{ section.settings.fallback_contact_title }}</strong>
+            <p>{{ section.settings.contact_copy }}</p>
+          </a>
+          <a class="fashion-support-card bird-support-card" href="{{ section.settings.fallback_shipping_link | default: settings.default_shipping_policy_link }}">
+            <span class="fashion-support-card-kicker">{{ section.settings.card_kicker }}</span>
+            <strong>{{ section.settings.fallback_shipping_title }}</strong>
+            <p>{{ section.settings.shipping_copy }}</p>
+          </a>
+          <a class="fashion-support-card bird-support-card" href="{{ section.settings.fallback_refund_link | default: settings.default_return_policy_link }}">
+            <span class="fashion-support-card-kicker">{{ section.settings.card_kicker }}</span>
+            <strong>{{ section.settings.fallback_refund_title }}</strong>
+            <p>{{ section.settings.refund_copy }}</p>
+          </a>
+          <a class="fashion-support-card bird-support-card" href="{{ privacy_policy_link }}">
+            <span class="fashion-support-card-kicker">{{ section.settings.card_kicker }}</span>
+            <strong>{{ section.settings.fallback_privacy_title }}</strong>
+            <p>{{ section.settings.privacy_copy }}</p>
+          </a>
+          <a class="fashion-support-card bird-support-card" href="{{ terms_of_service_link }}">
+            <span class="fashion-support-card-kicker">{{ section.settings.card_kicker }}</span>
+            <strong>{{ section.settings.fallback_terms_title }}</strong>
+            <p>{{ section.settings.terms_copy }}</p>
+          </a>
+          <a class="fashion-support-card bird-support-card" href="{{ section.settings.fallback_faq_link | default: settings.default_support_link }}">
+            <span class="fashion-support-card-kicker">{{ section.settings.card_kicker }}</span>
+            <strong>{{ section.settings.fallback_faq_title }}</strong>
+            <p>{{ section.settings.faq_copy }}</p>
+          </a>
+        {% endunless %}
+      </div>
+
+      <aside class="fashion-support-sidebar bird-support-sidebar">
+        <span class="fashion-support-sidebar-kicker">{{ section.settings.sidebar_kicker }}</span>
+        <h3>{{ section.settings.sidebar_title }}</h3>
+        <p>{{ section.settings.sidebar_text }}</p>
+
+        <div class="fashion-support-sidebar-meta">
+          {% if settings.contact_email != blank %}
+            <div>
+              <span>{{ section.settings.email_label }}</span>
+              <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a>
+            </div>
+          {% endif %}
+          {% if settings.contact_phone != blank %}
+            <div>
+              <span>{{ section.settings.phone_label }}</span>
+              <a href="tel:{{ settings.contact_phone | replace: ' ', '' }}">{{ settings.contact_phone }}</a>
+            </div>
+          {% endif %}
+          <div>
+            <span>{{ section.settings.best_use_label }}</span>
+            <p>{{ section.settings.best_use_text }}</p>
+          </div>
+        </div>
+
+        <div class="fashion-support-sidebar-actions">
+          {% if section.settings.primary_label != blank and section.settings.primary_link != blank %}
+            <a class="fashion-button fashion-button--dark" href="{{ section.settings.primary_link }}">{{ section.settings.primary_label }}</a>
+          {% endif %}
+          {% if section.settings.secondary_label != blank and section.settings.secondary_link != blank %}
+            <a class="fashion-button fashion-button--ghost" href="{{ section.settings.secondary_link }}">{{ section.settings.secondary_label }}</a>
+          {% endif %}
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Support directory",
+  "settings": [
+    { "type": "link_list", "id": "architecture_menu", "label": "Architecture menu", "default": "main-menu" },
+    { "type": "text", "id": "root_title", "label": "Top-level menu title", "default": "Support" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Support" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Get help without digging" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Tracking, contact, shipping, replacements, and FAQs for birding orders all live here so the help path stays obvious." },
+    { "type": "text", "id": "card_kicker", "label": "Card kicker", "default": "Fast route" },
+    { "type": "textarea", "id": "default_card_copy", "label": "Default card copy", "default": "Answers about fit, garment feel, delivery expectations, and what happens after checkout." },
+    { "type": "textarea", "id": "track_copy", "label": "Tracking card copy", "default": "Best first stop when the parcel is already moving and you need live delivery status." },
+    { "type": "textarea", "id": "contact_copy", "label": "Contact card copy", "default": "Use this for club orders, event deadlines, replacements, or any request that needs a real person." },
+    { "type": "textarea", "id": "shipping_copy", "label": "Shipping card copy", "default": "Production windows, shipping timelines, and what to expect between order placement and delivery." },
+    { "type": "textarea", "id": "refund_copy", "label": "Refund/return card copy", "default": "Replacement and refund rules for damaged, incorrect, or missing items without digging through legal copy." },
+    { "type": "textarea", "id": "privacy_copy", "label": "Privacy card copy", "default": "How subscriber, customer, and checkout data are collected, stored, and used." },
+    { "type": "textarea", "id": "terms_copy", "label": "Terms card copy", "default": "Storefront rules, payment expectations, and the operating boundaries for each order." },
+    { "type": "textarea", "id": "faq_copy", "label": "FAQ card copy", "default": "Quick answers about blanks, sizing, care, club orders, and how Falcons birding merch works." },
+    { "type": "text", "id": "fallback_contact_title", "label": "Fallback contact title", "default": "Contact Information" },
+    { "type": "url", "id": "fallback_contact_link", "label": "Fallback contact link" },
+    { "type": "text", "id": "fallback_shipping_title", "label": "Fallback shipping title", "default": "Shipping policy" },
+    { "type": "url", "id": "fallback_shipping_link", "label": "Fallback shipping link" },
+    { "type": "text", "id": "fallback_refund_title", "label": "Fallback refund title", "default": "Refund policy" },
+    { "type": "url", "id": "fallback_refund_link", "label": "Fallback refund link" },
+    { "type": "text", "id": "fallback_privacy_title", "label": "Fallback privacy title", "default": "Privacy policy" },
+    { "type": "url", "id": "fallback_privacy_link", "label": "Fallback privacy link" },
+    { "type": "text", "id": "fallback_terms_title", "label": "Fallback terms title", "default": "Terms of Service" },
+    { "type": "url", "id": "fallback_terms_link", "label": "Fallback terms link" },
+    { "type": "text", "id": "fallback_faq_title", "label": "Fallback FAQ title", "default": "FAQs" },
+    { "type": "url", "id": "fallback_faq_link", "label": "Fallback FAQ link" },
+    { "type": "text", "id": "sidebar_kicker", "label": "Sidebar kicker", "default": "Customer care" },
+    { "type": "text", "id": "sidebar_title", "label": "Sidebar title", "default": "When to use each route" },
+    { "type": "textarea", "id": "sidebar_text", "label": "Sidebar text", "default": "Use tracking when the parcel is already moving. Use contact for club orders, event deadlines, damaged items, or anything that needs a real person." },
+    { "type": "text", "id": "email_label", "label": "Email label", "default": "Email" },
+    { "type": "text", "id": "phone_label", "label": "Phone label", "default": "Phone" },
+    { "type": "text", "id": "best_use_label", "label": "Best use label", "default": "Best use" },
+    { "type": "textarea", "id": "best_use_text", "label": "Best use text", "default": "Tracking is for parcels already moving. Contact is best for club orders, deadlines, replacements, or anything time-sensitive." },
+    { "type": "text", "id": "primary_label", "label": "Primary CTA label", "default": "Track order" },
+    { "type": "url", "id": "primary_link", "label": "Primary CTA link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary CTA label", "default": "Contact support" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary CTA link" }
+  ],
+  "presets": [
+    {
+      "name": "Support directory"
+    }
+  ]
+}
+{% endschema %}

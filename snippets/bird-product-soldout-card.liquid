@@ -1,0 +1,44 @@
+{% liquid
+  assign alternative_product = alternative_product_input
+  assign alternative_kicker = alternative_kicker_input | default: 'Available right now'
+  assign alternative_cta_label = alternative_cta_label_input | default: settings.product_alternative_cta_label | default: settings.product_card_cta_label | default: 'View item'
+  assign alternative_image = alternative_product.featured_image | default: alternative_product.featured_media.preview_image | default: alternative_product.media.first.preview_image
+  assign alternative_image_width = 520
+  assign alternative_image_height = 520
+
+  if alternative_image != blank
+    if alternative_image.width < alternative_image_width
+      assign alternative_image_width = alternative_image.width
+    endif
+    assign alternative_image_height = alternative_image_width | divided_by: alternative_image.aspect_ratio | round
+  endif
+%}
+
+{% if alternative_product != blank %}
+  <article class="bird-product-soldout-card">
+    <a class="bird-product-soldout-card__media" href="{{ alternative_product.url }}">
+      {% if alternative_image != blank %}
+        <img
+          src="{{ alternative_image | image_url: width: 520 }}"
+          alt="{{ alternative_product.title | escape }}"
+          loading="lazy"
+          width="{{ alternative_image_width }}"
+          height="{{ alternative_image_height }}"
+        >
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'bird-product-soldout-card__placeholder' }}
+      {% endif %}
+    </a>
+    <div class="bird-product-soldout-card__body">
+      <p class="bird-product-soldout-card__kicker">{{ alternative_kicker }}</p>
+      <a class="bird-product-soldout-card__title" href="{{ alternative_product.url }}">{{ alternative_product.title }}</a>
+      <div class="bird-product-soldout-card__price-row">
+        <span class="bird-product-soldout-card__price">{{ alternative_product.price | money }}</span>
+        {% if alternative_product.compare_at_price > alternative_product.price %}
+          <span class="bird-product-soldout-card__compare">{{ alternative_product.compare_at_price | money }}</span>
+        {% endif %}
+      </div>
+      <a class="fashion-button fashion-button--ghost bird-product-soldout-card__cta" href="{{ alternative_product.url }}">{{ alternative_cta_label }}</a>
+    </div>
+  </article>
+{% endif %}

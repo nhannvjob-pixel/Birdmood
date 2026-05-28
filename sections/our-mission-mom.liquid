@@ -1,0 +1,141 @@
+{% comment %}
+  Our Mission Section - Falcons Theme
+  4 value propositions with icons
+{% endcomment %}
+
+<section style="background: var(--fashion-surface-alt); padding: 4rem 0;">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 1rem;">
+    {%- comment -%} Section Header {%- endcomment -%}
+    <div style="text-align: center; margin-bottom: 3rem;">
+      <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fashion-accent); margin-bottom: 0.25rem;">{{ section.settings.eyebrow }}</p>
+      <h2 style="font-family: 'DM Serif Text', serif; font-size: 2.25rem; color: var(--fashion-text); margin: 0 0 1rem 0;">
+        {{ section.settings.title }}
+      </h2>
+      <p style="color: var(--fashion-text-muted); max-width: 48rem; margin: 0 auto; line-height: 1.6;">
+        {{ section.settings.text }}
+      </p>
+    </div>
+
+    {%- comment -%} 4 Value Props {%- endcomment -%}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+      <div style="text-align: center;">
+        <div style="width: 4rem; height: 4rem; border-radius: 50%; background: var(--fashion-accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+          <svg style="width: 2rem; height: 2rem; color: var(--fashion-surface);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+          </svg>
+        </div>
+        <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--fashion-text); margin: 0 0 0.5rem 0;">{{ section.settings.value_1_title }}</h3>
+        <p style="font-size: 0.875rem; color: var(--fashion-text-muted); margin: 0;">{{ section.settings.value_1_text }}</p>
+      </div>
+
+      <div style="text-align: center;">
+        <div style="width: 4rem; height: 4rem; border-radius: 50%; background: var(--fashion-secondary); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+          <svg style="width: 2rem; height: 2rem; color: var(--fashion-surface);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--fashion-text); margin: 0 0 0.5rem 0;">{{ section.settings.value_2_title }}</h3>
+        <p style="font-size: 0.875rem; color: var(--fashion-text-muted); margin: 0;">{{ section.settings.value_2_text }}</p>
+      </div>
+
+      <div style="text-align: center;">
+        <div style="width: 4rem; height: 4rem; border-radius: 50%; background: var(--fashion-warning); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+          <svg style="width: 2rem; height: 2rem; color: var(--fashion-surface);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/>
+          </svg>
+        </div>
+        <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--fashion-text); margin: 0 0 0.5rem 0;">{{ section.settings.value_3_title }}</h3>
+        <p style="font-size: 0.875rem; color: var(--fashion-text-muted); margin: 0;">{{ section.settings.value_3_text }}</p>
+      </div>
+
+      <div style="text-align: center;">
+        <div style="width: 4rem; height: 4rem; border-radius: 50%; background: var(--fashion-danger); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+          <svg style="width: 2rem; height: 2rem; color: var(--fashion-surface);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+          </svg>
+        </div>
+        <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--fashion-text); margin: 0 0 0.5rem 0;">{{ section.settings.value_4_title }}</h3>
+        <p style="font-size: 0.875rem; color: var(--fashion-text-muted); margin: 0;">{{ section.settings.value_4_text }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Our Mission - Falcons",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Our Mission"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Field Gear for Bird People"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "We build birding-inspired apparel and gifts for patch walkers, feeder watchers, festival regulars, and local clubs."
+    },
+    {
+      "type": "text",
+      "id": "value_1_title",
+      "label": "Value 1 title",
+      "default": "Personalization Available"
+    },
+    {
+      "type": "textarea",
+      "id": "value_1_text",
+      "label": "Value 1 text",
+      "default": "Add names, dates, club details, or field-trip notes to make each piece feel specific."
+    },
+    {
+      "type": "text",
+      "id": "value_2_title",
+      "label": "Value 2 title",
+      "default": "High Quality Materials"
+    },
+    {
+      "type": "textarea",
+      "id": "value_2_text",
+      "label": "Value 2 text",
+      "default": "Premium fabrics and printing that lasts wash after wash"
+    },
+    {
+      "type": "text",
+      "id": "value_3_title",
+      "label": "Value 3 title",
+      "default": "Superior Customer Service"
+    },
+    {
+      "type": "textarea",
+      "id": "value_3_text",
+      "label": "Value 3 text",
+      "default": "We're here to help with sizing, shipping, personalization, and group orders."
+    },
+    {
+      "type": "text",
+      "id": "value_4_title",
+      "label": "Value 4 title",
+      "default": "Wide Range of Options"
+    },
+    {
+      "type": "textarea",
+      "id": "value_4_text",
+      "label": "Value 4 text",
+      "default": "From apparel to mugs and totes, find field-ready gear for every birder."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Our Mission - Falcons"
+    }
+  ]
+}
+{% endschema %}

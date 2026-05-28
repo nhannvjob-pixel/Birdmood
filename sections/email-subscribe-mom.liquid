@@ -1,0 +1,169 @@
+{% comment %}
+  Email Subscribe Section - Falcons Theme
+  Newsletter signup with gradient background
+{% endcomment %}
+
+<section style="background: linear-gradient(to right, {{ section.settings.background_start_color }}, {{ section.settings.background_end_color }}); padding: 4rem 0; --newsletter-heading: {{ section.settings.heading_color }}; --newsletter-text: {{ section.settings.text_color }}; --newsletter-input-bg: {{ section.settings.input_background_color }}; --newsletter-input-text: {{ section.settings.input_text_color }}; --newsletter-input-border: {{ section.settings.input_border_color }}; --newsletter-input-border-focus: {{ section.settings.input_focus_border_color }}; --newsletter-input-placeholder: {{ section.settings.input_placeholder_color }}; --newsletter-button-bg: {{ section.settings.button_background_color }}; --newsletter-button-hover: {{ section.settings.button_hover_color }}; --newsletter-button-text: {{ section.settings.button_text_color }};">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 1rem; text-align: center;">
+    <h2 style="font-family: 'DM Serif Text', serif; font-size: 2.25rem; color: var(--newsletter-heading); margin: 0 0 1rem 0;">
+      {{ section.settings.title }}
+    </h2>
+    <p style="color: var(--newsletter-text); margin-bottom: 2rem; font-size: 1rem;">
+      {{ section.settings.text }}
+    </p>
+
+    {% form 'customer', class: 'newsletter-form' %}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <div style="max-width: 28rem; margin: 0 auto; display: flex; gap: 0.5rem;">
+        <input
+          type="email"
+          name="contact[email]"
+          placeholder="{{ section.settings.placeholder }}"
+          required
+          style="flex: 1; padding: 0.75rem 1rem; border-radius: 0.5rem; border: 2px solid var(--newsletter-input-border); background: var(--newsletter-input-bg); color: var(--newsletter-input-text); font-size: 1rem; outline: none;"
+          onfocus="this.style.borderColor='var(--newsletter-input-border-focus)'"
+          onblur="this.style.borderColor='var(--newsletter-input-border)'"
+        >
+        <button
+          type="submit"
+          style="padding: 0.75rem 1.5rem; background: var(--newsletter-button-bg); color: var(--newsletter-button-text); border-radius: 0.5rem; font-weight: 600; border: none; cursor: pointer; transition: background 0.3s; white-space: nowrap;"
+          onmouseover="this.style.background='var(--newsletter-button-hover)'" onmouseout="this.style.background='var(--newsletter-button-bg)'">
+          {{ section.settings.button_label }}
+        </button>
+      </div>
+
+      {% if form.posted_successfully? %}
+        <p style="margin-top: 1rem; color: var(--newsletter-text); font-size: 0.875rem;">
+          {{ section.settings.success_message }}
+        </p>
+      {% endif %}
+
+      {% if form.errors %}
+        <p style="margin-top: 1rem; color: var(--newsletter-text); font-size: 0.875rem;">
+          {{ form.errors | default_errors }}
+        </p>
+      {% endif %}
+    {% endform %}
+  </div>
+</section>
+
+<style>
+.newsletter-form input::placeholder {
+  color: var(--newsletter-input-placeholder);
+}
+</style>
+
+{% schema %}
+{
+  "name": "Email Subscribe - Falcons",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Subscribe to Our Emails"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Join our email list for exclusive offers and the latest news"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Email placeholder",
+      "default": "Enter your email"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thanks for subscribing! Check your email for a special welcome offer."
+    },
+    {
+      "type": "color",
+      "id": "background_start_color",
+      "label": "Background start color",
+      "default": "#fda4af"
+    },
+    {
+      "type": "color",
+      "id": "background_end_color",
+      "label": "Background end color",
+      "default": "#fb923c"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "input_background_color",
+      "label": "Input background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "input_text_color",
+      "label": "Input text color",
+      "default": "#f43f5e"
+    },
+    {
+      "type": "color",
+      "id": "input_border_color",
+      "label": "Input border color",
+      "default": "#fda4af"
+    },
+    {
+      "type": "color",
+      "id": "input_focus_border_color",
+      "label": "Input focus border color",
+      "default": "#f43f5e"
+    },
+    {
+      "type": "color",
+      "id": "input_placeholder_color",
+      "label": "Input placeholder color",
+      "default": "#f43f5e"
+    },
+    {
+      "type": "color",
+      "id": "button_background_color",
+      "label": "Button background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_color",
+      "label": "Button hover color",
+      "default": "#fef2f2"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#f43f5e"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Email Subscribe - Falcons"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,115 @@
+<section class="bird-conservation-impact">
+  <div class="fashion-container">
+    <div class="bird-conservation-impact__shell">
+      <div class="bird-conservation-impact__intro">
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag bird-conservation-impact__tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+
+        <h2 class="fashion-heading bird-conservation-impact__title">{{ section.settings.title }}</h2>
+
+        {% if section.settings.description != blank %}
+          <p class="bird-conservation-impact__description">{{ section.settings.description }}</p>
+        {% endif %}
+
+        <div class="bird-conservation-impact__actions">
+          {% if section.settings.primary_label != blank and section.settings.primary_link != blank %}
+            <a class="fashion-button fashion-button--primary" href="{{ section.settings.primary_link }}">{{ section.settings.primary_label }}</a>
+          {% endif %}
+          {% if section.settings.secondary_label != blank and section.settings.secondary_link != blank %}
+            <a class="fashion-button fashion-button--ghost bird-conservation-impact__ghost" href="{{ section.settings.secondary_link }}">{{ section.settings.secondary_label }}</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="bird-conservation-impact__stats">
+        {% for index in (1..4) %}
+          {% liquid
+            assign value_key = 'stat_' | append: index | append: '_value'
+            assign label_key = 'stat_' | append: index | append: '_label'
+            assign text_key = 'stat_' | append: index | append: '_text'
+            assign stat_value = section.settings[value_key]
+            assign stat_label = section.settings[label_key]
+            assign stat_text = section.settings[text_key]
+          %}
+          <article class="bird-conservation-impact__stat">
+            <strong>{{ stat_value }}</strong>
+            <span>{{ stat_label }}</span>
+            {% if stat_text != blank %}
+              <p>{{ stat_text }}</p>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="bird-conservation-impact__partners">
+      {% for block in section.blocks %}
+        <article class="bird-conservation-impact__partner" {{ block.shopify_attributes }}>
+          {% if block.settings.focus != blank %}
+            <span class="bird-conservation-impact__partner-kicker">{{ block.settings.focus }}</span>
+          {% endif %}
+          <h3>{{ block.settings.title }}</h3>
+          {% if block.settings.text != blank %}
+            <p>{{ block.settings.text }}</p>
+          {% endif %}
+          {% if block.settings.link_label != blank and block.settings.link != blank %}
+            <a class="bird-conservation-impact__link" href="{{ block.settings.link }}">{{ block.settings.link_label }}</a>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Conservation impact",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Conservation impact" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Show shoppers that the brand gives something back to birds too" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "This is the trust layer that makes the store feel like a birding brand with principles instead of just bird graphics on blanks. Keep it concrete, useful, and tied to real causes." },
+    { "type": "text", "id": "primary_label", "label": "Primary button label", "default": "Browse impact-minded merch" },
+    { "type": "url", "id": "primary_link", "label": "Primary button link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary button label", "default": "Talk about club orders" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary button link" },
+    { "type": "text", "id": "stat_1_value", "label": "Stat 1 value", "default": "1%" },
+    { "type": "text", "id": "stat_1_label", "label": "Stat 1 label", "default": "Giving pledge" },
+    { "type": "textarea", "id": "stat_1_text", "label": "Stat 1 text", "default": "A simple merchandise-linked giveback line shoppers can understand fast." },
+    { "type": "text", "id": "stat_2_value", "label": "Stat 2 value", "default": "4" },
+    { "type": "text", "id": "stat_2_label", "label": "Stat 2 label", "default": "Cause lanes" },
+    { "type": "textarea", "id": "stat_2_text", "label": "Stat 2 text", "default": "Habitat, migration, community science, and local birding access." },
+    { "type": "text", "id": "stat_3_value", "label": "Stat 3 value", "default": "US" },
+    { "type": "text", "id": "stat_3_label", "label": "Stat 3 label", "default": "Audience" },
+    { "type": "textarea", "id": "stat_3_text", "label": "Stat 3 text", "default": "Positioned for American birding culture, festivals, and local chapters." },
+    { "type": "text", "id": "stat_4_value", "label": "Stat 4 value", "default": "Year-round" },
+    { "type": "text", "id": "stat_4_label", "label": "Stat 4 label", "default": "Storytelling rhythm" },
+    { "type": "textarea", "id": "stat_4_text", "label": "Stat 4 text", "default": "Enough cause storytelling to deepen the brand without feeling preachy." }
+  ],
+  "blocks": [
+    {
+      "type": "partner",
+      "name": "Impact card",
+      "settings": [
+        { "type": "text", "id": "focus", "label": "Focus", "default": "Habitat" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Support habitat restoration" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Use this for a concrete cause lane the brand can speak about clearly." },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Learn more" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Birding conservation impact",
+      "blocks": [
+        { "type": "partner", "settings": { "focus": "Habitat", "title": "Support habitat restoration", "text": "Tie select drops or seasonal stories to places birds actually need, not just generic nature messaging.", "link_label": "Open cause lane" } },
+        { "type": "partner", "settings": { "focus": "Migration", "title": "Protect migration stopovers", "text": "A strong fit for road-trip birders, festival shoppers, and seasonal migration storytelling.", "link_label": "See migration story" } },
+        { "type": "partner", "settings": { "focus": "Community science", "title": "Celebrate local bird data", "text": "Show how the brand values patch lists, count teams, and everyday birders paying attention.", "link_label": "Read the field note" } },
+        { "type": "partner", "settings": { "focus": "Access", "title": "Bring more people into birding", "text": "Use this lane for beginner routes, city guides, or community bird walks that lower the barrier to entry.", "link_label": "Explore access work" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

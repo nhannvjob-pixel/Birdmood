@@ -1,0 +1,144 @@
+<div class="bm-home">
+  <section class="bm-section bm-section--gray" data-bm-species>
+    <div class="bm-container">
+      <header class="bm-section__header bm-section__header--center">
+        <span>{{ section.settings.species_eyebrow }}</span>
+        <h2>{{ section.settings.species_heading }}</h2>
+        <p>{{ section.settings.species_text }}</p>
+      </header>
+      <div class="bm-species-tabs" role="tablist" aria-label="{{ section.settings.species_tab_aria | escape }}">
+        <button class="is-active" type="button" role="tab" aria-selected="true" data-bm-species-tab="eagle">{{ section.settings.species_tab_eagle }}</button>
+        <button type="button" role="tab" aria-selected="false" data-bm-species-tab="parrot">{{ section.settings.species_tab_parrot }}</button>
+        <button type="button" role="tab" aria-selected="false" data-bm-species-tab="flamingo">{{ section.settings.species_tab_flamingo }}</button>
+        <button type="button" role="tab" aria-selected="false" data-bm-species-tab="owl">{{ section.settings.species_tab_owl }}</button>
+        <button type="button" role="tab" aria-selected="false" data-bm-species-tab="hummingbird">{{ section.settings.species_tab_hummingbird }}</button>
+        <button type="button" role="tab" aria-selected="false" data-bm-species-tab="toucan">{{ section.settings.species_tab_toucan }}</button>
+      </div>
+
+      <div class="bm-species-panel is-active" data-bm-species-panel="eagle">
+        <div class="bm-product-grid bm-product-grid--four">
+          {% assign species_cards = section.settings.species_eagle_cards | newline_to_br | split: '<br />' %}
+          {% for card_line in species_cards %}
+            {% assign card_line = card_line | strip %}
+            {% if card_line != blank %}
+              {% assign card = card_line | split: '|' %}
+              {% render 'birdmood-reference-product-card', name: card[0], price: card[1], compare_at: card[2], discount: card[3], rating: card[4], reviews: card[5], colors: card[6], url: card[7] %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="bm-species-panel" data-bm-species-panel="parrot">
+        <div class="bm-product-grid bm-product-grid--four">
+          {% assign species_cards = section.settings.species_parrot_cards | newline_to_br | split: '<br />' %}
+          {% for card_line in species_cards %}
+            {% assign card_line = card_line | strip %}
+            {% if card_line != blank %}
+              {% assign card = card_line | split: '|' %}
+              {% render 'birdmood-reference-product-card', name: card[0], price: card[1], compare_at: card[2], discount: card[3], rating: card[4], reviews: card[5], colors: card[6], url: card[7] %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="bm-species-panel" data-bm-species-panel="flamingo">
+        <div class="bm-product-grid bm-product-grid--four">
+          {% assign species_cards = section.settings.species_flamingo_cards | newline_to_br | split: '<br />' %}
+          {% for card_line in species_cards %}
+            {% assign card_line = card_line | strip %}
+            {% if card_line != blank %}
+              {% assign card = card_line | split: '|' %}
+              {% render 'birdmood-reference-product-card', name: card[0], price: card[1], compare_at: card[2], discount: card[3], rating: card[4], reviews: card[5], colors: card[6], url: card[7] %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="bm-species-panel" data-bm-species-panel="owl">
+        <div class="bm-product-grid bm-product-grid--four">
+          {% assign species_cards = section.settings.species_owl_cards | newline_to_br | split: '<br />' %}
+          {% for card_line in species_cards %}
+            {% assign card_line = card_line | strip %}
+            {% if card_line != blank %}
+              {% assign card = card_line | split: '|' %}
+              {% render 'birdmood-reference-product-card', name: card[0], price: card[1], compare_at: card[2], discount: card[3], rating: card[4], reviews: card[5], colors: card[6], url: card[7] %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="bm-species-panel" data-bm-species-panel="hummingbird">
+        <div class="bm-product-grid bm-product-grid--four">
+          {% assign species_cards = section.settings.species_hummingbird_cards | newline_to_br | split: '<br />' %}
+          {% for card_line in species_cards %}
+            {% assign card_line = card_line | strip %}
+            {% if card_line != blank %}
+              {% assign card = card_line | split: '|' %}
+              {% render 'birdmood-reference-product-card', name: card[0], price: card[1], compare_at: card[2], discount: card[3], rating: card[4], reviews: card[5], colors: card[6], url: card[7] %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="bm-species-panel" data-bm-species-panel="toucan">
+        <div class="bm-product-grid bm-product-grid--four">
+          {% assign species_cards = section.settings.species_toucan_cards | newline_to_br | split: '<br />' %}
+          {% for card_line in species_cards %}
+            {% assign card_line = card_line | strip %}
+            {% if card_line != blank %}
+              {% assign card = card_line | split: '|' %}
+              {% render 'birdmood-reference-product-card', name: card[0], price: card[1], compare_at: card[2], discount: card[3], rating: card[4], reviews: card[5], colors: card[6], url: card[7] %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  (() => {
+    const speciesRoot = document.querySelector('[data-bm-species]');
+    if (speciesRoot) {
+      const tabs = speciesRoot.querySelectorAll('[data-bm-species-tab]');
+      const panels = speciesRoot.querySelectorAll('[data-bm-species-panel]');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const id = tab.getAttribute('data-bm-species-tab');
+          tabs.forEach((item) => {
+            const active = item === tab;
+            item.classList.toggle('is-active', active);
+            item.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          panels.forEach((panel) => {
+            panel.classList.toggle('is-active', panel.getAttribute('data-bm-species-panel') === id);
+          });
+        });
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "BM - Species Tabs",
+  "settings": [
+    { "type": "text", "id": "species_eyebrow", "label": "Eyebrow", "default": "✦ Shop by Species" },
+    { "type": "text", "id": "species_heading", "label": "Heading", "default": "Find Your Favorite Bird" },
+    { "type": "textarea", "id": "species_text", "label": "Text", "default": "Whether you're a backyard birder or a hardcore lister, find gear that speaks to your species" },
+    { "type": "text", "id": "species_tab_aria", "label": "Tab aria label", "default": "Shop by species" },
+    { "type": "text", "id": "species_tab_eagle", "label": "Eagle tab label", "default": "🦅 Bald Eagle" },
+    { "type": "text", "id": "species_tab_parrot", "label": "Parrot tab label", "default": "🦜 Parrot" },
+    { "type": "text", "id": "species_tab_flamingo", "label": "Flamingo tab label", "default": "🦩 Flamingo" },
+    { "type": "text", "id": "species_tab_owl", "label": "Owl tab label", "default": "🦉 Owl" },
+    { "type": "text", "id": "species_tab_hummingbird", "label": "Hummingbird tab label", "default": "🐦 Hummingbird" },
+    { "type": "text", "id": "species_tab_toucan", "label": "Toucan tab label", "default": "🐤 Toucan" },
+    { "type": "textarea", "id": "species_eagle_cards", "label": "Eagle cards", "info": "One per line: title|price|compare at|discount|rating|reviews|colors CSV|url", "default": "Bald Eagle Freedom Tee|$34.99|$44.99|22|4.9|248|#1A3009,#2D5016,#F5F0E8|\nEagle Crest Hoodie|$59.99|$72.99|18|4.7|112|#4A3728,#1A3009,#F5F0E8|\nSoaring Eagle Polo|$42.99|||4.8|47|#2D5016,#F5F0E8,#8B5E3C|\nEagle Strike Graphic Tee|$31.99|$39.99|20|4.6|83|#1A3009,#8B5E3C,#F5F0E8,#2D5016|" },
+    { "type": "textarea", "id": "species_parrot_cards", "label": "Parrot cards", "info": "One per line: title|price|compare at|discount|rating|reviews|colors CSV|url", "default": "Tropical Parrot Graphic Tee|$32.99|$40.99|20|4.8|93|#E74C3C,#2D5016,#F5C842|\nRainbow Parrot Hoodie|$56.99|||4.9|156|#3498DB,#E74C3C,#F5C842,#2D5016|\nGreen Parrot Field Tee|$31.99|$39.99|20|4.6|78|#2D5016,#6B8F71,#F5F0E8|\nMacaw Parrot Polo|$44.99|||4.7|55|#E74C3C,#3498DB,#F5C842|" },
+    { "type": "textarea", "id": "species_flamingo_cards", "label": "Flamingo cards", "info": "One per line: title|price|compare at|discount|rating|reviews|colors CSV|url", "default": "Flamingo Pastel Tee|$29.99|||4.9|211|#FFB3D9,#F5F0E8,#E91E8C|\nFlamingo Summer Hoodie|$54.99|$68.99|20|4.7|88|#E91E8C,#FFB3D9,#2D5016|\nFlock of Flamingos Tee|$33.99|||4.8|134|#F5F0E8,#E91E8C,#FFB3D9,#2D5016|\nFlamingo Sunset Polo|$46.99|$58.99|20|4.6|67|#E91E8C,#F5C842,#FFB3D9|" },
+    { "type": "textarea", "id": "species_owl_cards", "label": "Owl cards", "info": "One per line: title|price|compare at|discount|rating|reviews|colors CSV|url", "default": "Night Owl Vintage Tee|$37.99|$47.99|21|4.7|175|#1A3009,#4A3728,#F5F0E8|\nGreat Horned Owl Hoodie|$61.99|||4.9|62|#4A3728,#1A3009,#6B3D88|\nSnowy Owl Tee|$35.99|$43.99|18|4.8|99|#F5F0E8,#2D5016,#4A3728|\nBarn Owl Field Tee|$33.99|||4.7|41|#F5F0E8,#8B5E3C,#4A3728|" },
+    { "type": "textarea", "id": "species_hummingbird_cards", "label": "Hummingbird cards", "info": "One per line: title|price|compare at|discount|rating|reviews|colors CSV|url", "default": "Ruby-Throated Hummingbird Tee|$29.99|||4.8|117|#E91E8C,#2D5016,#FFB3D9|\nHummingbird & Wildflower Hoodie|$52.99|$65.99|20|4.9|203|#E91E8C,#2D5016,#F5C842,#FFB3D9|\nHummingbird Garden Tee|$30.99|||4.7|145|#2D5016,#6B8F71,#F5F0E8|\nHummingbird Zip Hoodie|$64.99|$79.99|19|4.6|72|#E91E8C,#1A3009,#F5F0E8|" },
+    { "type": "textarea", "id": "species_toucan_cards", "label": "Toucan cards", "info": "One per line: title|price|compare at|discount|rating|reviews|colors CSV|url", "default": "Toco Toucan Graphic Tee|$33.99|$41.99|19|4.7|89|#F5C842,#E74C3C,#2D5016|\nToucan Tropical Hoodie|$58.99|||4.8|126|#E74C3C,#F5C842,#1A3009,#2D5016|\nDuo Toucan Tee|$31.99|$39.99|20|4.6|71|#F5C842,#2D5016,#F5F0E8|\nToucan Rainforest Polo|$45.99|||4.9|38|#F5C842,#E74C3C,#6B3D88|" }
+  ],
+  "presets": [
+    {
+      "name": "BM - Species Tabs"
+    }
+  ]
+}
+{% endschema %}

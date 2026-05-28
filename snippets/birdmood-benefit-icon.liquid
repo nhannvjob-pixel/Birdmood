@@ -1,0 +1,57 @@
+{%- liquid
+  assign icon_name = icon | default: 'check' | strip
+-%}
+
+{%- case icon_name -%}
+  {%- when 'shipping' -%}
+    <svg class="bm-feature-icon bm-feature-icon--shipping" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+      <path class="bm-feature-icon__speed" d="M8 31h12M5 39h13M10 47h9"/>
+      <path class="bm-feature-icon__sun" d="M48 13v6M58 18l-4 4M38 18l4 4"/>
+      <path class="bm-feature-icon__box" d="M22 25h25l10 11v16H22z"/>
+      <path class="bm-feature-icon__cab" d="M47 31h8l6 7H47z"/>
+      <path class="bm-feature-icon__line" d="M17 52h48"/>
+      <circle class="bm-feature-icon__wheel" cx="29" cy="55" r="6"/>
+      <circle class="bm-feature-icon__wheel" cx="55" cy="55" r="6"/>
+      <circle class="bm-feature-icon__hub" cx="29" cy="55" r="2"/>
+      <circle class="bm-feature-icon__hub" cx="55" cy="55" r="2"/>
+    </svg>
+  {%- when 'cotton' -%}
+    <svg class="bm-feature-icon bm-feature-icon--cotton" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+      <path class="bm-feature-icon__leaf" d="M27 17c-6-3-11 1-10 7 6 1 10-1 10-7Z"/>
+      <path class="bm-feature-icon__leaf" d="M45 17c6-3 11 1 10 7-6 1-10-1-10-7Z"/>
+      <circle class="bm-feature-icon__boll" cx="36" cy="17" r="8"/>
+      <path class="bm-feature-icon__stem" d="M36 25v8"/>
+      <path class="bm-feature-icon__shirt" d="M20 35 29 29h14l9 6-5 9-4-3v18H29V41l-4 3z"/>
+      <path class="bm-feature-icon__label" d="M28 44h16v8H28z"/>
+      <path class="bm-feature-icon__mark" d="M31 48h10"/>
+    </svg>
+  {%- when 'returns' -%}
+    <svg class="bm-feature-icon bm-feature-icon--returns" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+      <path class="bm-feature-icon__arrow" d="M54 18c-8-8-25-8-34 3-4 5-5 10-4 15"/>
+      <path class="bm-feature-icon__arrow-head" d="M16 36 9 26l12-2"/>
+      <path class="bm-feature-icon__parcel" d="M20 34h32v24H20z"/>
+      <path class="bm-feature-icon__parcel-top" d="m20 34 16 10 16-10"/>
+      <path class="bm-feature-icon__check" d="m28 48 6 6 12-15"/>
+    </svg>
+  {%- when 'flag' -%}
+    <svg class="bm-feature-icon bm-feature-icon--flag" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+      <path class="bm-feature-icon__pole" d="M19 12v48"/>
+      <path class="bm-feature-icon__finial" d="M19 9v3"/>
+      <path class="bm-feature-icon__flag-base" d="M21 15h35l-3 13 3 13H21z"/>
+      <path class="bm-feature-icon__stripes" d="M37 20h18M37 26h17M21 32h34M21 38h35"/>
+      <path class="bm-feature-icon__union" d="M21 15h16v17H21z"/>
+      <g class="bm-feature-icon__stars">
+        <circle cx="25" cy="20" r="1.1"/>
+        <circle cx="31" cy="20" r="1.1"/>
+        <circle cx="28" cy="25" r="1.1"/>
+        <circle cx="34" cy="25" r="1.1"/>
+        <circle cx="25" cy="30" r="1.1"/>
+        <circle cx="31" cy="30" r="1.1"/>
+      </g>
+    </svg>
+  {%- else -%}
+    <svg class="bm-feature-icon bm-feature-icon--check" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+      <circle class="bm-feature-icon__ring" cx="36" cy="36" r="22"/>
+      <path class="bm-feature-icon__check" d="m25 36 8 8 15-17"/>
+    </svg>
+{%- endcase -%}

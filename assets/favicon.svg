@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bird Mood">
+  <rect width="64" height="64" rx="14" fill="#17261f"/>
+  <path fill="#f7efdf" d="M17 39.5c7.8-2.6 12.9-8.1 15.8-16.2 3.9 7.1 9.9 11.9 18 14.3-5.7 1.8-10.8 1.5-15.3-.7-1.6 7.4-6 11.7-13.2 12.8 3.7-3.6 5.6-7.7 5.6-12.4-3.2 1.9-6.9 2.7-10.9 2.2Z"/>
+  <circle cx="37" cy="24" r="3" fill="#8f4f2a"/>
+  <path fill="#8f4f2a" d="M46 30.5 56 26l-7.2 8.3z"/>
+</svg>

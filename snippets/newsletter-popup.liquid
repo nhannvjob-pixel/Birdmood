@@ -1,0 +1,159 @@
+{% unless settings.newsletter_popup_enabled == false %}
+  {% liquid
+    assign popup_image = settings.newsletter_popup_image
+    assign popup_image_fit = settings.newsletter_popup_image_fit | default: 'contain'
+    assign popup_show_default_art = settings.newsletter_popup_show_default_art
+    assign popup_delay_ms = settings.newsletter_popup_delay | default: 1 | times: 1000
+    assign popup_hide_ms = settings.newsletter_popup_hide_hours | default: 1 | times: 60 | times: 60 | times: 1000
+    assign popup_overlay_opacity = settings.newsletter_popup_overlay_opacity | default: 55 | divided_by: 100.0
+  %}
+
+  <div
+    class="falcons-newsletter-popup"
+    data-falcons-newsletter-popup
+    data-popup-delay="{{ popup_delay_ms }}"
+    data-popup-hide-duration="{{ popup_hide_ms }}"
+    style="--falcons-popup-copy-bg: {{ settings.newsletter_popup_copy_bg | default: '#ffffff' }}; --falcons-popup-text: {{ settings.newsletter_popup_text_color | default: '#303741' }}; --falcons-popup-button-bg: {{ settings.newsletter_popup_button_bg | default: '#1e1a17' }}; --falcons-popup-button-text: {{ settings.newsletter_popup_button_text | default: '#ffffff' }}; --falcons-popup-visual-start: {{ settings.newsletter_popup_visual_bg_start | default: '#412d1f' }}; --falcons-popup-visual-mid: {{ settings.newsletter_popup_visual_bg_mid | default: '#6f5332' }}; --falcons-popup-visual-end: {{ settings.newsletter_popup_visual_bg_end | default: '#233624' }}; --falcons-popup-overlay: {{ settings.newsletter_popup_overlay | default: '#0a0c0b' }}; --falcons-popup-overlay-opacity: {{ popup_overlay_opacity }}; --falcons-popup-image-fit: {{ popup_image_fit }};"
+    hidden
+  >
+    <div class="falcons-newsletter-popup__overlay" data-falcons-popup-close></div>
+    <section
+      class="falcons-newsletter-popup__dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="FalconsNewsletterTitle"
+    >
+      <button class="falcons-newsletter-popup__close" type="button" aria-label="{{ settings.newsletter_popup_close_label | default: 'Close newsletter popup' | escape }}" data-falcons-popup-close>
+        <span aria-hidden="true"></span>
+      </button>
+
+      <div class="falcons-newsletter-popup__copy">
+        <p class="falcons-newsletter-popup__eyebrow">{{ settings.newsletter_popup_eyebrow | default: 'Join the Flock!' }}</p>
+        <h2 id="FalconsNewsletterTitle">{{ settings.newsletter_popup_heading | default: 'Get 10% Off' }}</h2>
+        <p class="falcons-newsletter-popup__text">{{ settings.newsletter_popup_text | default: 'Save on your first order and get email-only field notes, new species drops, and club-order alerts.' }}</p>
+
+        {% form 'customer', class: 'falcons-newsletter-popup__form' %}
+          <input type="hidden" name="contact[tags]" value="newsletter,popup,first-order">
+          <label class="visually-hidden" for="FalconsPopupEmail">{{ settings.newsletter_popup_placeholder | default: 'Email' }}</label>
+          <input
+            id="FalconsPopupEmail"
+            type="email"
+            name="contact[email]"
+            value="{% if form.email %}{{ form.email }}{% endif %}"
+            placeholder="{{ settings.newsletter_popup_placeholder | default: 'Email' | escape }}"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="email"
+            required
+          >
+          <button type="submit">{{ settings.newsletter_popup_button | default: 'Continue' }}</button>
+
+          {% if form.posted_successfully? %}
+            <p class="falcons-newsletter-popup__message">{{ settings.newsletter_popup_success | default: 'Thanks for joining the flock. Check your inbox for the first drop.' }}</p>
+            {%- comment -%}
+              FB9: persist subscriber flag so cart drawer can auto-apply the
+              BIRDMOOD newsletter discount on the next render.
+            {%- endcomment -%}
+            <script>
+              try { window.localStorage.setItem('falconsNewsletterSubscribed', 'true'); } catch (error) {}
+            </script>
+          {% endif %}
+          {% if form.errors %}
+            <div class="falcons-newsletter-popup__message falcons-newsletter-popup__message--error">
+              {{ form.errors | default_errors }}
+            </div>
+          {% endif %}
+        {% endform %}
+
+        <p class="falcons-newsletter-popup__fineprint">{{ settings.newsletter_popup_fineprint | default: 'Restrictions apply. By entering your email, you agree to receive Falcons updates and may unsubscribe at any time.' }}</p>
+      </div>
+
+      <div class="falcons-newsletter-popup__visual{% if popup_image != blank %} falcons-newsletter-popup__visual--custom falcons-newsletter-popup__visual--fit-{{ popup_image_fit }}{% endif %}" aria-hidden="true">
+        {% if popup_image != blank %}
+          <img
+            class="falcons-newsletter-popup__visual-image"
+            src="{{ popup_image | image_url: width: 1200 }}"
+            alt=""
+            width="{{ popup_image.width }}"
+            height="{{ popup_image.height }}"
+            loading="lazy"
+          >
+        {% elsif popup_show_default_art != false %}
+          <div class="falcons-newsletter-popup__sun"></div>
+          <div class="falcons-newsletter-popup__branch falcons-newsletter-popup__branch--one"></div>
+          <div class="falcons-newsletter-popup__branch falcons-newsletter-popup__branch--two"></div>
+          <div class="falcons-newsletter-popup__bottle">
+            <span class="falcons-newsletter-popup__cap"></span>
+            <span class="falcons-newsletter-popup__label">{{ settings.newsletter_popup_art_label | default: 'Falcons Field Drop' | escape | replace: ' ', '<br>' }}</span>
+            <span class="falcons-newsletter-popup__bird falcons-newsletter-popup__bird--one"></span>
+            <span class="falcons-newsletter-popup__bird falcons-newsletter-popup__bird--two"></span>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const popup = document.querySelector('[data-falcons-newsletter-popup]');
+      if (!popup) return;
+
+      const closeButtons = popup.querySelectorAll('[data-falcons-popup-close]');
+      const emailInput = popup.querySelector('#FalconsPopupEmail');
+      const form = popup.querySelector('form');
+      const storageKey = 'falconsNewsletterPopupClosedAt';
+      const hideDuration = Number(popup.dataset.popupHideDuration || 60 * 60 * 1000);
+      const openDelay = Number(popup.dataset.popupDelay || 850);
+      let previousFocus = null;
+
+      const getClosedAt = () => {
+        try {
+          return Number(window.localStorage.getItem(storageKey) || 0);
+        } catch (error) {
+          const match = document.cookie.match(new RegExp('(?:^|; )' + storageKey + '=([^;]*)'));
+          return match ? Number(decodeURIComponent(match[1])) : 0;
+        }
+      };
+
+      const rememberClose = () => {
+        const now = String(Date.now());
+        try {
+          window.localStorage.setItem(storageKey, now);
+        } catch (error) {
+          document.cookie = storageKey + '=' + encodeURIComponent(now) + '; max-age=3600; path=/; SameSite=Lax';
+        }
+      };
+
+      const shouldStayHidden = () => Date.now() - getClosedAt() < hideDuration;
+
+      const closePopup = (remember = true) => {
+        if (remember) rememberClose();
+        popup.classList.remove('is-open');
+        window.setTimeout(() => {
+          popup.setAttribute('hidden', 'hidden');
+        }, 180);
+        document.documentElement.classList.remove('falcons-popup-lock');
+        if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+      };
+
+      const openPopup = () => {
+        if (shouldStayHidden()) return;
+        previousFocus = document.activeElement;
+        popup.removeAttribute('hidden');
+        window.requestAnimationFrame(() => {
+          popup.classList.add('is-open');
+          document.documentElement.classList.add('falcons-popup-lock');
+          if (emailInput) emailInput.focus({ preventScroll: true });
+        });
+      };
+
+      closeButtons.forEach((button) => button.addEventListener('click', () => closePopup(true)));
+      if (form) form.addEventListener('submit', rememberClose);
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && popup.classList.contains('is-open')) closePopup(true);
+      });
+
+      if (!shouldStayHidden()) window.setTimeout(openPopup, openDelay);
+    })();
+  </script>
+{% endunless %}

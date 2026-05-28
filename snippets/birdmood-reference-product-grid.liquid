@@ -1,0 +1,24 @@
+{% liquid
+  assign grid_limit = limit | default: 4
+  assign grid_collection = source_collection
+  assign allow_fallback_all = true
+  if fallback_all == false
+    assign allow_fallback_all = false
+  endif
+  if grid_collection == blank and allow_fallback_all
+    assign grid_collection = collections.all
+  endif
+
+  assign shipping_protection_handle = settings.shipping_protection_handle
+  if settings.shipping_protection_product != blank
+    assign shipping_protection_handle = settings.shipping_protection_product.handle
+  endif
+%}
+
+{% if grid_collection != blank %}
+  {% for grid_product in grid_collection.products limit: grid_limit %}
+    {% if grid_product.handle != shipping_protection_handle %}
+      {% render 'birdmood-reference-product-card', card_product: grid_product, fallback_image: fallback_image %}
+    {% endif %}
+  {% endfor %}
+{% endif %}

@@ -1,0 +1,239 @@
+{% liquid
+  assign all_products_url = routes.all_products_collection_url
+  assign seen_types = '|'
+%}
+
+<section class="bird-guide-hub" data-guide-hub>
+  <div class="fashion-container">
+    <div class="fashion-section-head bird-guide-hub__head">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="fashion-tag">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 class="fashion-heading fashion-section-title">{{ section.settings.title }}</h2>
+      </div>
+
+      <div class="bird-guide-hub__search-shell">
+        {% if section.settings.description != blank %}
+          <p class="bird-guide-hub__description">{{ section.settings.description }}</p>
+        {% endif %}
+
+        <label class="visually-hidden" for="GuideSearch-{{ section.id }}">Search guides</label>
+        <input
+          id="GuideSearch-{{ section.id }}"
+          class="bird-guide-hub__search"
+          type="search"
+          placeholder="{{ section.settings.search_placeholder | escape }}"
+          data-guide-search
+        >
+        <p class="bird-guide-hub__results" data-guide-results></p>
+      </div>
+    </div>
+
+    <div class="bird-guide-hub__filters" role="toolbar" aria-label="Filter guide types">
+      <button type="button" class="bird-guide-hub__filter is-active" data-guide-filter="all" aria-pressed="true">All guides</button>
+      {% for block in section.blocks %}
+        {% liquid
+          assign guide_type = block.settings.guide_type
+          assign type_key = guide_type | handleize
+          capture type_token
+            echo '|'
+            echo type_key
+            echo '|'
+          endcapture
+        %}
+        {% unless guide_type == blank or seen_types contains type_token %}
+          {% assign seen_types = seen_types | append: type_key | append: '|' %}
+          <button type="button" class="bird-guide-hub__filter" data-guide-filter="{{ type_key }}" aria-pressed="false">{{ guide_type }}</button>
+        {% endunless %}
+      {% endfor %}
+    </div>
+
+    <div class="bird-guide-hub__grid">
+      {% for block in section.blocks %}
+        {% liquid
+          assign card_link = block.settings.link
+          if card_link == blank
+            assign card_link = all_products_url
+          endif
+
+          assign image_width = 720
+          assign image_height = 480
+          if block.settings.image != blank
+            if block.settings.image.width < image_width
+              assign image_width = block.settings.image.width
+            endif
+            assign image_height = image_width | divided_by: block.settings.image.aspect_ratio | round
+          endif
+
+          capture search_text
+            echo block.settings.title
+            echo ' '
+            echo block.settings.text
+            echo ' '
+            echo block.settings.region
+            echo ' '
+            echo block.settings.guide_type
+            echo ' '
+            echo block.settings.highlights
+          endcapture
+        %}
+
+        <article
+          class="bird-guide-hub__card"
+          data-guide-card
+          data-guide-type="{{ block.settings.guide_type | handleize }}"
+          data-guide-search-text="{{ search_text | strip | escape }}"
+          {{ block.shopify_attributes }}
+        >
+          <a class="bird-guide-hub__media" href="{{ card_link }}">
+            {% if block.settings.image != blank %}
+              <img
+                src="{{ block.settings.image | image_url: width: 720 }}"
+                alt="{{ block.settings.title | escape }}"
+                loading="lazy"
+                width="{{ image_width }}"
+                height="{{ image_height }}"
+                class="bird-guide-hub__image"
+              >
+            {% else %}
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'bird-guide-hub__placeholder' }}
+            {% endif %}
+          </a>
+
+          <div class="bird-guide-hub__body">
+            <div class="bird-guide-hub__card-top">
+              {% if block.settings.guide_type != blank %}
+                <span class="bird-guide-hub__type">{{ block.settings.guide_type }}</span>
+              {% endif %}
+              {% if block.settings.region != blank %}
+                <span class="bird-guide-hub__region">{{ block.settings.region }}</span>
+              {% endif %}
+            </div>
+
+            <h3>{{ block.settings.title }}</h3>
+
+            {% if block.settings.text != blank %}
+              <p>{{ block.settings.text }}</p>
+            {% endif %}
+
+            <div class="bird-guide-hub__meta">
+              {% if block.settings.best_window != blank %}
+                <span>{{ block.settings.best_window }}</span>
+              {% endif %}
+              {% if block.settings.read_time != blank %}
+                <span>{{ block.settings.read_time }}</span>
+              {% endif %}
+            </div>
+
+            {% if block.settings.highlights != blank %}
+              <div class="bird-guide-hub__pills">
+                {% assign guide_pills = block.settings.highlights | split: ',' %}
+                {% for pill in guide_pills %}
+                  {% assign clean_pill = pill | strip %}
+                  {% if clean_pill != blank %}
+                    <span>{{ clean_pill }}</span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <a class="bird-guide-hub__link" href="{{ card_link }}">{{ block.settings.link_label }}</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="bird-guide-hub__empty" data-guide-empty hidden>
+      <h3>No guide matched that search.</h3>
+      <p>Try a city, region, or guide type like city guide, festival guide, or starter route.</p>
+      <a class="fashion-button fashion-button--primary" href="{{ all_products_url }}">Browse all products</a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Birding guide hub",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Guides and city routes" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Give the store a birding-guide brain, not just a catalog face" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Great birding brands do more than sell. They also help people figure out where to go, what to expect, and which cities or festival weekends are worth the trip." },
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search Austin, migration, city guide, coast..." }
+  ],
+  "blocks": [
+    {
+      "type": "guide",
+      "name": "Guide card",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "guide_type", "label": "Guide type", "default": "City guide" },
+        { "type": "text", "id": "region", "label": "Region", "default": "Austin, TX" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Austin birding city guide" },
+        { "type": "textarea", "id": "text", "label": "Description", "default": "A compact guide block you can point to a page, blog post, hotspot roundup, or downloadable field note." },
+        { "type": "text", "id": "best_window", "label": "Best window", "default": "Best in spring migration" },
+        { "type": "text", "id": "read_time", "label": "Read time", "default": "4 min read" },
+        { "type": "text", "id": "highlights", "label": "Highlights", "default": "Hotspots,Coffee stop,Festival timing" },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Open guide" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Birding guide hub",
+      "blocks": [
+        {
+          "type": "guide",
+          "settings": {
+            "guide_type": "City guide",
+            "region": "Austin, TX",
+            "title": "Austin birding city guide",
+            "text": "Use this for hotspots, coffee-stop energy, migration timing, and a city-roundup article that feels genuinely local.",
+            "best_window": "Best in spring migration",
+            "read_time": "4 min read",
+            "highlights": "Urban hotspots,Coffee stop,Festival timing"
+          }
+        },
+        {
+          "type": "guide",
+          "settings": {
+            "guide_type": "Festival guide",
+            "region": "South Texas",
+            "title": "Festival weekend cheat sheet",
+            "text": "A sharper route for buyers planning around bird festivals, event merch, and quick pre-trip reading.",
+            "best_window": "Best in peak festival weeks",
+            "read_time": "3 min read",
+            "highlights": "Packing list,Quick route,Gift picks"
+          }
+        },
+        {
+          "type": "guide",
+          "settings": {
+            "guide_type": "Starter route",
+            "region": "Any local patch",
+            "title": "How to build a beginner patch routine",
+            "text": "Great for new birders who need a simple first-route plan rather than twenty tabs and a giant checklist.",
+            "best_window": "Best all year",
+            "read_time": "5 min read",
+            "highlights": "Feeder birds,Weekly loop,Notebook prompt"
+          }
+        },
+        {
+          "type": "guide",
+          "settings": {
+            "guide_type": "Trip guide",
+            "region": "Pacific Coast",
+            "title": "Coastal weekend birding route",
+            "text": "A destination-style guide card for gull people, marsh routes, and the kind of trip buyers love to plan ahead for.",
+            "best_window": "Best in late summer",
+            "read_time": "6 min read",
+            "highlights": "Scope stops,Shorebird window,Road-trip pacing"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

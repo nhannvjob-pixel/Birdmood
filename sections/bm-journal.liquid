@@ -1,0 +1,50 @@
+{% if request.page_type == 'index' %}
+<div class="bm-home">
+  <section class="bm-section bm-section--gray bm-journal">
+    <div class="bm-container">
+      <header class="bm-section__header bm-section__header--split">
+        <div>
+          <h2>{{ section.settings.journal_heading }}</h2>
+          <p>{{ section.settings.journal_text }}</p>
+        </div>
+        <a href="{{ section.settings.journal_link | default: '/blogs/news' }}">{{ section.settings.journal_label }} <span>→</span></a>
+      </header>
+      <div class="bm-journal__grid">
+        {% assign journal_lines = section.settings.journal_cards | newline_to_br | split: '<br />' %}
+        {% for journal_line in journal_lines %}
+          {% assign journal_line = journal_line | strip %}
+          {% if journal_line != blank %}
+            {% assign article = journal_line | split: '|' %}
+            <article class="bm-blog-card">
+              <div><span class="bm-layout-image bm-layout-image--blog" aria-hidden="true"></span><span>{{ article[0] | strip }}</span></div>
+              <section>
+                <h3>{{ article[1] | strip }}</h3>
+                <p>{{ article[2] | strip }}</p>
+                <footer><small>{{ article[3] | strip }}</small><a href="{{ article[5] | default: '/blogs/news' }}">{{ article[4] | strip }} →</a></footer>
+              </section>
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "BM - Field Journal",
+  "settings": [
+    { "type": "text", "id": "journal_heading", "label": "Heading", "default": "Field Journal" },
+    { "type": "textarea", "id": "journal_text", "label": "Text", "default": "Tips, species guides, and gear advice for birders of every level - from first-timers to seasoned listers" },
+    { "type": "text", "id": "journal_label", "label": "Link label", "default": "View All Articles" },
+    { "type": "url", "id": "journal_link", "label": "Link" },
+    { "type": "textarea", "id": "journal_cards", "label": "Journal cards", "info": "One per line: category|title|excerpt|meta|link label|url", "default": "✦ Beginner's Guide|How to Start Bird Watching: A Complete Beginner's Guide|Everything you need to get started - from choosing your first binoculars to setting up a backyard feeding station that attracts the most species.|Emma Caldwell · 7 min read|Read|\nSpecies Spotlight|The Bald Eagle: America's National Bird Up Close|From near extinction to a conservation comeback - explore the fascinating biology, migration patterns, and habitat needs.|Apr 24, 2025 · 9 min read|Read|\nGear & Field Tips|What to Wear Birding: Layering, Colors & Comfort in the Field|Your clothing choice can make or break a birding session. We break down fabrics, color palettes, and comfort.|Apr 15, 2025 · 5 min read|Read|" }
+  ],
+  "presets": [
+    {
+      "name": "BM - Field Journal"
+    }
+  ]
+}
+{% endschema %}

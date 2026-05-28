@@ -1,0 +1,120 @@
+/* =============================================================
+   _cart-drawer-tier.css
+   FB10 — replace the forest-green dashed chips inside the cart
+   drawer tier strip with the BUY MORE, SAVE MORE card design
+   used on the product page (sections/product-page-field-station-
+   selleasy.liquid + assets/product-page-reference-clone.css).
+
+   Goal: single rounded white card; black header bar with gold
+   "BUY MORE, SAVE MORE"; 3 columns split by hairlines (Buy 2 /
+   Buy 3 / Buy 4 pill, big % OFF value, muted "Save more"
+   caption); compact vertical footprint so the drawer can show
+   more cart items above the fold.
+
+   This file loads AFTER birding-sections.css (which still owns
+   the older chip rules at lines ~4018–4060). We override via
+   cascade order, with !important applied selectively where
+   birding-sections.css' rules need to be neutralised (background,
+   color, outline, font-size on the inner labels) — the legacy
+   chip rules do NOT use !important so cascade alone is enough,
+   but we keep the targeted overrides explicit to defeat any
+   future palette experiments piling on top.
+   ============================================================= */
+
+.falcons-cart-drawer__tiers {
+  display: block;            /* override grid from birding-sections.css */
+  margin: 0.55rem 0.85rem 0.65rem;
+  padding: 0;                /* override 0.75rem 1rem 0.25rem */
+  gap: 0;                    /* override 0.5rem */
+  border: 1px solid rgba(17, 17, 17, 0.18);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+.falcons-cart-drawer__tiers-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0.4rem 0.85rem;
+  background: #111111;
+  color: #f1c84a; /* gold accent matching the screenshot */
+  font-family: var(--falcons-font-body, system-ui, -apple-system, sans-serif);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.falcons-cart-drawer__tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #ffffff;
+}
+
+.falcons-cart-drawer__tier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.55rem 0.5rem 0.6rem;
+  /* override birding-sections.css chip background/outline */
+  background: transparent !important; /* override #173326 dark chip */
+  color: #111111;
+  border: 0;
+  border-left: 1px solid rgba(17, 17, 17, 0.12);
+  border-radius: 0;            /* override 8px chip radius */
+  outline: 0 !important;       /* override dashed outline on chip */
+  text-align: center;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.falcons-cart-drawer__tier:first-child {
+  border-left: 0;
+}
+
+.falcons-cart-drawer__tier-pill {
+  display: inline-block;
+  padding: 0.12rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.08);
+  color: #2a2a2a;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.falcons-cart-drawer__tier-value {
+  color: #111111;
+  font-size: 0.96rem;
+  font-weight: 800;
+  font-style: normal;          /* override italic from birding-sections.css */
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+.falcons-cart-drawer__tier-caption {
+  color: rgba(17, 17, 17, 0.5);
+  font-size: 0.66rem;
+  font-style: normal;          /* <em> default would be italic */
+  letter-spacing: 0.01em;
+}
+
+/* Active state — JS toggles `.is-active` on the matching column
+   based on realCount in falcons-commerce.js renderCart. */
+.falcons-cart-drawer__tier.is-active {
+  background: #f6fbf7 !important; /* override transparent above */
+}
+
+.falcons-cart-drawer__tier.is-active .falcons-cart-drawer__tier-pill {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.falcons-cart-drawer__tier.is-active .falcons-cart-drawer__tier-value {
+  color: #15803d;
+}

@@ -1,0 +1,178 @@
+{% liquid
+  assign current_variant = blank
+  if product != blank
+    assign current_variant = product.selected_or_first_available_variant
+  endif
+
+  assign seo_title_value = seo_title | default: page_title | default: shop.name
+  if request.page_type == 'index' and settings.seo_home_title != blank
+    assign seo_title_value = settings.seo_home_title
+  endif
+
+  assign seo_description_value = seo_description | default: page_description
+  if seo_description_value == blank
+    if request.page_type == 'index' and settings.seo_home_description != blank
+      assign seo_description_value = settings.seo_home_description
+    elsif request.page_type == 'product' and product != blank and product.description != blank
+      assign seo_description_value = product.description | strip_html | strip_newlines | replace: '  ', ' ' | strip | truncate: 155
+    elsif request.page_type == 'collection' and collection != blank and collection.description != blank
+      assign seo_description_value = collection.description | strip_html | strip_newlines | replace: '  ', ' ' | strip | truncate: 155
+    elsif request.page_type == 'article' and article != blank and article.excerpt_or_content != blank
+      assign seo_description_value = article.excerpt_or_content | strip_html | strip_newlines | replace: '  ', ' ' | strip | truncate: 155
+    else
+      assign seo_description_value = shop.description | default: 'Birding apparel and field-guide-inspired shirts for U.S. bird lovers.'
+    endif
+  endif
+
+  assign og_type = 'website'
+  if request.page_type == 'product'
+    assign og_type = 'product'
+  elsif request.page_type == 'article'
+    assign og_type = 'article'
+  endif
+
+  assign seo_image = blank
+  assign seo_image_alt = seo_title_value
+  if request.page_type == 'product' and product != blank and product.featured_image != blank
+    assign seo_image = product.featured_image
+    assign seo_image_alt = product.featured_image.alt | default: product.title
+  elsif request.page_type == 'collection' and collection != blank and collection.image != blank
+    assign seo_image = collection.image
+    assign seo_image_alt = collection.image.alt | default: collection.title
+  elsif request.page_type == 'article' and article != blank and article.image != blank
+    assign seo_image = article.image
+    assign seo_image_alt = article.image.alt | default: article.title
+  endif
+
+  assign page_locale = request.locale.iso_code | default: shop.locale | default: 'en'
+  assign og_locale = page_locale | replace: '-', '_'
+  assign currency_code = cart.currency.iso_code | default: shop.currency
+  assign organization_email = settings.contact_email | default: shop.email
+  assign organization_phone = settings.contact_phone
+  assign seo_image_url = blank
+  if seo_image != blank
+    assign seo_image_url = seo_image | image_url: width: 1200 | prepend: 'https:'
+  endif
+%}
+
+{% capture same_as_list %}
+  {% if settings.social_facebook_url != blank %}{{ settings.social_facebook_url | json }}{% endif %}
+  {% if settings.social_instagram_url != blank %}{% if settings.social_facebook_url != blank %}, {% endif %}{{ settings.social_instagram_url | json }}{% endif %}
+  {% if settings.social_twitter_url != blank %}{% if settings.social_facebook_url != blank or settings.social_instagram_url != blank %}, {% endif %}{{ settings.social_twitter_url | json }}{% endif %}
+  {% if settings.social_pinterest_url != blank %}{% if settings.social_facebook_url != blank or settings.social_instagram_url != blank or settings.social_twitter_url != blank %}, {% endif %}{{ settings.social_pinterest_url | json }}{% endif %}
+  {% if settings.social_tiktok_url != blank %}{% if settings.social_facebook_url != blank or settings.social_instagram_url != blank or settings.social_twitter_url != blank or settings.social_pinterest_url != blank %}, {% endif %}{{ settings.social_tiktok_url | json }}{% endif %}
+  {% if settings.social_youtube_url != blank %}{% if settings.social_facebook_url != blank or settings.social_instagram_url != blank or settings.social_twitter_url != blank or settings.social_pinterest_url != blank or settings.social_tiktok_url != blank %}, {% endif %}{{ settings.social_youtube_url | json }}{% endif %}
+{% endcapture %}
+
+<meta name="keywords" content="birding shirts, bird lover apparel, birdwatching t-shirts, birder gifts, birding club shirts, migration season apparel, field guide merch">
+<meta name="author" content="{{ shop.name }}">
+<meta name="robots" content="index, follow">
+<meta property="og:site_name" content="{{ shop.name }}">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:type" content="{{ og_type }}">
+<meta property="og:locale" content="{{ og_locale }}">
+<meta property="og:title" content="{{ seo_title_value | escape }}">
+<meta property="og:description" content="{{ seo_description_value | escape }}">
+{% if seo_image != blank %}
+  <meta property="og:image" content="{{ seo_image_url }}">
+  <meta property="og:image:secure_url" content="{{ seo_image_url }}">
+  <meta property="og:image:alt" content="{{ seo_image_alt | escape }}">
+{% endif %}
+
+<meta name="twitter:card" content="{% if seo_image != blank %}summary_large_image{% else %}summary{% endif %}">
+<meta name="twitter:title" content="{{ seo_title_value | escape }}">
+<meta name="twitter:description" content="{{ seo_description_value | escape }}">
+{% if seo_image != blank %}
+  <meta name="twitter:image" content="{{ seo_image_url }}">
+  <meta name="twitter:image:alt" content="{{ seo_image_alt | escape }}">
+{% endif %}
+
+{% if request.page_type == 'product' and product != blank and current_variant != blank %}
+  <meta property="product:price:amount" content="{{ current_variant.price | divided_by: 100.0 }}">
+  <meta property="product:price:currency" content="{{ currency_code }}">
+  <meta property="product:availability" content="{% if product.available %}in stock{% else %}out of stock{% endif %}">
+{% endif %}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": {{ shop.url | append: '#organization' | json }},
+  "name": {{ shop.name | json }},
+  "url": {{ shop.url | json }},
+  "sameAs": [{{ same_as_list | strip }}]{% if organization_email != blank or organization_phone != blank %},
+  "contactPoint": [{
+    "@type": "ContactPoint",
+    "contactType": "Customer Service"{% if organization_phone != blank %},
+    "telephone": {{ organization_phone | json }}{% endif %}{% if organization_email != blank %},
+    "email": {{ organization_email | json }}{% endif %},
+    "areaServed": "US",
+    "availableLanguage": "en"
+  }]{% endif %}
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": {{ shop.url | append: '#website' | json }},
+  "url": {{ shop.url | json }},
+  "name": {{ shop.name | json }},
+  "publisher": {
+    "@id": {{ shop.url | append: '#organization' | json }}
+  }{% if request.page_type == 'index' and seo_title_value != blank %},
+  "headline": {{ seo_title_value | json }}{% endif %}{% if seo_description_value != blank %},
+  "description": {{ seo_description_value | json }}{% endif %}
+}
+</script>
+
+{% if request.page_type == 'product' and product != blank and current_variant != blank %}
+  {% liquid
+    assign product_review_rating = product.metafields.reviews.rating.value.rating | default: product.metafields.spr.reviews_average
+    assign product_review_count = product.metafields.reviews.rating_count.value | default: product.metafields.spr.reviews_count
+  %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": {{ canonical_url | append: '#product' | json }},
+    "name": {{ product.title | json }},
+    "url": {{ canonical_url | json }},
+    "description": {{ seo_description_value | json }},
+    {% if seo_image != blank %}"image": [{{ seo_image_url | json }}],{% endif %}
+    "brand": {
+      "@type": "Brand",
+      "name": {{ shop.name | json }}
+    },
+    "sku": {{ current_variant.sku | default: current_variant.id | json }},
+    "offers": {
+      "@type": "Offer",
+      "url": {{ canonical_url | json }},
+      "priceCurrency": {{ currency_code | json }},
+      "price": {{ current_variant.price | divided_by: 100.0 }},
+      "availability": "https://schema.org/{% if current_variant.available %}InStock{% else %}OutOfStock{% endif %}",
+      "itemCondition": "https://schema.org/NewCondition"
+    }{% if product_review_rating != blank and product_review_count != blank %},
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": {{ product_review_rating | times: 1.0 }},
+      "reviewCount": {{ product_review_count | plus: 0 }}
+    }{% endif %}
+  }
+  </script>
+{% elsif request.page_type == 'collection' and collection != blank %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": {{ canonical_url | append: '#collection' | json }},
+    "name": {{ collection.title | json }},
+    "url": {{ canonical_url | json }},
+    "description": {{ seo_description_value | json }},
+    "isPartOf": {
+      "@id": {{ shop.url | append: '#website' | json }}
+    }
+  }
+  </script>
+{% endif %}

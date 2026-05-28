@@ -1,0 +1,821 @@
+{%- comment -%}
+  Birdmood Reference Home
+  ----------------------------------------------------------------
+  100% Shopify-data driven, 100% editable from the theme editor.
+
+  Every section pulls its data through one of three sources:
+
+  • Section settings  (collection picker / blog picker / image picker)
+  • Section blocks    (Collection card, Species tab, Review)
+  • Smart auto-fallback when a slot is empty:
+      - Best sellers           → collection 'best-sellers' → all-products
+      - New arrivals           → collection 'new-arrivals' → all-products (sorted newest)
+      - Collection cards       → first N collections from the store
+      - Species tabs           → tag lookup against all products
+      - Field journal          → blog 'news' → first available blog
+      - Reviews                → metaobject entries of type 'home_review' (picked in
+                                 settings → "Reviews to display"). Hidden if empty.
+
+  No mock CSV. If a slot has no real data, the slot is hidden.
+{%- endcomment -%}
+
+{%- liquid
+  assign all_products = collections['all']
+
+  assign best_collection = section.settings.bestsellers_collection
+  if best_collection == blank
+    assign best_collection = collections['best-sellers']
+  endif
+  if best_collection == blank or best_collection.products.size == 0
+    assign best_collection = all_products
+  endif
+  assign best_limit = section.settings.bestsellers_limit | default: 8
+
+  assign new_collection = section.settings.new_arrivals_collection
+  if new_collection == blank
+    assign new_collection = collections['new-arrivals']
+  endif
+  if new_collection == blank
+    assign new_collection = collections['new']
+  endif
+  if new_collection == blank or new_collection.products.size == 0
+    assign new_collection = all_products
+  endif
+  assign new_limit = section.settings.new_arrivals_limit | default: 4
+
+  assign journal_blog_handle = section.settings.journal_blog
+  assign journal_blog = blogs[journal_blog_handle]
+  if journal_blog == blank
+    assign journal_blog = blogs.news
+  endif
+  if journal_blog == blank
+    for b in blogs
+      assign journal_blog = b
+      break
+    endfor
+  endif
+  assign journal_limit = section.settings.journal_limit | default: 3
+
+  assign cards_per_row = section.settings.cards_per_row | default: 4
+
+  assign collection_block_count = 0
+  assign species_block_count = 0
+  for block in section.blocks
+    if block.type == 'collection_card'
+      assign collection_block_count = collection_block_count | plus: 1
+    elsif block.type == 'species_tab'
+      assign species_block_count = species_block_count | plus: 1
+    endif
+  endfor
+
+  assign review_entries = section.settings.review_entries
+  assign review_entry_count = 0
+  if review_entries != blank
+    assign review_entry_count = review_entries.size
+  endif
+
+  assign jm_metafields = shop.metafields.judgeme
+  assign jm_all_reviews_count = jm_metafields.all_reviews_count | default: 0 | plus: 0
+  assign has_judgeme_featured_reviews = false
+  if jm_metafields.featured_carousel != blank and jm_all_reviews_count > 0
+    assign has_judgeme_featured_reviews = true
+  endif
+-%}
+
+<div class="bm-home" style="--bm-cards-per-row: {{ cards_per_row }};">
+
+  {%- comment -%} ======================== HERO ======================== {%- endcomment -%}
+  <section class="bm-hero">
+    <div class="bm-hero__bg" aria-hidden="true"></div>
+    <svg class="bm-hero__birds bm-hero__birds--one" width="80" height="50" viewBox="0 0 80 50" fill="none" aria-hidden="true">
+      <path d="M0 25 Q20 5 40 20 Q60 5 80 15" stroke="currentColor" stroke-width="2"/>
+      <path d="M10 30 Q25 10 40 25 Q55 10 70 20" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+    <svg class="bm-hero__birds bm-hero__birds--two" width="50" height="30" viewBox="0 0 50 30" fill="none" aria-hidden="true">
+      <path d="M0 15 Q12 3 25 12 Q38 3 50 9" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+
+    <div class="bm-container bm-hero__inner">
+      <div class="bm-hero__grid">
+        <div class="bm-hero__copy">
+          {% if section.settings.hero_badge_text != blank %}
+            <div class="bm-hero__pill"><span></span>{{ section.settings.hero_badge_text }}</div>
+          {% endif %}
+          <h1>
+            {{ section.settings.hero_heading_line_1 }}
+            {% if section.settings.hero_heading_accent != blank %}<span>{{ section.settings.hero_heading_accent }}</span>{% endif %}
+            {{ section.settings.hero_heading_line_2 }}
+          </h1>
+          {% if section.settings.hero_text != blank %}<p>{{ section.settings.hero_text }}</p>{% endif %}
+          <div class="bm-hero__actions">
+            {% if section.settings.hero_primary_label != blank %}
+              <a class="bm-button bm-button--gold" href="{{ section.settings.hero_primary_link | default: '#bestsellers' }}">
+                {{ section.settings.hero_primary_label }}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </a>
+            {% endif %}
+            {% if section.settings.hero_secondary_label != blank %}
+              <a class="bm-button bm-button--outline" href="{{ section.settings.hero_secondary_link | default: routes.all_products_collection_url }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                {{ section.settings.hero_secondary_label }}
+              </a>
+            {% endif %}
+          </div>
+          {% if section.settings.show_hero_stats %}
+            <div class="bm-hero__stats">
+              {% if section.settings.hero_stat_1_value != blank %}<div><strong>{{ section.settings.hero_stat_1_value }}</strong><span>{{ section.settings.hero_stat_1_label }}</span></div>{% endif %}
+              {% if section.settings.hero_stat_2_value != blank %}<div><strong>{{ section.settings.hero_stat_2_value }}</strong><span>{{ section.settings.hero_stat_2_label }}</span></div>{% endif %}
+              {% if section.settings.hero_stat_3_value != blank %}<div><strong>{{ section.settings.hero_stat_3_value }}</strong><span>{{ section.settings.hero_stat_3_label }}</span></div>{% endif %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="bm-hero__visual">
+          <div class="bm-hero__photo">
+            {% if section.settings.hero_image != blank %}
+              <img src="{{ section.settings.hero_image | image_url: width: 900 }}" alt="{{ section.settings.hero_image_alt | escape }}" width="{{ section.settings.hero_image.width }}" height="{{ section.settings.hero_image.height }}" loading="lazy">
+            {% elsif best_collection.products.first.featured_image != blank %}
+              {% assign hero_fallback = best_collection.products.first.featured_image %}
+              <img src="{{ hero_fallback | image_url: width: 900 }}" alt="{{ best_collection.products.first.title | escape }}" width="{{ hero_fallback.width }}" height="{{ hero_fallback.height }}" loading="lazy">
+            {% else %}
+              <span class="bm-layout-image bm-layout-image--hero-photo" aria-hidden="true"></span>
+            {% endif %}
+          </div>
+          {% if section.settings.hero_card_title != blank or section.settings.hero_card_text != blank %}
+            <div class="bm-hero__drop-card">
+              {% if section.settings.hero_card_title != blank %}<strong>{{ section.settings.hero_card_title }}</strong>{% endif %}
+              {% if section.settings.hero_card_text != blank %}<span>{{ section.settings.hero_card_text }}</span>{% endif %}
+              {% if section.settings.hero_card_rating != blank or section.settings.hero_card_meta != blank %}
+                <small>{{ section.settings.hero_card_rating }} <em>{{ section.settings.hero_card_meta }}</em></small>
+              {% endif %}
+            </div>
+          {% endif %}
+          {% if section.settings.hero_save_value != blank %}
+            <div class="bm-hero__save-card">
+              <span>{{ section.settings.hero_save_label }}</span>
+              <strong>{{ section.settings.hero_save_value }}</strong>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} ======================== FEATURE BAR ======================== {%- endcomment -%}
+  {% if section.settings.feature_items != blank %}
+    <section class="bm-feature-bar" aria-label="{{ section.settings.feature_bar_aria | escape }}">
+      <div class="bm-container bm-feature-bar__grid">
+        {% assign feature_lines = section.settings.feature_items | newline_to_br | split: '<br />' %}
+        {% for feature_line in feature_lines %}
+          {% assign feature_line = feature_line | strip %}
+          {% if feature_line != blank %}
+            {% assign feature = feature_line | split: '|' %}
+            {% assign feature_icon = feature[0] | strip %}
+            <div class="bm-feature">
+              {% render 'birdmood-benefit-icon', icon: feature_icon %}
+              <strong>{{ feature[1] | strip }}</strong>
+              <span>{{ feature[2] | strip }}</span>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {%- comment -%} ======================== BEST SELLERS ======================== {%- endcomment -%}
+  {% if best_collection != blank and best_collection.products.size > 0 %}
+    <section id="bestsellers" class="bm-section bm-section--gray">
+      <div class="bm-container">
+        <header class="bm-section__header bm-section__header--center">
+          <h2>{{ section.settings.bestsellers_heading }}</h2>
+          {% if section.settings.bestsellers_text != blank %}<p>{{ section.settings.bestsellers_text }}</p>{% endif %}
+        </header>
+
+        <div class="bm-product-grid">
+          {% for product in best_collection.products limit: best_limit %}
+            {% render 'birdmood-reference-product-card', product: product %}
+          {% endfor %}
+        </div>
+
+        {% if section.settings.bestsellers_cta_label != blank %}
+          {%- assign best_cta_link = section.settings.bestsellers_cta_link | default: best_collection.url -%}
+          <div class="bm-section__cta"><a href="{{ best_cta_link }}">{{ section.settings.bestsellers_cta_label }}</a></div>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+  {%- comment -%} ======================== COLLECTIONS ROW ======================== {%- endcomment -%}
+  {%- liquid
+    assign auto_collections = ''
+    if collection_block_count == 0
+      for c in collections
+        if c.handle == 'all-products' or c.handle == 'all'
+          continue
+        endif
+        if c.products_count > 0
+          assign auto_collections = auto_collections | append: '||' | append: c.handle
+        endif
+        if forloop.index >= 8
+          break
+        endif
+      endfor
+      assign auto_collections = auto_collections | remove_first: '||'
+    endif
+  -%}
+
+  {% assign auto_handles = auto_collections | split: '||' %}
+  {% if collection_block_count > 0 or auto_handles.size > 0 %}
+    <section class="bm-section bm-section--white">
+      <div class="bm-container">
+        <header class="bm-section__header bm-section__header--center bm-section__header--spaced">
+          <h2>{{ section.settings.collections_heading }}</h2>
+          {% if section.settings.collections_text != blank %}<p>{{ section.settings.collections_text }}</p>{% endif %}
+        </header>
+        <div class="bm-collection-grid">
+          {% if collection_block_count > 0 %}
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'collection_card' -%}
+                {%- liquid
+                  assign block_collection = collections[block.settings.collection]
+                  assign block_layout = block.settings.layout | default: 'normal'
+
+                  assign card_modifier = ''
+                  assign card_shade_modifier = ''
+                  if block_layout == 'tall'
+                    assign card_modifier = ' bm-collection-card--tall'
+                  elsif block_layout == 'wide'
+                    assign card_modifier = ' bm-collection-card--wide'
+                    assign card_shade_modifier = ' bm-collection-card__shade--side'
+                  endif
+
+                  assign block_eyebrow = block.settings.eyebrow
+                  assign block_title = block.settings.title
+                  assign block_description = block.settings.description
+                  assign block_count_label = block.settings.count_label
+                  assign block_cta_label = block.settings.cta_label | default: 'Shop Collection'
+                  assign block_image = block.settings.image
+                  assign block_url = block.settings.link
+
+                  if block_collection != blank
+                    if block_title == blank
+                      assign block_title = block_collection.title
+                    endif
+                    if block_description == blank
+                      assign block_description = block_collection.description | strip_html | truncate: 130
+                    endif
+                    if block_count_label == blank
+                      assign block_count_label = block_collection.products_count | append: ' styles'
+                    endif
+                    if block_image == blank
+                      assign block_image = block_collection.image
+                      if block_image == blank and block_collection.products.first != blank
+                        assign block_image = block_collection.products.first.featured_image
+                      endif
+                    endif
+                    if block_url == blank
+                      assign block_url = block_collection.url
+                    endif
+                  endif
+                  if block_url == blank
+                    assign block_url = routes.collections_url
+                  endif
+                -%}
+                {% if block_collection != blank or block_image != blank or block_title != blank %}
+                  <a class="bm-collection-card{{ card_modifier }}" href="{{ block_url }}" {{ block.shopify_attributes }}>
+                    {% if block_image != blank %}
+                      <img class="bm-collection-card__image" src="{{ block_image | image_url: width: 1200 }}" alt="{{ block_title | escape }}" loading="lazy" width="{{ block_image.width | default: 1200 }}" height="{{ block_image.height | default: 800 }}">
+                    {% else %}
+                      <span class="bm-layout-image bm-layout-image--collection" aria-hidden="true"></span>
+                    {% endif %}
+                    <span class="bm-collection-card__shade{{ card_shade_modifier }}"></span>
+                    <span class="bm-collection-card__content">
+                      {% if block_eyebrow != blank %}<small>{{ block_eyebrow }}</small>{% endif %}
+                      <strong>{{ block_title }}</strong>
+                      {% if block_description != blank %}<em>{{ block_description }}</em>{% endif %}
+                      <span><i>{{ block_count_label }}</i><b>{{ block_cta_label }}</b></span>
+                    </span>
+                  </a>
+                {% endif %}
+              {%- endif -%}
+            {%- endfor -%}
+          {% else %}
+            {%- comment -%} AUTO mode: render the first N store collections that have products {%- endcomment -%}
+            {% assign auto_layouts = 'tall,normal,normal,wide,normal,normal' | split: ',' %}
+            {% for handle in auto_handles %}
+              {%- assign auto_collection = collections[handle] -%}
+              {% if auto_collection != blank and auto_collection.products.size > 0 %}
+                {%- liquid
+                  assign auto_layout = auto_layouts[forloop.index0] | default: 'normal'
+                  assign card_modifier = ''
+                  assign card_shade_modifier = ''
+                  if auto_layout == 'tall'
+                    assign card_modifier = ' bm-collection-card--tall'
+                  elsif auto_layout == 'wide'
+                    assign card_modifier = ' bm-collection-card--wide'
+                    assign card_shade_modifier = ' bm-collection-card__shade--side'
+                  endif
+                  assign auto_image = auto_collection.image
+                  if auto_image == blank
+                    assign auto_image = auto_collection.products.first.featured_image
+                  endif
+                -%}
+                <a class="bm-collection-card{{ card_modifier }}" href="{{ auto_collection.url }}">
+                  {% if auto_image != blank %}
+                    <img class="bm-collection-card__image" src="{{ auto_image | image_url: width: 1200 }}" alt="{{ auto_collection.title | escape }}" loading="lazy" width="{{ auto_image.width | default: 1200 }}" height="{{ auto_image.height | default: 800 }}">
+                  {% else %}
+                    <span class="bm-layout-image bm-layout-image--collection" aria-hidden="true"></span>
+                  {% endif %}
+                  <span class="bm-collection-card__shade{{ card_shade_modifier }}"></span>
+                  <span class="bm-collection-card__content">
+                    <strong>{{ auto_collection.title }}</strong>
+                    {% if auto_collection.description != blank %}<em>{{ auto_collection.description | strip_html | truncate: 130 }}</em>{% endif %}
+                    <span><i>{{ auto_collection.products_count }} styles</i><b>Shop Collection</b></span>
+                  </span>
+                </a>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {%- comment -%} ======================== NEW ARRIVALS ======================== {%- endcomment -%}
+  {% if new_collection != blank and new_collection.products.size > 0 %}
+    <section class="bm-section bm-section--white">
+      <div class="bm-container">
+        <header class="bm-section__header bm-section__header--split">
+          <div>
+            <h2>{{ section.settings.new_arrivals_heading }}</h2>
+            {% if section.settings.new_arrivals_text != blank %}<p>{{ section.settings.new_arrivals_text }}</p>{% endif %}
+          </div>
+          {%- assign new_link = section.settings.new_arrivals_link | default: new_collection.url -%}
+          {% if section.settings.new_arrivals_label != blank %}
+            <a href="{{ new_link }}">{{ section.settings.new_arrivals_label }} <span>→</span></a>
+          {% endif %}
+        </header>
+        <div class="bm-product-grid bm-product-grid--four">
+          {%- comment -%} sort newest first using created_at metadata via 'sort_by' is not possible inside Liquid;
+              we just take the first N products of the chosen collection (the merchant decides the sort
+              order in admin). {%- endcomment -%}
+          {% for product in new_collection.products limit: new_limit %}
+            {% render 'birdmood-reference-product-card', product: product %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {%- comment -%} ======================== SPECIES TABS ======================== {%- endcomment -%}
+  {% if species_block_count > 0 %}
+    <section class="bm-section bm-section--gray" data-bm-species>
+      <div class="bm-container">
+        <header class="bm-section__header bm-section__header--center">
+          {% if section.settings.species_eyebrow != blank %}<span>{{ section.settings.species_eyebrow }}</span>{% endif %}
+          <h2>{{ section.settings.species_heading }}</h2>
+          {% if section.settings.species_text != blank %}<p>{{ section.settings.species_text }}</p>{% endif %}
+        </header>
+
+        <div class="bm-species-tabs" role="tablist" aria-label="{{ section.settings.species_tab_aria | escape }}">
+          {%- assign tab_index = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'species_tab' -%}
+              {%- assign tab_id = 'species-' | append: block.id -%}
+              {%- assign tab_label = block.settings.label | replace: '🐦', '' | replace: '🪶', '' | replace: '🦆', '' | replace: '🦉', '' | strip -%}
+              {%- assign tab_icon = block.settings.tag_match | default: tab_label -%}
+              <button class="{% if tab_index == 0 %}is-active{% endif %}" type="button" role="tab" aria-selected="{% if tab_index == 0 %}true{% else %}false{% endif %}" data-bm-species-tab="{{ tab_id }}" {{ block.shopify_attributes }}>
+                <span class="bm-species-tabs__icon" aria-hidden="true">{% render 'birdmood-species-icon', icon: tab_icon %}</span>
+                <span class="bm-species-tabs__label">{{ tab_label }}</span>
+              </button>
+              {%- assign tab_index = tab_index | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        {%- assign panel_index = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'species_tab' -%}
+            {%- liquid
+              assign tab_id = 'species-' | append: block.id
+              assign tab_collection = collections[block.settings.collection]
+              assign tab_limit = block.settings.product_limit | default: 4
+              assign tab_label = block.settings.label
+
+              assign tab_products_source = ''
+              if tab_collection != blank and tab_collection.products.size > 0
+                assign tab_products_source = 'collection'
+              else
+                assign label_handle = tab_label | strip | replace: ' ', '-' | downcase | handle
+                assign auto_label_collection = collections[label_handle]
+                if auto_label_collection != blank and auto_label_collection.products.size > 0
+                  assign tab_collection = auto_label_collection
+                  assign tab_products_source = 'collection'
+                endif
+              endif
+
+              if tab_products_source == ''
+                assign tag_keyword = block.settings.tag_match
+                if tag_keyword == blank
+                  assign tag_keyword = tab_label | replace: '🦅', '' | replace: '🦜', '' | replace: '🦩', '' | replace: '🦉', '' | replace: '🐦', '' | replace: '🐤', '' | strip | downcase
+                endif
+                assign tag_keyword = tag_keyword | strip
+                if tag_keyword != blank
+                  assign tab_products_source = 'tag'
+                endif
+              endif
+            -%}
+            <div class="bm-species-panel{% if panel_index == 0 %} is-active{% endif %}" data-bm-species-panel="{{ tab_id }}">
+              <div class="bm-product-grid bm-product-grid--four">
+                {% if tab_products_source == 'collection' %}
+                  {% for product in tab_collection.products limit: tab_limit %}
+                    {% render 'birdmood-reference-product-card', product: product %}
+                  {% endfor %}
+                {% elsif tab_products_source == 'tag' %}
+                  {%- assign matched = 0 -%}
+                  {%- for product in all_products.products -%}
+                    {%- if matched >= tab_limit -%}{%- break -%}{%- endif -%}
+                    {%- assign hay = product.title | append: ' ' | append: product.handle | append: ' ' | append: product.tags | join: ' ' | downcase -%}
+                    {%- if hay contains tag_keyword -%}
+                      {%- render 'birdmood-reference-product-card', product: product -%}
+                      {%- assign matched = matched | plus: 1 -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                  {% if matched == 0 %}
+                    <p class="bm-species-panel__empty">{{ section.settings.species_empty_text | default: 'No products match this tab yet. Pick a collection in the theme editor or tag products to populate it.' }}</p>
+                  {% endif %}
+                {% else %}
+                  <p class="bm-species-panel__empty">{{ section.settings.species_empty_text | default: 'Pick a collection for this tab in the theme editor to display products here.' }}</p>
+                {% endif %}
+              </div>
+            </div>
+            {%- assign panel_index = panel_index | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </section>
+  {% endif %}
+
+  {%- comment -%} ======================== FIELD JOURNAL ======================== {%- endcomment -%}
+  {% if review_entry_count > 0 %}
+    <section class="bm-section bm-section--white bm-reviews" data-bm-reviews>
+      <div class="bm-container bm-container--narrow">
+        <header class="bm-section__header bm-section__header--center">
+          <h2>{{ section.settings.reviews_heading }}</h2>
+          {% if section.settings.reviews_score != blank or section.settings.reviews_count_text != blank %}
+            <div class="bm-reviews__summary">
+              {% if section.settings.reviews_stars != blank %}<span class="bm-stars">{{ section.settings.reviews_stars }}</span>{% endif %}
+              {% if section.settings.reviews_score != blank %}<strong>{{ section.settings.reviews_score }}</strong>{% endif %}
+              {% if section.settings.reviews_count_text != blank %}<span>{{ section.settings.reviews_count_text }}</span>{% endif %}
+              {% if section.settings.reviews_verified_label != blank %}<em>{{ section.settings.reviews_verified_label }}</em>{% endif %}
+            </div>
+          {% endif %}
+        </header>
+
+        <div class="bm-reviews__carousel">
+          <button class="bm-review-arrow" type="button" aria-label="Previous" data-bm-review-prev>‹</button>
+          <div class="bm-review-grid">
+            {%- for entry in review_entries -%}
+              {%- liquid
+                assign rev_author = entry.author_name | default: entry.display_name
+                assign rev_body = entry.body
+                assign rev_avatar = entry.avatar
+                assign rev_product = entry.product
+                assign rev_label_override = entry.product_label_override
+
+                assign rev_initials = ''
+                if rev_author != blank
+                  assign name_parts = rev_author | strip | split: ' '
+                  for part in name_parts limit: 2
+                    assign first_char = part | slice: 0, 1 | upcase
+                    assign rev_initials = rev_initials | append: first_char
+                  endfor
+                endif
+                if rev_initials == blank
+                  assign rev_initials = '★'
+                endif
+
+                assign rev_rating_raw = entry.rating | default: 5
+                assign rev_rating_int = rev_rating_raw | plus: 0 | round
+                if rev_rating_int < 1
+                  assign rev_rating_int = 1
+                endif
+                if rev_rating_int > 5
+                  assign rev_rating_int = 5
+                endif
+                assign rev_stars = ''
+                for i in (1..5)
+                  if i <= rev_rating_int
+                    assign rev_stars = rev_stars | append: '★'
+                  else
+                    assign rev_stars = rev_stars | append: '☆'
+                  endif
+                endfor
+
+                assign rev_product_label = ''
+                if rev_product != blank
+                  assign rev_product_label = rev_product.title
+                elsif rev_label_override != blank
+                  assign rev_product_label = rev_label_override
+                endif
+              -%}
+              <article class="bm-review-card{% if forloop.index0 < 3 %} is-visible{% endif %}" data-bm-review-card>
+                {% if rev_avatar != blank %}
+                  <img class="bm-review-card__avatar" src="{{ rev_avatar | image_url: width: 200 }}" alt="{{ rev_author | escape }}" loading="lazy" width="100" height="100">
+                {% else %}
+                  <span class="bm-review-card__placeholder" aria-hidden="true">{{ rev_initials }}</span>
+                {% endif %}
+                {% if rev_body != blank %}<p>{{ rev_body | newline_to_br }}</p>{% endif %}
+                <span class="bm-stars" aria-label="{{ rev_rating_int }} out of 5 stars">{{ rev_stars }}</span>
+                <strong>{{ rev_author }}{% if section.settings.reviews_show_verified_check %} ✓{% endif %}</strong>
+                {% if rev_product != blank %}
+                  <small><a href="{{ rev_product.url }}">{{ rev_product_label }}</a></small>
+                {% elsif rev_product_label != blank %}
+                  <small>{{ rev_product_label }}</small>
+                {% endif %}
+              </article>
+            {%- endfor -%}
+          </div>
+          <button class="bm-review-arrow" type="button" aria-label="Next" data-bm-review-next>›</button>
+        </div>
+        <div class="bm-review-dots" aria-label="Review slides">
+          {%- for entry in review_entries -%}
+            <button class="{% if forloop.first %}is-active{% endif %}" type="button" aria-label="Review {{ forloop.index }}" data-bm-review-dot="{{ forloop.index0 }}"></button>
+          {%- endfor -%}
+        </div>
+      </div>
+    </section>
+  {% elsif has_judgeme_featured_reviews %}
+    <section class="bm-section bm-section--white bm-reviews bm-reviews--app">
+      <div class="bm-container bm-container--narrow">
+        {{ jm_metafields.featured_carousel }}
+      </div>
+    </section>
+  {% elsif journal_blog != blank and journal_blog.articles.size > 0 %}
+    <section class="bm-section bm-section--gray bm-journal">
+      <div class="bm-container">
+        <header class="bm-section__header bm-section__header--split">
+          <div>
+            <h2>{{ section.settings.journal_heading }}</h2>
+            {% if section.settings.journal_text != blank %}<p>{{ section.settings.journal_text }}</p>{% endif %}
+          </div>
+          {%- assign journal_link = section.settings.journal_link | default: journal_blog.url -%}
+          {% if section.settings.journal_label != blank %}
+            <a href="{{ journal_link }}">{{ section.settings.journal_label }} <span>→</span></a>
+          {% endif %}
+        </header>
+        <div class="bm-journal__grid">
+          {% for article in journal_blog.articles limit: journal_limit %}
+            {%- liquid
+              assign category_label = ''
+              if article.tags.size > 0
+                assign category_label = article.tags | first
+              endif
+              assign journal_cover_label = category_label | default: 'Field Journal'
+              assign journal_cover_icon = article.tags | first | default: article.title
+
+              assign read_time_value = article.metafields.custom.read_time
+              assign read_time_label = ''
+              if read_time_value != blank
+                assign read_time_label = read_time_value | append: ' min read'
+              else
+                assign body_words = article.content | strip_html | split: ' ' | size
+                if body_words > 0
+                  assign computed_minutes = body_words | divided_by: 200
+                  if computed_minutes < 1
+                    assign computed_minutes = 1
+                  endif
+                  assign read_time_label = computed_minutes | append: ' min read'
+                endif
+              endif
+
+              assign meta_text = article.author | append: ' · ' | append: article.published_at | date: '%b %d, %Y'
+              if read_time_label != blank
+                assign meta_text = meta_text | append: ' · ' | append: read_time_label
+              endif
+            -%}
+            <article class="bm-blog-card">
+              <div class="bm-blog-card__media">
+                {% if article.image != blank %}
+                  <img src="{{ article.image | image_url: width: 800 }}" alt="{{ article.image.alt | default: article.title | escape }}" loading="lazy" width="{{ article.image.width }}" height="{{ article.image.height }}">
+                {% else %}
+                  <span class="bm-blog-card__fallback" aria-hidden="true">
+                    <span class="bm-blog-card__fallback-badge">{{ journal_cover_label }}</span>
+                    <span class="bm-blog-card__fallback-mark">
+                      {% render 'birdmood-species-icon', icon: journal_cover_icon %}
+                    </span>
+                  </span>
+                {% endif %}
+                {% if category_label != blank %}<span class="bm-blog-card__tag">{{ category_label }}</span>{% endif %}
+              </div>
+              <section>
+                <h3><a href="{{ article.url }}">{{ article.title }}</a></h3>
+                {%- assign article_excerpt = article.excerpt | default: article.content -%}
+                <p>{{ article_excerpt | strip_html | truncate: 160 }}</p>
+                <footer>
+                  <small>{{ meta_text }}</small>
+                  <a href="{{ article.url }}">{{ section.settings.journal_card_label | default: 'Read' }} →</a>
+                </footer>
+              </section>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+</div>
+
+<script>
+  (() => {
+    const speciesRoot = document.querySelector('[data-bm-species]');
+    if (speciesRoot) {
+      const tabs = speciesRoot.querySelectorAll('[data-bm-species-tab]');
+      const panels = speciesRoot.querySelectorAll('[data-bm-species-panel]');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const id = tab.getAttribute('data-bm-species-tab');
+          tabs.forEach((item) => {
+            const active = item === tab;
+            item.classList.toggle('is-active', active);
+            item.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          panels.forEach((panel) => {
+            panel.classList.toggle('is-active', panel.getAttribute('data-bm-species-panel') === id);
+          });
+        });
+      });
+    }
+
+    const reviewsRoot = document.querySelector('[data-bm-reviews]');
+    if (!reviewsRoot) return;
+    const cards = Array.from(reviewsRoot.querySelectorAll('[data-bm-review-card]'));
+    const dots = Array.from(reviewsRoot.querySelectorAll('[data-bm-review-dot]'));
+    if (!cards.length) return;
+    let current = 0;
+
+    const render = () => {
+      const visibleCount = window.matchMedia('(min-width: 768px)').matches ? 3 : 1;
+      cards.forEach((card, index) => {
+        const visible = Array.from({ length: visibleCount }, (_, offset) => (current + offset) % cards.length).includes(index);
+        card.classList.toggle('is-visible', visible);
+      });
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('is-active', index === current);
+      });
+    };
+
+    reviewsRoot.querySelector('[data-bm-review-prev]')?.addEventListener('click', () => {
+      current = (current - 1 + cards.length) % cards.length;
+      render();
+    });
+    reviewsRoot.querySelector('[data-bm-review-next]')?.addEventListener('click', () => {
+      current = (current + 1) % cards.length;
+      render();
+    });
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        current = Number(dot.getAttribute('data-bm-review-dot')) || 0;
+        render();
+      });
+    });
+    window.addEventListener('resize', render);
+    render();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Bird Mood reference home",
+  "max_blocks": 24,
+  "settings": [
+    { "type": "header", "content": "Hero" },
+    { "type": "text", "id": "hero_badge_text", "label": "Badge text", "default": "New Drop - Summer 2025 Collection" },
+    { "type": "text", "id": "hero_heading_line_1", "label": "Heading line 1", "default": "Wear Your" },
+    { "type": "text", "id": "hero_heading_accent", "label": "Heading accent", "default": "Wild Side" },
+    { "type": "text", "id": "hero_heading_line_2", "label": "Heading line 2", "default": "Every Day" },
+    { "type": "textarea", "id": "hero_text", "label": "Hero text", "default": "Premium tees and hoodies for the birding community. Designed by bird lovers, worn in the field." },
+    { "type": "text", "id": "hero_primary_label", "label": "Primary button label", "default": "Shop Now" },
+    { "type": "url", "id": "hero_primary_link", "label": "Primary button link" },
+    { "type": "text", "id": "hero_secondary_label", "label": "Secondary button label", "default": "Watch Our Story" },
+    { "type": "url", "id": "hero_secondary_link", "label": "Secondary button link" },
+    { "type": "image_picker", "id": "hero_image", "label": "Hero image", "info": "Falls back to the first product image of the Best Sellers collection." },
+    { "type": "text", "id": "hero_image_alt", "label": "Hero image alt text", "default": "Bird Mood hero" },
+    { "type": "text", "id": "hero_card_title", "label": "Floating card title", "default": "Just Dropped" },
+    { "type": "text", "id": "hero_card_text", "label": "Floating card text", "default": "Forest Series 2025" },
+    { "type": "text", "id": "hero_card_rating", "label": "Floating card rating (optional)" },
+    { "type": "text", "id": "hero_card_meta", "label": "Floating card meta (optional)" },
+    { "type": "text", "id": "hero_save_label", "label": "Save label", "default": "SAVE" },
+    { "type": "text", "id": "hero_save_value", "label": "Save value", "default": "20%" },
+    { "type": "checkbox", "id": "show_hero_stats", "label": "Show hero stats", "default": true },
+    { "type": "text", "id": "hero_stat_1_value", "label": "Stat 1 value", "default": "Bird-led" },
+    { "type": "text", "id": "hero_stat_1_label", "label": "Stat 1 label", "default": "Designs by birders" },
+    { "type": "text", "id": "hero_stat_2_value", "label": "Stat 2 value", "default": "Premium" },
+    { "type": "text", "id": "hero_stat_2_label", "label": "Stat 2 label", "default": "Heavyweight cotton" },
+    { "type": "text", "id": "hero_stat_3_value", "label": "Stat 3 value", "default": "Field-ready" },
+    { "type": "text", "id": "hero_stat_3_label", "label": "Stat 3 label", "default": "Daily wear, all seasons" },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "cards_per_row", "label": "Product cards per row", "min": 3, "max": 5, "step": 1, "default": 4 },
+
+    { "type": "header", "content": "Feature bar" },
+    { "type": "text", "id": "feature_bar_aria", "label": "Feature bar aria label", "default": "Store benefits" },
+    { "type": "textarea", "id": "feature_items", "label": "Feature items", "info": "One per line: icon|title|text. Icons: shipping, cotton, returns, flag.", "default": "shipping|Fast Shipping|Delivered in 3-5 business days\ncotton|100% Cotton|Soft, breathable & bird-approved\nreturns|Free Returns|30-day hassle-free returns\nflag|Made in USA|Proudly designed & printed locally" },
+
+    { "type": "header", "content": "Best sellers" },
+    { "type": "paragraph", "content": "Auto-pulls from a collection. Default search order: 'best-sellers' → all products." },
+    { "type": "collection", "id": "bestsellers_collection", "label": "Source collection (optional)" },
+    { "type": "range", "id": "bestsellers_limit", "label": "Number of products", "min": 4, "max": 12, "step": 1, "default": 8 },
+    { "type": "text", "id": "bestsellers_heading", "label": "Heading", "default": "Best Sellers" },
+    { "type": "textarea", "id": "bestsellers_text", "label": "Text", "default": "The designs your customers reach for first - from the backyard to the backcountry" },
+    { "type": "text", "id": "bestsellers_cta_label", "label": "CTA label", "default": "Shop All Best Sellers" },
+    { "type": "url", "id": "bestsellers_cta_link", "label": "CTA link (optional)" },
+
+    { "type": "header", "content": "Collections row" },
+    { "type": "paragraph", "content": "Add Collection card blocks to curate this row. If no blocks are added, the section auto-renders the first 4 store collections that have products." },
+    { "type": "text", "id": "collections_heading", "label": "Heading", "default": "Our Collections" },
+    { "type": "textarea", "id": "collections_text", "label": "Text", "default": "Each collection is a curated set of designs - find yours" },
+
+    { "type": "header", "content": "New arrivals" },
+    { "type": "paragraph", "content": "Auto-pulls from 'new-arrivals' / 'new' collection, falls back to all products." },
+    { "type": "collection", "id": "new_arrivals_collection", "label": "Source collection (optional)" },
+    { "type": "range", "id": "new_arrivals_limit", "label": "Number of products", "min": 3, "max": 8, "step": 1, "default": 4 },
+    { "type": "text", "id": "new_arrivals_heading", "label": "Heading", "default": "New Arrivals" },
+    { "type": "textarea", "id": "new_arrivals_text", "label": "Text", "default": "First to the feeder gets the best look - shop our latest drops" },
+    { "type": "text", "id": "new_arrivals_label", "label": "Link label", "default": "See All New Arrivals" },
+    { "type": "url", "id": "new_arrivals_link", "label": "Link (optional)" },
+
+    { "type": "header", "content": "Species tabs" },
+    { "type": "paragraph", "content": "Add Species tab blocks. Each tab can pick a collection or auto-match products by tag/title." },
+    { "type": "text", "id": "species_eyebrow", "label": "Eyebrow", "default": "✦ Shop by Species" },
+    { "type": "text", "id": "species_heading", "label": "Heading", "default": "Find Your Favorite Bird" },
+    { "type": "textarea", "id": "species_text", "label": "Text", "default": "Whether you're a backyard birder or a hardcore lister, find gear that speaks to your species" },
+    { "type": "text", "id": "species_tab_aria", "label": "Tab aria label", "default": "Shop by species" },
+    { "type": "text", "id": "species_empty_text", "label": "Empty tab message", "default": "No products match this tab yet. Pick a collection or tag products to populate it." },
+
+    { "type": "header", "content": "Field journal" },
+    { "type": "paragraph", "content": "Auto-pulls articles from the 'news' blog if no blog is picked." },
+    { "type": "blog", "id": "journal_blog", "label": "Source blog (optional)" },
+    { "type": "range", "id": "journal_limit", "label": "Number of articles", "min": 2, "max": 6, "step": 1, "default": 4 },
+    { "type": "text", "id": "journal_heading", "label": "Heading", "default": "Field Journal" },
+    { "type": "textarea", "id": "journal_text", "label": "Text", "default": "Tips, species guides, and gear advice for birders of every level" },
+    { "type": "text", "id": "journal_label", "label": "Header link label", "default": "View All Articles" },
+    { "type": "url", "id": "journal_link", "label": "Header link" },
+    { "type": "text", "id": "journal_card_label", "label": "Card link label", "default": "Read" },
+
+    { "type": "header", "content": "Reviews" },
+    { "type": "paragraph", "content": "Pick reviews from Settings → Custom data → Metaobjects → Home review. Create entries there, then select them below. The section is hidden until at least one entry is selected." },
+    { "type": "metaobject_list", "id": "review_entries", "label": "Reviews to display", "metaobject_type": "home_review", "info": "Pick the home_review metaobject entries you want shown in the carousel." },
+    { "type": "text", "id": "reviews_heading", "label": "Heading", "default": "Customers are saying" },
+    { "type": "text", "id": "reviews_stars", "label": "Aggregate stars", "default": "★★★★★" },
+    { "type": "text", "id": "reviews_score", "label": "Aggregate score" },
+    { "type": "text", "id": "reviews_count_text", "label": "Count text" },
+    { "type": "text", "id": "reviews_verified_label", "label": "Verified label", "default": "Verified buyers" },
+    { "type": "checkbox", "id": "reviews_show_verified_check", "label": "Show ✓ next to each author name", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "collection_card",
+      "name": "Collection card",
+      "limit": 8,
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "select", "id": "layout", "label": "Layout size", "default": "normal", "options": [
+          { "value": "normal", "label": "Normal" },
+          { "value": "tall", "label": "Tall" },
+          { "value": "wide", "label": "Wide" }
+        ]},
+        { "type": "image_picker", "id": "image", "label": "Image override (optional)" },
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+        { "type": "text", "id": "title", "label": "Title override (optional)" },
+        { "type": "textarea", "id": "description", "label": "Description override (optional)" },
+        { "type": "text", "id": "count_label", "label": "Count label override (optional)" },
+        { "type": "text", "id": "cta_label", "label": "CTA label", "default": "Shop Collection" },
+        { "type": "url", "id": "link", "label": "Link override (optional)" }
+      ]
+    },
+    {
+      "type": "species_tab",
+      "name": "Species tab",
+      "limit": 8,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Tab label", "default": "Warbler" },
+        { "type": "collection", "id": "collection", "label": "Collection (optional)", "info": "If empty, the section auto-matches products by tag / title using the label." },
+        { "type": "text", "id": "tag_match", "label": "Tag/keyword match (optional)", "info": "Override the auto-match keyword. e.g. 'eagle'." },
+        { "type": "range", "id": "product_limit", "label": "Products in tab", "min": 3, "max": 8, "step": 1, "default": 4 }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bird Mood reference home",
+      "blocks": [
+        { "type": "species_tab", "settings": { "label": "Warblers", "tag_match": "warbler" } },
+        { "type": "species_tab", "settings": { "label": "Hummingbirds", "tag_match": "hummingbird" } },
+        { "type": "species_tab", "settings": { "label": "Sparrows", "tag_match": "sparrow" } },
+        { "type": "species_tab", "settings": { "label": "Woodpeckers", "tag_match": "woodpecker" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

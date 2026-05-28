@@ -1,0 +1,243 @@
+<section>
+  <div class="fashion-container">
+    <div class="fashion-about-hero">
+      {%- if section.settings.hero_image != blank -%}
+        {{ section.settings.hero_image | image_url: width: 2400 | image_tag: loading: 'lazy', alt: section.settings.hero_title }}
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag }}
+      {%- endif -%}
+
+      <div class="fashion-about-hero-overlay">
+        <div>
+          <h1 class="fashion-heading">{{ section.settings.hero_title }}</h1>
+          <p>{{ section.settings.hero_subtitle }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fashion-about-block">
+  <div class="fashion-container">
+    <div class="fashion-about-intro">
+      <h2 class="fashion-heading fashion-section-title">{{ section.settings.story_title }}</h2>
+      <p>{{ section.settings.story_paragraph_1 }}</p>
+      <p>{{ section.settings.story_paragraph_2 }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="fashion-about-block fashion-about-values">
+  <div class="fashion-container">
+    <h2 class="fashion-heading fashion-section-title" style="text-align: center; margin-bottom: 18px;">{{ section.settings.values_title }}</h2>
+    <div class="fashion-about-value-grid">
+      {%- for block in section.blocks -%}
+        <article class="fashion-about-value" {{ block.shopify_attributes }}>
+          <div class="fashion-about-value-icon">{{ block.settings.icon }}</div>
+          <h3>{{ block.settings.title }}</h3>
+          <p>{{ block.settings.text }}</p>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<section class="fashion-about-block fashion-about-stats">
+  <div class="fashion-container">
+    <div class="fashion-about-stats-grid">
+      <div>
+        <strong>{{ section.settings.stat_1_value }}</strong>
+        <p>{{ section.settings.stat_1_label }}</p>
+      </div>
+      <div>
+        <strong>{{ section.settings.stat_2_value }}</strong>
+        <p>{{ section.settings.stat_2_label }}</p>
+      </div>
+      <div>
+        <strong>{{ section.settings.stat_3_value }}</strong>
+        <p>{{ section.settings.stat_3_label }}</p>
+      </div>
+      <div>
+        <strong>{{ section.settings.stat_4_value }}</strong>
+        <p>{{ section.settings.stat_4_label }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fashion-about-block">
+  <div class="fashion-container fashion-about-cta">
+    <h2 class="fashion-heading fashion-section-title">{{ section.settings.cta_title }}</h2>
+    <p>{{ section.settings.cta_text }}</p>
+
+    {%- if section.settings.cta_primary_label != blank and section.settings.cta_primary_link != blank -%}
+      <a class="fashion-button fashion-button--dark" href="{{ section.settings.cta_primary_link }}">
+        {{ section.settings.cta_primary_label }}
+      </a>
+    {%- endif -%}
+
+    {%- if section.settings.cta_secondary_label != blank and section.settings.cta_secondary_link != blank -%}
+      <a class="fashion-button fashion-button--ghost" href="{{ section.settings.cta_secondary_link }}">
+        {{ section.settings.cta_secondary_label }}
+      </a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Page About",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero image"
+    },
+    {
+      "type": "text",
+      "id": "hero_title",
+      "label": "Hero title",
+      "default": "Our Story"
+    },
+    {
+      "type": "text",
+      "id": "hero_subtitle",
+      "label": "Hero subtitle",
+      "default": "Birding apparel built from field-guide references, club-shirt practicality, and migration-season obsession"
+    },
+    {
+      "type": "text",
+      "id": "story_title",
+      "label": "Story title",
+      "default": "Built for birders, not generic outdoors shoppers"
+    },
+    {
+      "type": "textarea",
+      "id": "story_paragraph_1",
+      "label": "Story paragraph 1",
+      "default": "Falcons started with a simple gap: most bird shirts feel either too novelty-heavy or too generic to wear on repeat."
+    },
+    {
+      "type": "textarea",
+      "id": "story_paragraph_2",
+      "label": "Story paragraph 2",
+      "default": "We are building a U.S. birding brand around species-led graphics, soft blanks, and references that make sense to patch walkers, festival regulars, and club members."
+    },
+    {
+      "type": "text",
+      "id": "values_title",
+      "label": "Values title",
+      "default": "What matters here"
+    },
+    {
+      "type": "text",
+      "id": "stat_1_value",
+      "label": "Stat 1 value",
+      "default": "US"
+    },
+    {
+      "type": "text",
+      "id": "stat_1_label",
+      "label": "Stat 1 label",
+      "default": "Birding focus"
+    },
+    {
+      "type": "text",
+      "id": "stat_2_value",
+      "label": "Stat 2 value",
+      "default": "Club"
+    },
+    {
+      "type": "text",
+      "id": "stat_2_label",
+      "label": "Stat 2 label",
+      "default": "Order friendly"
+    },
+    {
+      "type": "text",
+      "id": "stat_3_value",
+      "label": "Stat 3 value",
+      "default": "Field"
+    },
+    {
+      "type": "text",
+      "id": "stat_3_label",
+      "label": "Stat 3 label",
+      "default": "Guide energy"
+    },
+    {
+      "type": "text",
+      "id": "stat_4_value",
+      "label": "Stat 4 value",
+      "default": "Soft"
+    },
+    {
+      "type": "text",
+      "id": "stat_4_label",
+      "label": "Stat 4 label",
+      "default": "Everyday blanks"
+    },
+    {
+      "type": "text",
+      "id": "cta_title",
+      "label": "CTA title",
+      "default": "Bring your patch or club"
+    },
+    {
+      "type": "textarea",
+      "id": "cta_text",
+      "label": "CTA text",
+      "default": "Need shirts for an event table, local club, or birding weekend? Use the contact page and we will help scope it."
+    },
+    {
+      "type": "text",
+      "id": "cta_primary_label",
+      "label": "Primary CTA label",
+      "default": "Shop the catalog"
+    },
+    {
+      "type": "url",
+      "id": "cta_primary_link",
+      "label": "Primary CTA link"
+    },
+    {
+      "type": "text",
+      "id": "cta_secondary_label",
+      "label": "Secondary CTA label",
+      "default": "Talk to support"
+    },
+    {
+      "type": "url",
+      "id": "cta_secondary_link",
+      "label": "Secondary CTA link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "value",
+      "name": "Value",
+      "settings": [
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Icon",
+          "default": "FG"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Field-guide tone"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "The visual language starts from birds, migration, and real birding culture instead of generic outdoors cliches."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8
+}
+{% endschema %}
